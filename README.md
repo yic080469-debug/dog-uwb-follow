@@ -1,0 +1,60 @@
+# 机器狗 UWB 自动跟随：8771运行版本备份
+
+这是2026年11月16日从狗端**正在运行的容器**取回的源码和实际配置，并非旧目录的备份副本。GitHub仓库为私有。
+
+- 当前镜像标签：`m20-uwb-humble:turn-forward10-20261116`。
+- 当前镜像ID：`sha256:52b1c3af74f2bf6057a238e5314b4cf2de67627b6e541ae46a113fbd7fee36cb`。
+- 网页端口：8771，原厂辅助模式跟随。
+- 已包含同时前进与转向修复、稳定前侧目标的10%转向前进辅助。
+- 尚未实现“常规模式/辅助模式”选择，这是实施该功能前的基线备份。
+
+## 内容
+
+| 路径 | 内容 |
+|---|---|
+| `m20_follow/` | 实际运行的控制、自动跟随、转向搜索、网页与传输源码 |
+| `uwb_follow/` | 实际运行的UWB通信、定位、配置及公共逻辑 |
+| 根目录JSON/YAML/XML和`follow.launch.py` | 当前绑定手环、串口、端口、执行和自动启动配置 |
+| `deployment/snapshot-manifest.json` | 抓取时间、运行镜像和文件SHA-256清单；31个运行源码文件已与狗端再次校验 |
+| `deployment/compose.live.yaml`、`Dockerfile.live` | 狗端原有部署文件，保留原始路径 |
+| `deployment/stop-state.json` | 抓取时的持久停止状态快照 |
+| `deployment/*NOTES.md`、`*FIX.md`、`*DEPLOYED.json` | 最近两次修复的说明和部署记录 |
+| `Dockerfile`、`compose.yaml` | 适配当前独立仓库目录的重建文件 |
+| `tests/` | 容器内既有测试、近期修复的相关回归测试和冒烟检查 |
+
+没有上传SSH密码、GitHub凭据、历史大镜像、运行日志或Python缓存。仓库不是完整Docker镜像归档；从源码重建时需要ROS基础镜像和软件包源。
+
+## 当前跟随逻辑
+
+识别绑定手环并通过稳定定位和底盘就绪检查后，自动准备辅助模式并开始跟随。正常前进由目标速度和距离决定；转向可同时输出前进与转向比例。已确认前方/前侧目标、两基站距离均大于1.5米且定位新鲜时，可加入10%的转向前进辅助。10%是归一化指令比例，实际位移速度尚未标定。
+
+后方掉头、方向不确定和手环丢失时不授予此小前进辅助；盲搜仍为零前进。实际转向效果需要现场验证。持续丢失目标会停车并回到等待。急停及显式停止遵守现有锁定状态。此备份保留当前行为和已知限制，没有借备份修改跟随逻辑。
+
+`config.json`中的`shadow`和`execution.json`中的`enabled=false`是现有部署的真实值：当前8771通过单独的跟随控制路径运行，受`straight_test_enabled`和`auto_follow.json`等控制，不能仅依据这两个字段推断自动跟随关闭。
+
+## 相关验证
+
+最近的10%辅助版本在本地和隔离候选镜像内均通过77项相关测试及候选行为冒烟检查。本仓库抓取后再次运行以下检查；它们不连接狗端、不执行实机运动：
+
+```sh
+python -m pytest -q tests/test_turn_forward.py tests/test_combined_axes.py tests/test_native.py -k 'not settings_reject_unknown_units_and_unconfirmed_values'
+PYTHONPATH=. python tests/candidate_smoke.py
+```
+
+一个依赖原仓库目录布局的配置用例被排除。容器内其他旧测试按原样保存，没有据此宣称完整旧测试集通过。
+
+## 从该仓库重建
+
+在狗端Linux/ARM64上使用Docker Compose。根目录`compose.yaml`只调整了构建路径和端口配置文件路径；原始部署文件保存在`deployment/compose.live.yaml`。串口仍为`/dev/ttyS1`、`/dev/ttyS3`，底盘地址及手环绑定保留实际配置。
+
+```sh
+mkdir -p auto_state test_logs
+cp deployment/stop-state.json auto_state/stop.json
+docker compose -f compose.yaml config --quiet
+docker compose -f compose.yaml build follow
+docker compose -f compose.yaml up -d --no-build
+```
+
+以上是恢复部署操作，不是备份操作。本次Git备份没有在狗端执行这些命令。恢复前应停止同名旧服务并确认底盘静止；该配置保留自动跟随许可，部署后满足定位及就绪条件会自动开始跟随。
+
+源码重建会生成新的镜像ID，不保证与原镜像逐字节一致；原运行镜像ID和原Compose保留在部署清单中，狗端历史回退镜像仍保留。

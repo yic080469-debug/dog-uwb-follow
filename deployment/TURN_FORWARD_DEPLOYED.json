@@ -1,0 +1,23 @@
+{
+  "image": "sha256:52b1c3af74f2bf6057a238e5314b4cf2de67627b6e541ae46a113fbd7fee36cb",
+  "tag": "m20-uwb-humble:turn-forward10-20261116",
+  "previous": "sha256:eb7a789f44cbb8799e5cf20971411dd8e6bd1781aadfbe349a7e19691ce2be86",
+  "deployed_utc": "2026-11-16T06:44:32.855154+00:00",
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "test_active": false,
+  "tests": "77 targeted tests plus candidate smoke checks passed",
+  "backup": "/home/cat/uwb8771-releases/turn-forward10-20261116/backup",
+  "source_sha256": {
+    "straight_test.py": "36af513b694be972c72d2998b2ee0e32458067310b80f7ad604275aeee25433c",
+    "turn_forward.py": "8574db89e67076b1b060b75a41573ebc91d4d3d854e74d105a16bf7a11f8e15f"
+  }
+}
