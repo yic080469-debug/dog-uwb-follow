@@ -73,4 +73,4 @@ python -m pytest -q tests/test_follow_mode.py tests/test_mode_web.py tests/test_
 node tests/check_mode_web.cjs
 ```
 
-部署脚本准备使用发布目录`/home/cat/uwb8771-releases/selectable-mode-20261117`；只有生成`deployment/SELECTABLE_MODE_DEPLOYED.json`后才能确认狗端上线。本地测试完成不代表狗端已更新。原始清单哈希对应基线，新增修改应以Git提交及本次部署记录为准。
+已于2026年11月17日15:05（香港时间）部署到狗端，运行镜像`m20-uwb-humble:selectable-mode-20261117`。部署记录见`deployment/SELECTABLE_MODE_DEPLOYED.json`，备份保存在`/home/cat/uwb8771-releases/selectable-mode-20261117/backup`。两个容器正常、Web健康、重启次数为零；源码哈希与候选一致，原配置和持久停止状态保持。上线时默认选择辅助模式、等待手环，未主动发送实机运动或切换模式指令。原始清单哈希对应基线，新增修改应以Git提交及本次部署记录为准。

@@ -1,0 +1,35 @@
+{
+  "image": "sha256:b7378b4513dbd1751858288ba70fdf21166d463dd65007d2167dba14813df556",
+  "tag": "m20-uwb-humble:selectable-mode-20261117",
+  "previous": "sha256:52b1c3af74f2bf6057a238e5314b4cf2de67627b6e541ae46a113fbd7fee36cb",
+  "deployed_utc": "2026-11-17T07:05:02.607585+00:00",
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "follow_mode": {
+    "selected": "assist",
+    "requested_mode": 2,
+    "actual_mode": 0,
+    "confirmed": false,
+    "obstacle_avoidance": "factory_assist"
+  },
+  "test_active": false,
+  "tests": "Mode/core/web regression tests and candidate smoke passed",
+  "backup": "/home/cat/uwb8771-releases/selectable-mode-20261117/backup",
+  "source_sha256": {
+    "straight_test.py": "30a6e739ee27f2d7204ee48c248f676745827a3d9695925e74dede7e183e0237",
+    "transport.py": "4834c4a338a2257ea4186207223638b5f0e8fa0cc79d4311ba976d962fbbb1c6",
+    "auto_follow.py": "7443682aa1aa904e40e3058703453840bb8ea4bbc73e6dde072447faeaf99d70",
+    "ros_node.py": "ade9d93938a49912cd5aad9ae67ced7f5b9474ba34b5430c3dd982f1eacc15ff",
+    "web.py": "01e07e937017efe690ac7354b181fb4141bd44959a4a852ab116736351dcd779",
+    "web.html": "f8519bdd0866fe0037048982e90396cc5b4540c14610f0b14ef99a9e00348cfb",
+    "follow_mode.py": "90e6651ed578a4ebe2f38021b2e66fa26173c2cea84e9bde19c6d461f503a872"
+  }
+}
