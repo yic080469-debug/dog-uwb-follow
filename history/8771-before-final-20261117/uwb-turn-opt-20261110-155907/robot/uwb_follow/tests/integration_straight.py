@@ -1,0 +1,316 @@
+"""Actual ROS services and TCP sender; isolated DDS and loopback fake chassis."""
+import os
+import time
+import unittest
+import json
+from pathlib import Path
+from dataclasses import replace
+from unittest.mock import patch
+
+import rclpy
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.node import Node
+from std_srvs.srv import Trigger
+
+from helpers import QueueSource, location_bytes, make_config
+from integration_humble import FakeRobot
+from m20_follow.ros_node import FollowerNode
+from m20_follow.settings import Settings
+from m20_follow.transport import AXIS, VELOCITY
+from uwb_follow.runtime import ShadowRuntime
+from uwb_follow.logging_setup import null_logger
+
+
+class StraightPipelineTest(unittest.TestCase):
+    def test_straight_commissioning_with_calibration_and_si_execution_still_disabled(self):
+        self.assertNotEqual(int(os.environ.get("ROS_DOMAIN_ID", "0")), 0)
+        rclpy.init()
+        fake = FakeRobot(native=True)
+        config = make_config(control={"control_hz": 20})
+        config = replace(config, anchors=tuple(replace(a, calibrated=False) for a in config.anchors),
+                         calibration=replace(config.calibration, calibrated=False, distance_is_slant=None))
+        runtime = ShadowRuntime(config, sources={"A": QueueSource(), "B": QueueSource()},
+            drain_on_start=False, logger=null_logger(), health_path="/tmp/straight-follow-health")
+        settings = Settings("127.0.0.1", fake.port, False, False, False, False, 30,
+                            avoidance_backend="native_assist", straight_test_enabled=True)
+        fixture = Node("straight_fixture")
+        executor = SingleThreadedExecutor()
+        executor.add_node(fixture)
+        node, sequence = None, 0
+        bearing = [0]
+        range_cm = [300]
+        rear_delta_cm = [50]
+        rear_live = [True]
+        def pump(seconds, target=True):
+            nonlocal sequence
+            end, next_feed = time.monotonic()+seconds, 0
+            while time.monotonic()<end:
+                if target and time.monotonic() >= next_feed:
+                    runtime.feed_bytes("B", location_bytes(anchor_id=0xAAA3, sequence_id=sequence,
+                        distance_cm=range_cm[0], azimuth_deg=bearing[0], elevation_deg=0))
+                    if rear_live[0]:
+                        runtime.feed_bytes("A", location_bytes(anchor_id=0xAAA2, sequence_id=sequence,
+                            distance_cm=range_cm[0]+rear_delta_cm[0], azimuth_deg=0, elevation_deg=0))
+                    sequence = (sequence+1)%65536
+                    next_feed = time.monotonic()+.025
+                executor.spin_once(timeout_sec=.005)
+        def call(name):
+            client = fixture.create_client(Trigger, "/uwb_follow/"+name)
+            deadline = time.monotonic()+5
+            while not client.service_is_ready() and time.monotonic()<deadline:
+                pump(.02)
+            self.assertTrue(client.service_is_ready())
+            future = client.call_async(Trigger.Request())
+            while not future.done() and time.monotonic()<deadline:
+                pump(.01)
+            self.assertTrue(future.done())
+            result = future.result()
+            fixture.destroy_client(client)
+            return result
+        def start():
+            self.assertTrue(call("prepare_test").success)
+            pump(.1)
+            started = call("start_test")
+            self.assertTrue(started.success, started.message)
+            self.assertTrue(call("heartbeat_test").success)
+        try:
+            with patch("m20_follow.ros_node.ShadowRuntime", return_value=runtime):
+                node = FollowerNode(config, settings)
+            executor.add_node(node)
+            pump(1.2)
+            self.assertFalse(call("start_test").success)
+            self.assertFalse(call("enable_native_avoidance").success)
+            self.assertTrue(call("prepare_test").success)
+            self.assertTrue(call("enable_native_avoidance").success)
+            pump(.8)
+            self.assertEqual(len(fake.commands), 0)  # prepare/mode request never moves
+            self.assertFalse(call("arm").success)
+            started = call("start_test")
+            self.assertTrue(started.success, started.message)
+            pump(.2)
+            self.assertTrue(fake.commands)
+            self.assertIsNone(node.straight.until)
+            self.assertIsNone(node.straight.duration)
+            self.assertTrue(node.session._test_unbounded)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands))
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.35)
+            self.assertTrue(any(c[1] > .02 for c in fake.commands))
+            self.assertTrue(all(0 <= c[1] <= .3 and c[2] == 0 for c in fake.commands))
+            # B still reports zero bearing while A becomes nearer: both axes must stop.
+            rear_delta_cm[0] = -50
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.reason, "test_rear_turning")
+            self.assertTrue(all(c[1] == 0 for c in fake.commands[-3:]))
+            self.assertTrue(any(c[2] == .5 for c in fake.commands[-3:]))
+            # Feed measured heading increments; no forward output during a half turn.
+            for i in range(1, 33):
+                fake.yaw = i*.1
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.05)
+                self.assertEqual(node.straight.fraction, 0)
+            self.assertEqual(node.straight.rear_turn.detail["phase"], "await_front")
+            rear_delta_cm[0] = 50
+            bearing[0] = -20
+            for _ in range(7):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+                self.assertEqual(node.straight.fraction, 0)
+            self.assertEqual(node.straight.reason, "test_rear_aligning")
+            self.assertTrue(any(c[1:] == (0., -.5) for c in fake.commands[-3:]))
+            fake.yaw -= .3
+            bearing[0] = 0
+            for _ in range(3):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertIsNone(node.straight.rear_turn.detail)
+            self.assertGreater(node.straight.fraction, 0)
+            rear_live[0] = False
+            for _ in range(3):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertEqual(node.straight.target_wait_reason, "test_front_rear_unavailable")
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-3:]))
+            rear_live[0] = True
+            for _ in range(5):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertGreater(node.straight.fraction, 0)
+            # Lifting can change range abruptly: zero first, then validate new frames.
+            range_cm[0] = 380
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.12)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.reason, "test_waiting_target")
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-1:]))
+            self.assertTrue(call("heartbeat_test").success)
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.range_detail["phase"], "recovered")
+            self.assertGreater(node.straight.fraction, 0)
+            bearing[0] = 90
+            fake.wz = .436
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.25)
+            self.assertTrue(any(c[1] > 0 and c[2] == .5 for c in fake.commands[-3:]))
+            for _ in range(3):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertEqual(node.straight.turn.detail["phase"], "turning")
+            self.assertTrue(all(c[1] > 0 and c[2] == .5 for c in fake.commands[-2:]))
+            self.assertTrue(node.straight.active)
+            # Re-plan at the next segment boundary without zeroing either axis.
+            bearing[0] = -90
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(any(c[1] > 0 and c[2] == -.5 for c in fake.commands[-3:]))
+            fake.wz = -.436
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.2)
+            self.assertTrue(node.straight.active)
+            self.assertFalse(node.session.test_fault)
+            self.assertGreater(abs(node.session.state().wz), .3)
+            bearing[0] = -91
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.2)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.reason, "test_waiting_target")
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            bearing[0] = 0
+            fake.wz = 0.
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.2)
+            self.assertTrue(any(c[1] > 0 and c[2] == 0 for c in fake.commands[-3:]))
+            self.assertTrue(all(0 <= c[1] <= .3 and abs(c[2]) <= .5 for c in fake.commands))
+            # Keep the browser lease live while testing target loss independently.
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.6, target=False)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.reason, "test_waiting_target")
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertIsNone(node.straight.target_wait_reason)
+            self.assertTrue(any(c[1] > 0 for c in fake.commands[-3:]))
+            self.assertTrue(call("disarm").success)
+            pump(1.1)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            late = call("heartbeat_test")
+            self.assertFalse(late.success)
+            self.assertEqual(late.message, "operator_disarmed")
+            first_rows = [json.loads(line) for line in (node.test_log.directory/node.test_log.name).read_text().splitlines()]
+            self.assertTrue(any(row.get("last_wire", {}).get("yaw", 0) > 0
+                                for row in first_rows if row.get("last_wire")))
+            self.assertTrue(any(row.get("last_wire", {}).get("yaw", 0) < 0
+                                for row in first_rows if row.get("last_wire")))
+            self.assertTrue(any(row.get("turn_segment", {}).get("phase") == "turning"
+                                for row in first_rows if row.get("turn_segment")))
+            self.assertFalse(any(row.get("turn_segment", {}).get("phase") == "settling"
+                                 for row in first_rows if row.get("turn_segment")))
+            self.assertTrue(all("yaw_rad" in row["robot"]
+                                for row in first_rows if row.get("event") == "sample"))
+            start()
+            pump(.25)
+            self.assertTrue(call("disarm").success)
+            pump(1.1)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            rows = [json.loads(line) for line in (node.test_log.directory/node.test_log.name).read_text().splitlines()]
+            self.assertEqual(rows[0]["event"], "start")
+            self.assertEqual(rows[-1]["event"], "end")
+            self.assertEqual(rows[-1]["reason"], "operator_disarmed")
+            self.assertEqual(rows[-2]["last_wire"]["yaw"], 0)
+            # Start with measured speeds above all former thresholds.
+            fake.vx, fake.vy, fake.wz = .8, .2, .4
+            # Near-range targets advance while turning and zero only yaw when aligned.
+            range_cm[0] = 75
+            bearing[0] = 30
+            pump(1.4)
+            start()
+            first_near_command = len(fake.commands)
+            pump(.25)
+            self.assertTrue(any(c[1] > 0 and c[2] == .5 for c in fake.commands[first_near_command:]))
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertTrue(all(c[1] > 0 for c in fake.commands[first_near_command:]))
+            bearing[0] = 0
+            for _ in range(8):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertTrue(any(c[1] > 0 and c[2] == 0 for c in fake.commands[-3:]))
+            self.assertTrue(all(0 <= c[1] <= .3 for c in fake.commands[first_near_command:]))
+            # Proximity overrides both continuous forward and turning at the boundary.
+            range_cm[0] = 50
+            bearing[0] = 30
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(node.straight.active)
+            self.assertEqual(node.straight.reason, "test_distance_stop")
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-3:]))
+            range_cm[0] = 51
+            for _ in range(4):
+                self.assertTrue(call("heartbeat_test").success)
+                pump(.25)
+            self.assertTrue(any(c[1] > 0 and c[2] == .5 for c in fake.commands[-3:]))
+            self.assertTrue(call("disarm").success)
+            range_cm[0] = 300
+            bearing[0] = 0
+            fake.vx, fake.vy, fake.wz = 0., 0., 0.
+            pump(1.4)
+            start()
+            pump(.25)
+            fake.ooa = 0
+            pump(.25)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            fake.ooa = 2
+            pump(.8)
+            start()
+            pump(.25)
+            time.sleep(.35)  # frozen ROS loop: TCP thread independently stops
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            pump(.15)
+            self.assertFalse(node.straight.active)
+            self.assertFalse(config.calibration_ok)
+            self.assertFalse(node.gate.armed)
+            self.assertFalse(node.settings.enabled)
+            self.assertIsNone(node.session.last_sent)  # SI speed is unknown for axis test
+            self.assertIn(AXIS, fake.wire_keys)
+            self.assertNotIn(VELOCITY, fake.wire_keys)
+            blocked_directory = node.test_log.directory/"not-a-directory"
+            blocked_directory.write_text("fixture")
+            node.test_log.directory = blocked_directory
+            self.assertTrue(call("prepare_test").success)
+            denied = call("start_test")
+            self.assertFalse(denied.success)
+            self.assertEqual(denied.message, "test_log_unavailable")
+            self.assertFalse(node.straight.active)
+            print("B_FOLLOW_PIPELINE_OK continuous_segments forward_while_turning near_forward proximity_stop rear_half_turn front_alignment rear_loss deadband explicit_prepare browser_start target_loss disarm ooa_loss watchdog")
+        finally:
+            if node:
+                node.close()
+                node.destroy_node()
+            fixture.destroy_node()
+            executor.shutdown()
+            rclpy.shutdown()
+            fake.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

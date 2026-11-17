@@ -1,0 +1,37 @@
+{
+  "image_id": "sha256:f906502636b041134226a3e271eda4eed3f7b54347c2116917e9fec67c3fe567",
+  "base": "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow",
+  "previous_image_id": "sha256:f54128573aa7d3d09218997399d017cb56309d9f4926b8718f24226296cb533f",
+  "files": {
+    "m20_follow/tracking_continuity.py": "d766fc2342ae96035ae01cf3bac98bab26ebf2796232decd9e52facfbded7890",
+    "m20_follow/ros_node.py": "0554413d6bac6831d6b147210eb22b1a95342e3b645e3db7838c727774167ffa",
+    "m20_follow/straight_test.py": "9923c7e6d6060240d595044fe20cc1fbc7db80e354e7b19f02c4830d345ce8a1",
+    "m20_follow/side_search.py": "7d7ea49987b8a30b6ae5833ecce305cc318ed89be394e7bed5bd87588b0669ce",
+    "m20_follow/front_rear.py": "e097fea5158cffd6551d7b008bbfab107645129fee16e572c6c1502e219f9321",
+    "m20_follow/web.py": "66680af69f1a077d7f3839de77b8eb9ea33752ba44b3fad1a39d4aa6952aa54e",
+    "m20_follow/web.html": "00836267a37104f9a04495b1e02deb3a3ee98b20488bc966079754fd5a4972a9",
+    "compose.ros.yaml": "db5fd70c1f41371b686494e7c7c9f91b1d1d31c089892aa484b8b60ef6b2fe8f",
+    "Dockerfile.continuity": "298bb56dec87afab1f4dac3dc8fd75daff5cf78f9d5a5acf3bc37477171d6105",
+    "tests/test_tracking_continuity.py": "1f8cec25decbd7dd93f34dfd70a24688929c46762a83279cecba06e2834e5418",
+    "tests/test_tracking_tick.py": "7e030988bf5ec1d05084ee456808eaaf36f5c23d9a4108a85dedbda0c4067e18",
+    "CONTINUITY_DEPLOYMENT.md": "e7b52cd3c2a525df043bebd5083cdc4df59e41c3547ff42b5d65be0adf86e513",
+    "rollback_continuity.py": "86e98ecd4155259b9f317e4a94699c7da64f3c2f410b60a1d6bb3baf0d740304"
+  },
+  "preserved": {
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "config.json": "35f45ce13720aab71999ac849d08e4bf89ea67da3976e6ea6608a7b6fc521d8c",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "dds_udp.xml": "46fb94325c5c2037b2eeb8156ffc5cb4b81c068d980fff130e87650d79c67887"
+  },
+  "before_auto_state": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  }
+}

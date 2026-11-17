@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UWB 双站跟随 · V2</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0c1422;color:#e3ebf6}*{box-sizing:border-box}body{margin:0 auto;max-width:1120px;padding:32px 22px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:26px;margin:0}h2{font-size:17px;margin-top:0}.muted{color:#9bacc2}#connection{border:1px solid #49617c;border-radius:24px;padding:8px 14px;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}.card{background:#142137;border:1px solid #2d405b;border-radius:14px;padding:22px;min-width:0}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}dt{color:#9bacc2}dd{margin:0;text-align:right;overflow-wrap:anywhere}.wide{grid-column:1/-1}button{border:0;border-radius:8px;background:#287ddd;color:white;padding:12px 20px;cursor:pointer;font-size:15px;margin:6px 12px 6px 0}button.stop{background:#ac3d43}button:disabled{opacity:.35;cursor:not-allowed}.warning{color:#ffd08a}.ok{color:#6ce3ba}pre{overflow:auto;font-size:12px;max-height:360px;white-space:pre-wrap}#feedback{min-height:1.5em;overflow-wrap:anywhere}@media(max-width:680px){body{padding:22px 14px}.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.card{padding:18px}h1{font-size:23px}}
+</style>
+<header><div><h1>UWB 双站跟随 <span class="muted">V2</span></h1><p class="muted">ALX 双站 · ROS2 Humble · M20S</p></div><span id="connection">等待状态</span></header>
+<div class="grid">
+<section class="card wide"><h2>B 前站直线跟随测试</h2><p class="warning">测试范围：只向前、不转向、不倒退；以 B 天线距离约 1.5 米为参考，≤1.7 米保持。前进轴最高 30%，每次最多 10 秒。角度只用于限制前方区域，单点修正未完成双站标定，原厂避障实测仍待验收。</p><p class="muted">先保持机器人站立静止、标签在 B 正前方 1.7–4 米且与天线同高。准备后开启下方原厂辅助避障，收到就绪反馈才能启动。页面切到后台、断网、标签丢失或模式异常会撤销测试，恢复后需手动启动。</p><label><input id="test-confirm" type="checkbox"> 我已确认场地空旷、旁边有人可实体急停，遥控杆回中，导航及其他运动控制已暂停；本页面负责本次测试。</label><p><button id="test-prepare" disabled>确认现场并准备测试（不行走）</button><button id="test-start" disabled>启动直线跟随 · 10 秒</button><button id="test-stop" class="stop">停止跟随</button></p><div id="test-feedback" role="status" aria-live="polite"></div><p id="test-reason" class="warning">等待测试状态</p><dl id="test-status"></dl></section>
+<section class="card wide"><h2 id="mode">正在连接跟随系统</h2><p id="reason" class="warning">等待实时数据</p><p class="muted">启用跟随需通过标定、控制权、停车及当前避障后端检查；授权到期后需再次启用。解除跟随用于撤销本跟随器授权。</p><button id="arm" disabled>启用跟随</button><button id="disarm" class="stop">解除跟随</button><div id="feedback" role="status" aria-live="polite"></div></section>
+<section class="card wide"><h2>原厂辅助避障</h2><p class="muted">先解除跟随并保持静止，再请求辅助模式。模式切换只提交一次，须等待原厂状态确认；开启避障不会自动启用跟随。</p><button id="native-enable" disabled>开启原厂辅助避障</button><p id="native-blocker" class="warning">等待原厂状态</p><dl id="native-status"></dl></section>
+<section class="card"><h2>基站 A · 后向</h2><dl id="a"></dl></section><section class="card"><h2>基站 B · 前向</h2><dl id="b"></dl></section>
+<section class="card"><h2>跟随目标</h2><dl id="target"></dl></section><section class="card"><h2>执行与避障</h2><dl id="execution"></dl></section>
+<section class="card wide"><details><summary>查看原始状态</summary><pre id="raw">尚无状态</pre></details></section>
+</div>
+<script>
+const token='__CSRF_TOKEN__', $=id=>document.getElementById(id);
+const reasons={execution_disabled:'执行输出已关闭，当前为观察模式',uncalibrated:'安装位置、角度或距离模型尚未完成标定',operator_disarmed:'操作员已解除跟随',disabled:'执行输出已关闭',status_stale:'跟随状态已超时',ros_service_unavailable:'ROS 启停接口暂不可用',response_timeout_check_status:'接口响应超时，操作结果待确认，请查看最新状态',command_pending:'上一条操作正在处理中'};
+const explain=v=>reasons[v]||v||'—', show=(v,u='')=>v===null||v===undefined?'—':String(v)+u;
+function rows(id,values){$(id).replaceChildren();for(const [key,val] of values){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=show(val);$(id).append(dt,dd)}}
+function anchor(id,a={}){const c=a.reference_adjusted;rows(id,[
+ ['串口',a.port],['基站 / 标签',show(a.anchor_id)+' / '+show(a.tag_id)],
+ ['原始距离',show(a.distance_m,' m')],['参考修正距离',c?(c.range_valid?show(c.distance_m,' m'):'修正后距离越界'):'—'],
+ ['原始水平 / 俯仰',show(a.azimuth_deg,'°')+' / '+show(a.elevation_deg,'°')],
+ ['参考修正水平 / 俯仰',c?show(c.azimuth_deg,'°')+' / '+show(c.elevation_deg,'°'):'—'],
+ ['距离 / 水平 / 俯仰偏移',show(a.reference_offsets?.distance_m,' m')+' / '+show(a.reference_offsets?.azimuth_deg,'°')+' / '+show(a.reference_offsets?.elevation_deg,'°')],
+ ['安装朝向',show(a.mount_yaw_deg,'°')],['完整标定',a.calibrated?'已确认':'待完成 · 参考修正不等于完整标定'],
+ ['定位帧率',show(a.frame_rate_hz,' Hz')],['数据年龄',show(a.raw_age_ms,' ms')],
+ ['观测状态',explain(a.reject_reason||a.fix?.reason)],['串口状态',a.reader_error||(a.reader_alive?'采集中':'未采集')]])}
+
+Object.assign(reasons,{
+ disarmed:'跟随尚未启用',exclusive_control_unconfirmed:'尚未确认独占控制权',stop_unverified:'尚未验证断指令停车',
+ axis_scale_unconfirmed:'尚未确认轴指令与实际速度的换算参数',native_avoidance_unverified:'原厂避障实测尚未验收',
+ native_mode_required:'请先开启原厂辅助模式',native_avoidance_not_ready:'原厂避障尚未就绪',robot_not_ready:'底盘状态未就绪',
+ target_unavailable:'有效跟随目标尚未就绪',native_backend_required:'当前未选择原厂辅助避障',disarm_first:'请先解除跟随',
+ robot_status_stale:'底盘状态超时',unsupported_mode_or_gait:'请现场切至常规模式与基础步态后再开启',
+ robot_not_available:'底盘急停、充电、休眠或运动态不满足条件',native_status_unavailable:'尚无有效原厂避障反馈',
+ robot_not_stationary:'请保持底盘静止至少 0.6 秒',native_mode_requested:'模式请求已排队，请等待状态确认',
+ queued:'模式请求已排队',awaiting_feedback:'已发送辅助模式请求，等待原厂反馈',not_requested:'未请求切换',
+ native_avoidance_ready:'原厂辅助模式已反馈就绪',native_mode_feedback_timeout:'原厂反馈超时，未确认开启，请检查机载避障',
+ native_avoidance_lost:'原厂避障失效，跟随已解除',robot_state_lost:'底盘状态改变，跟随已解除',arm_expired:'跟随授权已到期',
+ cancelled:'待发送模式请求已取消',mode_request_expired:'静止状态已变化或请求过期，请重新检查',
+ collision_monitor_not_ready:'外部碰撞监控尚未就绪'
+});
+const ooaLabel=v=>({0:'未启动',1:'已启动 · 空闲',2:'已启动 · 未触发避障',3:'已启动 · 避障中'})[v]||'未知';
+let fresh=false,enabled=false,busy=false,nativeCanEnable=false,armCanEnable=false;
+let testState={},testLease=null,heartbeatBusy=false,commandGeneration=0;
+function feedback(text){$('feedback').textContent=text;$('test-feedback').textContent=text}
+function controls(){$('arm').disabled=busy||!fresh||!enabled||!armCanEnable;$('disarm').disabled=false;$('native-enable').disabled=busy||!fresh||!nativeCanEnable;$('test-prepare').disabled=busy||!fresh||!testState.available||testState.active||!$('test-confirm').checked;$('test-start').disabled=busy||!fresh||!testState.available||testState.active||!$('test-confirm').checked||!Array.isArray(testState.blockers)||testState.blockers.length>0}
+function offline(){fresh=false;$('connection').textContent='状态超时 / 离线';$('connection').className='warning';$('mode').textContent='实时状态不可用';$('reason').textContent='下方为历史数据，请检查跟随服务与连接。';controls()}
+async function poll(){try{const res=await fetch('/api/status',{signal:AbortSignal.timeout(2500)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json(),s=data.status||{},t=s.telemetry||{};fresh=data.fresh;enabled=s.enabled===true;$('raw').textContent=JSON.stringify(data,null,2);
+const n=s.native||{},isNative=s.avoidance_backend==='native_assist';
+testState=s.test||{};
+$('test-reason').textContent=explain(testState.reason)+'；'+((testState.blockers||[]).map(explain).join('；')||'启动条件已满足');
+rows('test-status',[['测试执行',testState.active?'运行中':'未启动'],['剩余时间',show(testState.remaining_s,' s')],['现场确认有效期',show(testState.confirm_remaining_s,' s')],['B 参考修正距离',show(testState.distance_m,' m')],['测试目标',testState.target_reason?explain(testState.target_reason):'有效'],['当前前进轴',show(testState.axis_fraction===undefined?null:Math.round(testState.axis_fraction*100),'%')],['转向轴','0% · 禁止转向'],['最大前进轴',show(testState.max_axis_fraction===undefined?null:Math.round(testState.max_axis_fraction*100),'%')]]);
+armCanEnable=Array.isArray(s.arm_blockers)&&s.arm_blockers.length===0;
+nativeCanEnable=isNative&&!n.ready&&n.enable_blocker===null;
+$('native-enable').textContent=isNative&&n.ready?'原厂辅助避障已开启':'开启原厂辅助避障';
+$('native-blocker').textContent=!isNative?'当前使用外部碰撞监控':n.ready?'原厂已反馈辅助模式与避障就绪':n.enable_blocker?explain(n.enable_blocker):'可请求开启原厂辅助模式';
+rows('native-status',[
+ ['跟随避障后端',isNative?'原厂辅助避障':'外部 Collision Monitor'],['原厂 OOA',n.ooa===null||n.ooa===undefined?'未知':n.ooa+' · '+ooaLabel(n.ooa)],
+ ['反馈是否新鲜',n.status_fresh?'是':'否'],['模式与避障反馈就绪',n.ready?'是':'否'],['实测验收',n.verified?'已确认':'待验收'],
+ ['轴指令换算',n.axis_scale_confirmed?'已确认':'待确认'],['模式请求结果',explain(n.mode_request)],
+ ['跟随待完成项',(s.arm_blockers||[]).map(explain).join('；')||'无']]);anchor('a',t.anchors?.A);anchor('b',t.anchors?.B);rows('target',[['目标有效',s.target_valid?'是':'否'],['闭锁说明',explain(s.target_reason)],['距离',show(t.body?.distance_m,' m')],['方位',show(t.body?.bearing_deg,'°')],['工作阶段',t.phase],['使用基站',t.sources?.join(', ')]]);rows('execution',[['执行输出',s.enabled?'已开启':'已关闭'],['跟随授权',s.armed?'已启用':'未启用'],['机体模式 / 运动态',show(s.mode)+' / '+show(s.motion)],['跟随避障条件通过',s.safety_ready?'是':'否'],['外部碰撞监控',isNative?'本后端不使用':s.monitor_active?'Active':'未激活'],['点云年龄',isNative?'由机载原厂模块处理':show(s.cloud_age_s,' s')],['候选速度 (m/s, rad/s)',s.candidate?.join(', ')],['请求速度 (m/s, rad/s)',s.requested?.join(', ')],['最近发送（SI 等效）',s.last_sent===null?(s.last_wire?.source==='straight_test'?'直线测试使用比例轴，SI 等效未知':'无速度发送'):JSON.stringify(s.last_sent)],['轴指令（比例）',s.last_wire?.units==='fraction'?s.last_wire.x+', '+s.last_wire.yaw:'—'],['实测速度 (m/s, rad/s)',show(s.measured?.vx)+', '+show(s.measured?.wz)]]);if(!fresh){offline();return}$('connection').textContent='实时连接 · '+data.status_age_s.toFixed(1)+' s';$('connection').className='ok';$('mode').textContent=testState.active?'B 前站直线测试运行中':!enabled?'完整跟随关闭 · 直线测试可单独准备':s.armed?'跟随已启用':'跟随待启用';$('reason').textContent=explain(s.reason)+'；目标：'+explain(s.target_reason);controls()}catch(e){offline()}finally{setTimeout(poll,1000)}}
+Object.assign(reasons,{test_not_started:'测试尚未启动',test_prepared:'现场确认已接收，可开启原厂辅助避障',test_confirmation_required:'请勾选现场确认并点击准备测试',test_disabled:'当前配置未开放直线测试',test_robot_not_ready:'请保持站立与基础步态，开启原厂辅助避障并等待新鲜状态',test_speed_guard:'实测速度超出测试限制，或启动前尚未静止',test_tag_unavailable:'B 标签数据无效或超过 300ms，请检查标签电源、身份及遮挡',test_target_outside_corridor:'标签超出测试区域：修正距离 0.5–4m、水平 ±15°、俯仰 ±35°',test_target_settling:'等待 B 标签连续稳定 0.6 秒',test_range_jump:'B 距离突跳，测试已停止',test_started:'直线测试已启动',test_following:'正在向前跟随',test_holding:'已到保持距离，前进轴归零',test_complete:'本次 10 秒测试完成',test_browser_lost:'网页心跳中断，测试已停止',test_lease_expired:'测试授权已到期',test_robot_state_lost:'机器人模式、避障反馈或发送检查失效，测试已停止',test_already_active:'测试已在运行',test_lease_rejected:'此页面没有本次测试的心跳授权'});
+async function command(action){if(action==='disarm'){testLease=null;commandGeneration++}const generation=commandGeneration;busy=true;controls();feedback('正在请求…');try{const headers={'X-UWB-CSRF':token};if(action==='test/prepare')headers['X-UWB-Test-Confirm']='scene-ready-exclusive-control';const res=await fetch('/api/'+action,{method:'POST',headers,signal:AbortSignal.timeout(4000)}),data=await res.json();if(action==='test/start'&&data.success&&generation===commandGeneration&&!document.hidden)testLease=data.lease;feedback((data.success?'操作成功：':'未完成：')+explain(data.message||data.error))}catch(e){feedback('请求未得到确认，请查看实时状态。')}finally{busy=false;controls()}}
+async function heartbeat(){if(!testLease||heartbeatBusy||document.hidden)return;heartbeatBusy=true;try{const res=await fetch('/api/test/heartbeat',{method:'POST',headers:{'X-UWB-CSRF':token,'X-UWB-Test-Lease':testLease},signal:AbortSignal.timeout(600)}),data=await res.json();if(!res.ok||!data.success)testLease=null}catch(e){testLease=null;feedback('测试心跳中断，将自动撤销测试。')}finally{heartbeatBusy=false}}
+$('test-confirm').onchange=()=>{controls();if(!$('test-confirm').checked)command('disarm')};
+$('test-prepare').onclick=()=>command('test/prepare');$('test-start').onclick=()=>command('test/start');$('test-stop').onclick=()=>command('disarm');
+function leave(){commandGeneration++;if(testLease){testLease=null;fetch('/api/disarm',{method:'POST',headers:{'X-UWB-CSRF':token},keepalive:true}).catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});window.addEventListener('pagehide',leave);setInterval(heartbeat,250);
+$('arm').onclick=()=>command('arm');$('disarm').onclick=()=>command('disarm');$('native-enable').onclick=()=>command('native/enable');poll();
+</script></html>

@@ -1,0 +1,9 @@
+FROM m20-uwb-humble:rollback-before-continuity-20261112
+COPY m20_follow/tracking_continuity.py /app/m20_follow/tracking_continuity.py
+COPY m20_follow/ros_node.py /app/m20_follow/ros_node.py
+COPY m20_follow/straight_test.py /app/m20_follow/straight_test.py
+COPY m20_follow/side_search.py /app/m20_follow/side_search.py
+COPY m20_follow/front_rear.py /app/m20_follow/front_rear.py
+COPY m20_follow/web.py /app/m20_follow/web.py
+COPY m20_follow/web.html /app/m20_follow/web.html
+LABEL org.opencontainers.image.version="8771-continuity-20261112"

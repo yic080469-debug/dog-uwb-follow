@@ -1,0 +1,6 @@
+{
+  "image_id": "sha256:f54128573aa7d3d09218997399d017cb56309d9f4926b8718f24226296cb533f",
+  "image_tag": "m20-uwb-humble:rollback-before-continuity-20261112",
+  "base": "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow",
+  "created": "2026-11-12T06:59:36.810503+00:00"
+}

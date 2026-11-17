@@ -1,0 +1,160 @@
+import math
+import unittest
+from dataclasses import replace
+import test_straight_test
+from test_native import ready
+from m20_follow.rear_turn import RearTurn
+
+
+def context(now, phase="rear", **changes):
+    return {"phase": phase, "A_distance_m": 2., "B_distance_m": 2.8,
+            "A_azimuth_deg": 0., "A_elevation_deg": 0.,
+            "B_azimuth_deg": 0., "B_elevation_deg": 0., "pair_at": now, **changes}
+
+
+class RearTurnTest(unittest.TestCase):
+    def turning(self, az=0, yaw=0):
+        t = RearTurn()
+        for now in (100, 100.3, 100.7):
+            result = t.step(now, yaw, context(now, A_azimuth_deg=az), "test_target_behind")
+        self.assertEqual(result[1], -.5 if az > 0 else .5)
+        return t
+
+    def test_measures_half_turn_across_wrap_and_waits_for_front(self):
+        t = self.turning(yaw=3.)
+        for i in range(1, 32):
+            yaw = (3.+i*.1+math.pi) % (2*math.pi)-math.pi
+            result = t.step(100.7+i*.1, yaw, context(100.7+i*.1), "test_target_behind")
+        self.assertEqual(result[1], 0)
+        self.assertEqual(t.detail["phase"], "await_front")
+        self.assertGreaterEqual(t.detail["progress_deg"], 177)
+        for i in range(3):
+            self.assertEqual(t.step(104+i, yaw, context(104+i), "test_target_behind")[1], 0)
+        for now in (108, 108.3, 108.7, 108.9, 109.1):
+            result = t.step(now, yaw, context(now, "front"), None)
+        self.assertEqual(result[2], "test_rear_turn_complete")
+        self.assertIsNone(t.detail)
+
+    def test_right_half_turn_uses_negative_heading(self):
+        t = self.turning(az=20)
+        for i in range(1, 32):
+            result = t.step(100.7+i*.1, -i*.1, context(100.7+i*.1), "test_target_behind")
+        self.assertEqual(result[1], 0)
+        self.assertEqual(t.detail["phase"], "await_front")
+
+    def test_pause_preserves_progress_and_requires_stable_recovery(self):
+        t = self.turning()
+        t.step(100.8, .2, context(100.8), "test_target_behind")
+        r = t.step(100.9, .3, context(100.9, "unavailable"), "test_front_rear_unavailable")
+        self.assertEqual(r[1], 0)
+        self.assertAlmostEqual(t.progress, .3)
+        self.assertEqual(t.step(101, .3, context(101), "test_target_behind")[1], 0)
+        self.assertEqual(t.step(101.3, .3, context(101.3), "test_target_behind")[1], 0)
+        self.assertEqual(t.step(101.7, .3, context(101.7), "test_target_behind")[1], .5)
+        self.assertAlmostEqual(t.progress, .3)
+
+    def test_heading_missing_jump_wrong_direction_and_stall_latch(self):
+        for heading, reason in [(None, "test_heading_invalid"), (2., "test_heading_jump"),
+                                (-.3, "test_rear_turn_wrong_direction")]:
+            t = self.turning()
+            r = t.step(100.8, heading, context(100.8), "test_target_behind")
+            self.assertEqual(r[1:], (0., reason, True))
+        t = self.turning()
+        self.assertEqual(t.step(104, 0, context(104), "test_target_behind")[2:],
+                         ("test_rear_turn_stalled", True))
+
+    def test_proximity_and_first_heartbeat_robot_fault_still_zero(self):
+        t = test_straight_test.StraightTestCase().new_test()
+        t.direction_context = context(100)
+        t.bearing_deg = 0
+        t.step(100.05, replace(ready(100.05), yaw=0), "test_target_behind", 2.8, True)
+        self.assertEqual(t.yaw_fraction, 0)
+        for now in (100.1, 100.4, 100.8):
+            t.heartbeat(now)
+            t.direction_context = context(now)
+            t.step(now, replace(ready(now), yaw=0), "test_target_behind", 2.8, True)
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, .5))
+        t.direction_context = context(100.9, A_distance_m=.5)
+        t.step(100.9, replace(ready(100.9), yaw=.1), "test_target_behind", 2.8, True)
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        t.direction_context = context(101)
+        t.step(101, replace(ready(101), yaw=.1, hes=1), "test_target_behind", 2.8, True)
+        self.assertFalse(t.active)
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        self.assertIsNone(t.rear_turn.detail)
+
+    def test_repeated_target_pair_never_starts_and_bad_rear_angles_wait(self):
+        t = RearTurn()
+        for now in (100, 100.3, 100.7, 101):
+            self.assertEqual(t.step(now, 0, context(100), "test_target_behind")[1], 0)
+        for az, el in [(float("nan"),0), (0,61), (91,0)]:
+            self.assertEqual(RearTurn().step(100,0,context(100,A_azimuth_deg=az,
+                A_elevation_deg=el), "test_target_behind")[2], "test_rear_geometry_invalid")
+
+    def test_early_capture_aligns_before_releasing_forward(self):
+        t = self.turning()
+        for now, angle in ((100.8, .8), (101, 1.6), (101.2, 2.)):
+            t.step(now, angle, context(now), "test_target_behind")
+        for now in (101.3, 101.45, 101.6):
+            result = t.step(now, 2.1, context(now, "front", B_azimuth_deg=-15), None)
+        self.assertEqual(result[1], -.5)
+        self.assertEqual(t.detail["completion_basis"], "front_capture")
+        for now in (101.7, 101.9, 102.1):
+            result = t.step(now, 1.95, context(now, "front", B_azimuth_deg=3), None)
+            self.assertEqual(result[1], 0)
+        self.assertEqual(result[2], "test_rear_turn_complete")
+
+    def test_single_or_stale_front_frame_does_not_finish_turn(self):
+        t = self.turning()
+        t.step(100.8, 1., context(100.8), "test_target_behind")
+        for now in (101, 101.1, 101.2):
+            t.step(now, 1.2, context(101, "front"), None)
+        self.assertFalse(t.alignment)
+        self.assertEqual(t.step(101.4, 1.2, context(101, "front"), None)[1], 0)
+        self.assertFalse(t.alignment)
+        self.assertEqual(t.detail["phase"], "paused")
+
+    def test_aligned_single_frame_does_not_release_and_loss_pauses(self):
+        t = self.turning()
+        for i in range(1, 32):
+            t.step(100.7+i*.1, i*.1, context(100.7+i*.1), "test_target_behind")
+        for now in (104, 104.3, 104.7):
+            result = t.step(now, 3.1, context(now, "front", B_azimuth_deg=20), None)
+        self.assertEqual(result[1], .5)
+        self.assertEqual(t.step(104.8, 3.2, context(104.8, "front"), None)[1], 0)
+        result = t.step(105, 3.2, context(105, "unavailable"), "test_front_rear_unavailable")
+        self.assertEqual(result[1], 0)
+        self.assertIsNotNone(t.detail)
+        for now in (105.1, 105.3):
+            self.assertEqual(t.step(now, 3.2, context(now, "front"), None)[1], 0)
+        self.assertIsNotNone(t.detail)
+
+    def test_alignment_has_travel_budget_and_stall_guard(self):
+        for stalled in (False, True):
+            t = self.turning()
+            for i in range(1, 32):
+                t.step(100.7+i*.1, i*.1, context(100.7+i*.1), "test_target_behind")
+            for now in (104, 104.3, 104.7):
+                t.step(now, 3.1, context(now, "front", B_azimuth_deg=20), None)
+            if stalled:
+                result = t.step(108, 3.1, context(108, "front", B_azimuth_deg=20), None)
+                self.assertEqual(result[2:], ("test_rear_turn_stalled", True))
+            else:
+                for i in range(1, 18):
+                    result = t.step(104.7+i*.1, 3.1+i*.1,
+                                    context(104.7+i*.1, "front", B_azimuth_deg=20), None)
+                self.assertEqual(result[2:], ("test_rear_alignment_limit", True))
+
+    def test_stopped_turn_diagnostic_survives_zero_and_clears_on_prepare(self):
+        t = test_straight_test.StraightTestCase().new_test()
+        t.rear_turn = self.turning()
+        t.stop("test_rear_turn_stalled")
+        self.assertIsNone(t.rear_turn.detail)
+        self.assertEqual(t.last_rear_turn["stop_reason"], "test_rear_turn_stalled")
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        t.confirm(102)
+        self.assertIsNone(t.last_rear_turn)
+
+
+if __name__ == "__main__":
+    unittest.main()

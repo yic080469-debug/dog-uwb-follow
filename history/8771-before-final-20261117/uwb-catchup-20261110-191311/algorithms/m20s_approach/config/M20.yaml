@@ -1,0 +1,170 @@
+# M20S 目标逼近算法服务配置文件 (Port: 35003)
+# 适用平台：M20S 双板架构 (计算板1: 10.21.33.206, 计算板2: 10.21.33.205, 底盘: 10.21.33.103)
+
+ros_domain_id: 0
+local_ros_ip: 10.21.33.206
+local_service_port: 35003
+local_ros_node_name: m20s_search_and_approach # ROS2节点名
+
+# ===================== RGB-D 相机参数 (奥比中光 Gemini 335L 新深度相机) =====================
+rgbd_cam_setting_angle_degree: 0 # 安装角度，正前方水平安装
+rgbd_cam_mode: ros2 # 视觉输入模式: ros2 (当前官方驱动 orbbec-ros-qa 已恢复运行) / http
+rgbd_cam_http_url: http://10.21.33.206:18095/snapshot # 备用RGB帧快照接口
+rgbd_cam_width: 1280
+rgbd_cam_height: 720
+rgbd_cam_fx: 541.0
+rgbd_cam_fy: 541.0
+# 真实活跃的 ROS 2 话题
+rgbd_cam_rgb_topic: /camera/color/image_raw # RGB/彩色图话题
+rgbd_cam_depth_topic: /camera/depth/image_raw # Depth深度图话题
+rgbd_cam_rgb_intrinsic_topic: /camera/color/camera_info # 彩色内参话题
+rgbd_cam_depth_intrinsic_topic: /camera/depth/camera_info # 深度图内参话题
+rgbd_cam_depth_scale_to_m: 0.001 # 深度图原始数据转米 (16UC1 毫米单位 -> 米)
+rgbd_caminfo_max_attempts: 5 # 尝试获取内参的最大次数
+rgbd_caminfo_poll_interval: 0.5 # 获取内参重试间隔 (秒)
+rgbd_img_max_attempts: 5 # 尝试获取图像的最大次数
+rgbd_img_poll_interval: 0.2 # 获取图像重试间隔 (秒)
+rgbd_frame_max_age_sec: 2.0 # ROS2 彩色帧允许的最大缓存年龄，超时回退 HTTP 快照
+rgbd_http_snapshot_cache_sec: 0.25 # HTTP 快照兜底缓存时间，避免每个控制周期重新请求
+rgbd_qos_reliability: reliable # 彩色话题 QoS: reliable / best_effort
+rgbd_qos_stream_depth: 10
+
+# ===================== 自研 AI 目标检测服务配置 (板2 部署) =====================
+# 默认选用自研推理服务，调用方也可在 /start 请求中动态传递 detector_url 自选其他算法
+# 可选自研模型：
+# - 8050: YOLOv8 行人专用检测 (person)
+# - 8010: YOLOv11 多目标检测 (person, vehicle, helmet, vest, smoke, fire)
+# - 8040: 安全帽与工服识别 (helmet, nohelmet)
+# - 8053: 车牌与车辆检测 (car, plate)
+target_detector_base_url: http://10.21.33.205:8050/v1/infer # 默认检测服务地址
+target_detector_confidence: 0.35 # 置信度阈值
+target_detector_labels: ["person"] # 默认关注目标类别，空列表表示全部
+target_detector_timeout_sec: 5.0 # HTTP推理请求超时时间
+target_detector_jpeg_quality: 82 # 上传推理图像的 JPEG 压缩质量 (降低带宽与编码耗时)
+target_detector_max_width: 960 # 上传推理图像最大宽度，0 表示不缩放
+detector_failure_threshold: 3 # AI 服务连续失败次数达到该值即自动中止任务（防盒子失联后盲转）
+multi_target_reacquire_sec: 1.5 # 多目标锁超过该秒数未续跟则重新选择目标
+multi_target_lock_iou: 0.15 # 跨帧续跟目标所需的最小 IoU
+
+# ===================== RGB 广角全景相机配置 (用于全局大范围搜寻) =====================
+rgb_cams_order: [front, left, right] # 扫描顺序：优先正前方海康相机，再扫左侧、右侧相机
+rgb_cams_info:
+    front:
+        set_position: front
+        setting_angle_degree: 0 # 正前方 (海康摄像头 64)
+        ip: 10.21.33.64
+        rtsp_url: "rtsp://admin:Abcd1245@10.21.33.64:554/Streaming/Channels/102"
+        width: 1920
+        height: 1080
+        fov_h_degree: 99.6
+        fov_v_degree: 52.3
+        fx_mm: 2.8
+        fx_pix: 541
+    left:
+        set_position: left
+        setting_angle_degree: 90 # 左侧90度 (摄像头 74)
+        ip: 10.21.33.74
+        rtsp_url: "rtsp://admin:robot%402026@10.21.33.74:554/Streaming/Channels/102"
+        width: 1920
+        height: 1080
+        fov_h_degree: 101.8
+        fov_v_degree: 68.9
+        fx_mm: 2.8
+        fx_pix: 780
+    right:
+        set_position: right
+        setting_angle_degree: -90 # 右侧90度 (摄像头 73)
+        ip: 10.21.33.73
+        rtsp_url: "rtsp://admin:robot%402026@10.21.33.73:554/Streaming/Channels/102"
+        width: 1920
+        height: 1080
+        fov_h_degree: 101.8
+        fov_v_degree: 68.9
+        fx_mm: 2.8
+        fx_pix: 780
+
+# RTSP 持久化读流参数（避免每次抓帧重新初始化解码器）
+rtsp_capture_fps: 0 # 0=不节流持续排空缓冲；任何限帧率只要低于相机实际帧率就会让延迟无限累积
+rtsp_frame_max_age_sec: 3.0 # 允许使用的最新帧年龄，超时视为断流
+rtsp_first_frame_wait_sec: 1.2 # 首次扫描时等待首帧的最长时间
+
+# ===================== M20S 底盘运控参数 =====================
+robot_host: 10.21.33.103 # M20S 底盘 AOS IP
+robot_udp_port: 30000 # 运动控制 UDP 端口
+robot_tcp_port: 30003 # 运动控制 TCP 端口 (M20S 明文 APDU 统一通道)
+robot_ctrl_conn_mode: tcp # 机器人控制通信模式, tcp/udp
+robot_usage_mode: 2 # 机器人使用模式: 0=常规模式, 1=导航模式, 2=辅助模式 (微调动作与搜寻逼近全流程启用辅助模式)
+auto_stand: true # 运控前自动检测并执行站立保护 (趴卧时自动立起)
+
+target_lost_time_threshold: 180 # 目标丢失超过180秒则停止任务
+ai_try_times: 3 # AI检测单轮最大尝试次数
+
+local_search_try_angle_degree: 180 # 局部/全局搜寻失败后直接旋转角度
+global_search_rotate_on_miss: true # 全局搜寻三路广角均未发现目标时，按固定角度盲扫旋转
+global_search_rotate_interval_sec: 1.0 # 全局盲扫两次旋转之间的最小间隔 (秒)
+global_search_sweep_angle_degree: 180 # 每轮盲扫累计旋转角度，转满 180° 后回到起点开始下一轮
+approach_try_move_m: 1.0 # 搜寻成功后向前试探步长
+
+expect_distance_m: 2.0 # 期望逼近停止距离 (米)
+angle_error_threshold_degree: 15 # 偏航角容差 (度)
+distance_error_threshold_m: 0.4 # 距离容差 (米)
+
+# RGB-D 深度距离校验与逼近成功确认
+rgbd_depth_min_m: 0.3 # 深度有效范围下限 (米)
+rgbd_depth_max_m: 10.0 # 深度有效范围上限 (米)，超出范围改用框高估算谨慎逼近
+rgbd_depth_percentile: 35 # 目标 ROI 内取该百分位深度作为距离，抗背景干扰
+rgbd_depth_min_valid_ratio: 0.15 # ROI 有效深度像素最低比例
+rgbd_depth_max_spread_m: 2.0 # ROI 深度 IQR 上限，超过视为前景/背景混合
+rgbd_target_height_m: 1.7 # 人体高度先验，用于框高距离交叉校验
+rgbd_height_prior_labels: [] # 留空则完全禁用框高先验，距离只信深度
+rgbd_bbox_min_height_px: 24 # 小于该框高不做框高校验 (远距离小目标)
+rgbd_depth_bbox_max_ratio: 2.2 # 深度与框高估算允许的最大倍数偏差
+success_confirm_frames: 3 # 距离/航向进入阈值后需连续确认的帧数
+unverified_move_max_m: 1.0 # 距离未通过可信度校验时的最大谨慎推进步长
+
+# 远距粗逼近：目标超出深度量程、ROI 无有效回波时，按固定小步向目标靠近
+# 覆盖最远约 15m 的目标：15m 起盲进 1m/步，约 6 步进入 10m 深度量程，8 步为开环误差留余量
+far_approach_enabled: true # 是否启用远距粗逼近
+far_approach_step_m: 1.0 # 每轮前进距离 (米)
+far_approach_max_steps: 8 # 单个任务最多盲进步数（1m/步，覆盖 15m 目标）
+far_approach_max_sec: 60.0 # 单个任务远距粗逼近最长时间 (秒)
+far_approach_require_frames: 3 # 进入粗逼近前需连续检测到的帧数
+far_approach_max_bbox_height_ratio: 0.25 # 目标框高占画面比例上限，超过视为距离已近，禁止盲进
+far_approach_min_height_gain: 0.02 # 每步目标框高至少增长比例，用于验证确实在靠近
+far_approach_settle_sec: 0.8 # 每步移动后的稳定等待时间 (秒)
+
+is_switch_to_local_mode_once_global_search_success: true # 全局搜索成功后自动切换到局部逼近
+wait_sec_after_robot_cmd: 0.5 # 指令下发后休眠间隔
+
+# 运控速度与平滑配置
+rotate_speed_max_rad: 2.2 # 最大旋转角速度 (rad/s)
+rotate_speed_tatio: 0.5
+rotate_yaw_angle_ratio: 1.6
+rotate_sleep_sec: 0.05
+rotate_min_angle_rad: 0.2618 # 最小旋转角度 (15度)，与原厂一致
+rotate_max_angle_rad: 0.6 # 最大单次旋转角度
+rotate_assist_x_speed: 0.0 # 原地转向，不叠加前进分量
+rotate_assist_y_speed: 0.0
+
+move_speed_max_x_ms: 1.5 # X平移最大速度 (m/s)
+move_speed_x_ratio: 0.5
+move_x_distance_ratio: 1.0
+move_sleep_sec: 0.05
+
+# 运控握手与遥测节流（避免每个动作阻塞等待站立/切模式）
+telemetry_fresh_sec: 3.0 # 遥测在该时间内视为新鲜，可直接走站立快路径
+stand_retry_cooldown_sec: 10.0 # 明确趴卧时重复站立指令的最小间隔
+assist_mode_confirm_interval_sec: 2.5 # 辅助模式重复确认的最小间隔
+
+# ===================== 现场调试台配置 =====================
+debug_stream_width: 960 # 实时 MJPEG 推流宽度 (降采样降低板端编码压力)
+debug_stream_fps: 10 # 实时 MJPEG 推流帧率
+debug_stream_jpeg_quality: 70 # 实时 MJPEG 的 JPEG 质量
+debug_overview_cache_sec: 4.0 # 全链路体检结果缓存时间
+# 健康体检时并行探测的 AI 服务 readyz 地址
+debug_ai_probe_urls:
+    detector_8050: http://10.21.33.205:8050/readyz
+    detector_8010: http://10.21.33.205:8010/readyz
+
+is_deployed: true
+log_level: 20 # 20=INFO, 10=DEBUG

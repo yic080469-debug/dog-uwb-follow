@@ -1,0 +1,157 @@
+sssFF.F..........................................................................................................................................................................F.FF.F....FF..FFF.FF..F................
+======================================================================
+FAIL: test_loss_stop_and_fault_abort_segment_without_resuming_old_plan (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_approach_turn.py", line 55, in test_loss_stop_and_fault_abort_segment_without_resuming_old_plan
+    self.assertIsNone(t.turn.detail)
+AssertionError: {'requested_bearing_deg': 90, 'planned_angle_deg': 34.37746770784939, 'duration_s': 0.8727272727272726, 'yaw_fraction': 0.5, 'phase': 'turning', 'started_at': 101, 'stopped_at': None, 'until': 101.87272727272727} is not None
+
+======================================================================
+FAIL: test_reference_actions_have_zero_intervals_even_with_constant_bearing (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_approach_turn.py", line 36, in test_reference_actions_have_zero_intervals_even_with_constant_bearing
+    self.assertGreaterEqual(len(groups), 6)
+AssertionError: 1 not greater than or equal to 6
+
+======================================================================
+FAIL: test_turning_then_fixed_zero_pause_ignores_stationary_feedback (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_approach_turn.py", line 22, in test_turning_then_fixed_zero_pause_ignores_stationary_feedback
+    self.assertEqual(t.step(end, -90, ready(end)), (True, 0))
+AssertionError: Tuples differ: (True, -0.5) != (True, 0)
+
+First differing element 1:
+-0.5
+0
+
+- (True, -0.5)
+?        - --
+
++ (True, 0)
+
+======================================================================
+FAIL: test_bearing_corridor_and_reference_sign_are_preserved (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 437, in test_bearing_corridor_and_reference_sign_are_preserved
+    self.assertTrue(t.turn_first)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_close_turn_preserved_and_browser_loss_zero_both_axes (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 294, in test_close_turn_preserved_and_browser_loss_zero_both_axes
+    self.assertEqual(t.yaw_fraction, 0)  # no first browser heartbeat
+AssertionError: 0.5 != 0
+
+======================================================================
+FAIL: test_continuous_run_survives_old_deadline_and_still_needs_heartbeats (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 65, in test_continuous_run_survives_old_deadline_and_still_needs_heartbeats
+    self.assertFalse(t.heartbeat(now+.81))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_elevation_sixty_degree_boundary_waits_then_recovers (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 484, in test_elevation_sixty_degree_boundary_waits_then_recovers
+    self.assertGreater(t.fraction, 0)
+AssertionError: 0.0 not greater than 0
+
+======================================================================
+FAIL: test_late_heartbeat_preserves_original_stop_reason (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 76, in test_late_heartbeat_preserves_original_stop_reason
+    self.assertFalse(t.heartbeat(100.81))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_lift_range_jump_pauses_zero_then_recovers_same_lease (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 104, in test_lift_range_jump_pauses_zero_then_recovers_same_lease
+    self.assertGreater(t.yaw_fraction, 0)
+AssertionError: 0.0 not greater than 0
+
+======================================================================
+FAIL: test_near_range_allows_left_and_right_turns_but_never_forward (test_straight_test.StraightTestCase) (distance=0.5, angle=-30)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 314, in test_near_range_allows_left_and_right_turns_but_never_forward
+    self.assertEqual(t.yaw_fraction,
+AssertionError: 0.0 != -0.5
+
+======================================================================
+FAIL: test_near_range_allows_left_and_right_turns_but_never_forward (test_straight_test.StraightTestCase) (distance=0.5, angle=30)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 314, in test_near_range_allows_left_and_right_turns_but_never_forward
+    self.assertEqual(t.yaw_fraction,
+AssertionError: 0.0 != 0.5
+
+======================================================================
+FAIL: test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 30, in test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold
+    self.assertAlmostEqual(t.step(100.1, ready(100.1), None, 4, True), .01)
+AssertionError: 0.0 != 0.01 within 7 places (0.01 difference)
+
+======================================================================
+FAIL: test_recovery_does_not_bypass_other_faults_or_deadline (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 196, in test_recovery_does_not_bypass_other_faults_or_deadline
+    self.assertFalse(t.active, fault)
+AssertionError: True is not false : heartbeat
+
+======================================================================
+FAIL: test_reference_signed_fifty_percent_and_initial_deadband (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 422, in test_reference_signed_fifty_percent_and_initial_deadband
+    self.assertEqual(t.yaw_fraction, expected)
+AssertionError: 0.0 != 0.5
+
+======================================================================
+FAIL: test_segment_locks_direction_then_zeros_and_resamples_after_stopping (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 271, in test_segment_locks_direction_then_zeros_and_resamples_after_stopping
+    self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+AssertionError: Tuples differ: (0.0, -0.5) != (0, 0)
+
+First differing element 1:
+-0.5
+0
+
+- (0.0, -0.5)
++ (0, 0)
+
+======================================================================
+FAIL: test_sender_limits_and_watchdog_cover_signed_yaw_too (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 340, in test_sender_limits_and_watchdog_cover_signed_yaw_too
+    s.set_test_axis(0, 100, 5, 110, 100, yaw=yaw)
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_transport_independently_limits_axis_and_latches_watchdog (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/cat/uwb8771-releases/baseline-20261112/robot/uwb_follow/tests/test_straight_test.py", line 215, in test_transport_independently_limits_axis_and_latches_watchdog
+    s.set_test_axis(x, 100, 5, until, 100)
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 217 tests in 5.615s
+
+FAILED (failures=17, skipped=3)

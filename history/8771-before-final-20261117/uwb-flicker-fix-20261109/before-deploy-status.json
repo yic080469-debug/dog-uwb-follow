@@ -1,0 +1,214 @@
+{
+  "enabled": false,
+  "armed": false,
+  "reason": "operator_disarmed",
+  "target_valid": false,
+  "target_reason": "uncalibrated",
+  "calibrated": false,
+  "mode": 0,
+  "motion": 0,
+  "gait": 0,
+  "robot_ready": false,
+  "monitor_ok": false,
+  "monitor_active": false,
+  "cloud_age_s": null,
+  "filtered_age_s": null,
+  "candidate": [
+    0.0,
+    0.0
+  ],
+  "requested": [
+    0.0,
+    0.0
+  ],
+  "last_sent": null,
+  "monotonic": 21039.894352855,
+  "telemetry": {
+    "mode": "shadow",
+    "calibration": "uncalibrated",
+    "phase": "uncalibrated",
+    "target_valid": false,
+    "target_reason": "uncalibrated",
+    "target_age_ms": null,
+    "no_valid_target_ms": null,
+    "body": null,
+    "target_quality": 0.0,
+    "sources": [],
+    "smoothed": false,
+    "planned": {
+      "vx": 0.0,
+      "wz": 0.0
+    },
+    "blocked": [
+      "shadow_mode",
+      "uncalibrated"
+    ],
+    "motion_output_enabled": false,
+    "anchors": {
+      "A": {
+        "port": "/dev/ttyS1",
+        "configured_anchor_id": 5436,
+        "anchor_id": 5436,
+        "tag_id": 5435,
+        "sequence_id": 28071,
+        "frame_rate_hz": 40.9,
+        "target_rate_hz": 40.9,
+        "frames_in_window": 40,
+        "target_frames_in_window": 40,
+        "data_age_ms": 2.7,
+        "raw_age_ms": 2.7,
+        "distance_m": 2.95,
+        "azimuth_deg": 37,
+        "elevation_deg": 53,
+        "reference_adjusted": {
+          "distance_m": 2.95,
+          "azimuth_deg": 37.0,
+          "elevation_deg": 53.0,
+          "range_valid": true,
+          "before_angle_table": true
+        },
+        "reference_offsets": {
+          "distance_m": 0.0,
+          "azimuth_deg": 0.0,
+          "elevation_deg": 0.0,
+          "azimuth_invert": false
+        },
+        "mount_yaw_deg": 180.0,
+        "calibrated": false,
+        "tag_status": 4660,
+        "link_age_ms": 244211.6,
+        "reject_reason": null,
+        "reader_alive": true,
+        "reader_error": null,
+        "reacquire_remaining": 0,
+        "fix": null,
+        "stats": {
+          "bytes": 772174,
+          "location_frames": 20182,
+          "target_frames": 20182,
+          "heartbeats": 1590,
+          "duplicates": 0,
+          "stale": 0,
+          "rejects": {},
+          "reader_error": null,
+          "last_rx": 21039.887689824,
+          "reader_alive": true
+        }
+      },
+      "B": {
+        "port": "/dev/ttyS3",
+        "configured_anchor_id": 5435,
+        "anchor_id": 5435,
+        "tag_id": 5435,
+        "sequence_id": 43850,
+        "frame_rate_hz": 32.7,
+        "target_rate_hz": 32.7,
+        "frames_in_window": 32,
+        "target_frames_in_window": 32,
+        "data_age_ms": 5.0,
+        "raw_age_ms": 5.0,
+        "distance_m": 0.94,
+        "azimuth_deg": 2,
+        "elevation_deg": 0,
+        "reference_adjusted": {
+          "distance_m": 0.61,
+          "azimuth_deg": 3.0,
+          "elevation_deg": -23.0,
+          "range_valid": true,
+          "before_angle_table": true
+        },
+        "reference_offsets": {
+          "distance_m": -0.33,
+          "azimuth_deg": 1.0,
+          "elevation_deg": -23.0,
+          "azimuth_invert": false
+        },
+        "mount_yaw_deg": 0.0,
+        "calibrated": false,
+        "tag_status": 4660,
+        "link_age_ms": 244216.4,
+        "reject_reason": null,
+        "reader_alive": true,
+        "reader_error": null,
+        "reacquire_remaining": 0,
+        "fix": null,
+        "stats": {
+          "bytes": 686186,
+          "location_frames": 17858,
+          "target_frames": 17858,
+          "heartbeats": 1590,
+          "duplicates": 0,
+          "stale": 0,
+          "rejects": {},
+          "reader_error": null,
+          "last_rx": 21039.88541019,
+          "reader_alive": true
+        }
+      }
+    }
+  },
+  "test": {
+    "available": true,
+    "active": false,
+    "reason": "test_lease_expired",
+    "blockers": [
+      "test_confirmation_required",
+      "test_robot_not_ready",
+      "test_target_settling"
+    ],
+    "confirmed": false,
+    "confirm_remaining_s": 0,
+    "remaining_s": 0,
+    "duration_s": 10.0,
+    "max_axis_fraction": 0.3,
+    "axis_fraction": 0.0,
+    "yaw_fraction": 0.0,
+    "max_yaw_fraction": 0.05,
+    "bearing_deg": 3.0,
+    "turn_first": false,
+    "bearing_convention": "front_zero_left_positive_right_negative",
+    "distance_m": 0.61,
+    "target_reason": "test_target_settling",
+    "scope": "B_front_forward_and_turn",
+    "complete_calibration": false,
+    "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+    "log_error": null
+  },
+  "avoidance_backend": "native_assist",
+  "safety_ready": false,
+  "arm_blockers": [
+    "execution_disabled",
+    "exclusive_control_unconfirmed",
+    "stop_unverified",
+    "uncalibrated",
+    "axis_scale_unconfirmed",
+    "native_avoidance_unverified",
+    "native_mode_required",
+    "native_avoidance_not_ready",
+    "robot_not_ready",
+    "target_unavailable"
+  ],
+  "native": {
+    "ooa": 0,
+    "status_fresh": true,
+    "ready": false,
+    "verified": false,
+    "axis_scale_confirmed": false,
+    "mode_request": "native_mode_feedback_timeout",
+    "enable_blocker": "exclusive_control_unconfirmed"
+  },
+  "last_wire": {
+    "type": 1048577,
+    "command": 1048578,
+    "x": 0.0,
+    "yaw": 0.0,
+    "units": "fraction",
+    "monotonic": 19519.790691817,
+    "source": "straight_test"
+  },
+  "measured": {
+    "vx": 0.0,
+    "vy": 0.0,
+    "wz": -0.0032291633542627096
+  }
+}

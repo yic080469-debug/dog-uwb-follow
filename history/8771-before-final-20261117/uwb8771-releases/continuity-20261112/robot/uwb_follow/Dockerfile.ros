@@ -1,0 +1,21 @@
+FROM ros:humble-ros-base
+ARG UBUNTU_MIRROR=http://ports.ubuntu.com/ubuntu-ports
+ARG ROS_MIRROR=http://packages.ros.org/ros2/ubuntu
+RUN sed -i "s|http://ports.ubuntu.com/ubuntu-ports|${UBUNTU_MIRROR}|g" /etc/apt/sources.list \
+    && find /etc/apt/sources.list.d -type f -name '*.list' -exec \
+       sed -i "s|http://packages.ros.org/ros2/ubuntu|${ROS_MIRROR}|g" {} + \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-nav2-collision-monitor ros-humble-nav2-lifecycle-manager \
+    ros-humble-sensor-msgs-py ros-humble-tf2-ros \
+    && rm -rf /var/lib/apt/lists/*
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
+WORKDIR /app
+COPY robot/uwb_follow/uwb_follow ./uwb_follow
+COPY robot/uwb_follow/m20_follow ./m20_follow
+COPY robot/uwb_follow/config.json robot/uwb_follow/execution.json \
+     robot/uwb_follow/collision_monitor.yaml robot/uwb_follow/follow.launch.py \
+     robot/uwb_follow/auto_follow.json ./
+COPY 项目/config/default_ports.json ./default_ports.json
+COPY robot/uwb_follow/dds_udp.xml ./dds_udp.xml
+ENV FASTRTPS_DEFAULT_PROFILES_FILE=/app/dds_udp.xml
+CMD ["ros2", "launch", "/app/follow.launch.py"]

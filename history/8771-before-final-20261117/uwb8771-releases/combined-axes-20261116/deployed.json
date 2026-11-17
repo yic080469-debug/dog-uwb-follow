@@ -1,0 +1,20 @@
+{
+  "image": "sha256:eb7a789f44cbb8799e5cf20971411dd8e6bd1781aadfbe349a7e19691ce2be86",
+  "tag": "m20-uwb-humble:combined-axes-20261116",
+  "previous": "sha256:fe2df060fc80a9b63eeaaf99b76b90ae591dcd0027bf444e518018a183c424e5",
+  "deployed_utc": "2026-11-16T06:30:27.808392Z",
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "test_active": false,
+  "tests": "34 regression tests and candidate smoke checks passed",
+  "backup": "/home/cat/uwb8771-releases/combined-axes-20261116/backup",
+  "transport_sha256": "cffe08d8024ba046c7ed0d33fd7a560001e634e253c20d3404ed0e985eb8f8fb"
+}

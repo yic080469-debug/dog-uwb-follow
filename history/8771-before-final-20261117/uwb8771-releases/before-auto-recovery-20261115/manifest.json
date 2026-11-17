@@ -1,0 +1,5 @@
+{
+  "base": "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow",
+  "image_tag": "m20-uwb-humble:rollback-before-auto-recovery-20261115",
+  "image_id": "sha256:f906502636b041134226a3e271eda4eed3f7b54347c2116917e9fec67c3fe567"
+}

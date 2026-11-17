@@ -1,0 +1,415 @@
+import math
+import unittest
+from dataclasses import replace
+
+from m20_follow.straight_test import StraightTest
+from m20_follow.transport import M20Session
+from test_native import settings, ready
+
+
+def anchor(distance=2.5, **changes):
+    return {"configured_anchor_id": 5435, "anchor_id": 5435, "tag_id": 5435,
+            "reader_alive": True, "reacquire_remaining": 0, "raw_age_ms": 10,
+            "data_age_ms": 10, "reference_adjusted": {"range_valid": True,
+                "distance_m": distance, "azimuth_deg": 0, "elevation_deg": 0}, **changes}
+
+
+class StraightTestCase(unittest.TestCase):
+    def new_test(self):
+        t = StraightTest(5435, 5435)
+        t.confirm(99)
+        t.target(anchor(), 99)
+        self.assertEqual(t.target(anchor(), 100)[0], None)
+        self.assertTrue(t.start(100, ready(), t.blockers(100, ready(), None, True))[0])
+        return t
+
+    def test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold(self):
+        t = self.new_test()
+        self.assertEqual(t.step(100.05, ready(100.05), None, 4, True), 0)
+        self.assertTrue(t.heartbeat(100.1))
+        self.assertAlmostEqual(t.step(100.1, ready(100.1), None, 4, True), .01)
+        for i in range(2, 42):
+            now = 100+i*.05
+            t.heartbeat(now)
+            value = t.step(now, ready(now), None, 4, True)
+            self.assertGreaterEqual(value, 0)
+            self.assertLessEqual(value, .3)
+        self.assertAlmostEqual(value, .3)
+        self.assertEqual(t.step(102.11, ready(102.11), None, 1.6, True), 0)
+        self.assertEqual(t.reason, "test_holding")
+
+    def test_failures_latch_until_explicit_start(self):
+        for bad_state, target_reason, allowed, sender_fault in (
+                (replace(ready(100.2), fault_epoch=6), None, True, False),
+                (replace(ready(100.2), ooa=0), None, True, False),
+                (replace(ready(100.2), vx=.31), None, True, False),
+                (ready(100.2), None, False, False),
+                (ready(100.2), None, True, True)):
+            t = self.new_test()
+            t.heartbeat(100.1)
+            self.assertEqual(t.step(100.2, bad_state, target_reason, 3, allowed, sender_fault), 0)
+            self.assertFalse(t.active)
+            self.assertEqual(t.step(100.3, ready(100.3), None, 3, True), 0)
+            self.assertFalse(t.heartbeat(100.3))
+
+    def test_continuous_run_survives_old_deadline_and_still_needs_heartbeats(self):
+        t = self.new_test()
+        for i in range(1, 14401):
+            now = 100+i*.25
+            self.assertTrue(t.heartbeat(now))
+            t.step(now, ready(now), None, 3, True)
+        self.assertTrue(t.active)
+        self.assertIsNone(t.until)
+        self.assertIsNone(t.duration)
+        self.assertFalse(t.start(now, ready(now), [])[0])
+        self.assertFalse(t.heartbeat(now+.81))
+        self.assertFalse(t.active)
+        self.assertEqual(t.reason, "test_browser_lost")
+
+    def test_late_heartbeat_preserves_original_stop_reason(self):
+        t = self.new_test()
+        t.heartbeat(100.1)
+        t.step(100.2, replace(ready(100.2), mode=0), None, 3, True)
+        self.assertFalse(t.heartbeat(100.3))
+        self.assertEqual(t.reason, "test_robot_not_ready")
+        t = self.new_test()
+        self.assertFalse(t.heartbeat(100.81))
+        self.assertEqual(t.reason, "test_browser_lost")
+        self.assertFalse(t.heartbeat(101))
+        self.assertEqual(t.reason, "test_browser_lost")
+
+    def test_target_requires_fresh_identity_valid_geometry_and_reacquisition(self):
+        for a in (anchor(tag_id=7), anchor(anchor_id=7), anchor(raw_age_ms=301),
+                  anchor(data_age_ms=None), anchor(reader_alive=False), anchor(reacquire_remaining=2),
+                  anchor(reader_error="io"), anchor(reject_reason="sequence"),
+                  anchor(reference_adjusted={"range_valid": False}), anchor(distance=math.nan),
+                  anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                                            "azimuth_deg": 16, "elevation_deg": 0})):
+            self.assertIsNotNone(StraightTest(5435, 5435).target(a, 100)[0])
+        t = StraightTest(5435, 5435)
+        self.assertEqual(t.target(anchor(), 100)[0], "test_target_settling")
+        self.assertEqual(t.target(anchor(distance=3.5), 100.1)[0], "test_range_jump")
+
+    def jump_target(self, t, now, distance=3.8, sequence=None):
+        return t.target(anchor(sequence_id=sequence, reference_adjusted={
+            "range_valid": True, "distance_m": distance,
+            "azimuth_deg": 30, "elevation_deg": 40}), now)
+
+    def test_lift_range_jump_pauses_zero_then_recovers_same_lease(self):
+        t = self.new_test()
+        deadline = t.until
+        t.bearing_deg = 10
+        t.heartbeat(100.05)
+        t.step(100.05, ready(100.05), None, 3, True)
+        self.assertGreater(t.yaw_fraction, 0)
+        for now, seq in ((100.1, 1), (100.2, 2), (100.31, 3)):
+            reason, distance = self.jump_target(t, now, sequence=seq)
+            t.heartbeat(now)
+            t.step(now, ready(now), reason, distance, True)
+            self.assertTrue(t.active)
+            if now < 100.31:
+                self.assertEqual(reason, "test_range_reacquiring")
+                self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        self.assertIsNone(reason)
+        self.assertGreater(t.yaw_fraction, 0)
+        self.assertEqual(t.fraction, 0)  # lifted at 30deg: align first
+        self.assertEqual(t.until, deadline)
+        self.assertEqual(t.range_detail["phase"], "recovered")
+        self.assertAlmostEqual(t.range_detail["previous_m"], 2.5)
+        self.assertAlmostEqual(t.range_detail["current_m"], 3.8)
+
+    def test_repeated_frame_cannot_complete_range_recovery(self):
+        t = self.new_test()
+        for now in (100.1, 100.2, 100.35, 100.5):
+            reason, distance = self.jump_target(t, now, sequence=1)
+            t.heartbeat(now)
+            t.step(now, ready(now), reason, distance, True)
+            self.assertEqual(reason, "test_range_reacquiring")
+            self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        self.assertEqual(t.range_samples, 1)
+        reason, distance = self.jump_target(t, 100.71, sequence=1)
+        t.heartbeat(100.71)
+        t.step(100.71, ready(100.71), reason, distance, True)
+        self.assertEqual(t.reason, "test_waiting_target")
+        self.assertTrue(t.active)
+        self.assertEqual(t.range_detail["phase"], "failed")
+
+    def test_unstable_range_stays_zero_then_recovers_without_new_start(self):
+        t = self.new_test()
+        for i, distance in enumerate((3.8, 1.2, 3.8, 1.2, 3.8, 1.2, 3.8, 1.2)):
+            now = 100.1+i*.1
+            reason, d = self.jump_target(t, now, distance, i)
+            t.heartbeat(now)
+            t.step(now, ready(now), reason, d, True)
+            self.assertTrue(t.active)
+            self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        for i in range(20):
+            now = 100.9+i*.1
+            reason, d = t.target(anchor(), now)
+            t.heartbeat(now)
+            t.step(now, ready(now), reason, d, True)
+        self.assertTrue(t.active)
+        self.assertIsNone(t.target_wait_reason)
+        self.assertGreater(t.fraction, 0)
+
+    def test_lost_or_outside_target_waits_and_recovers_after_stability(self):
+        for invalid in (anchor(raw_age_ms=301), anchor(tag_id=123),
+                        anchor(reader_alive=False), anchor(distance=.4),
+                        anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                               "azimuth_deg": 91, "elevation_deg": 0})):
+            t = self.new_test()
+            for i in range(1, 41):
+                now = 100+i*.1
+                reason, d = t.target(invalid, now)
+                t.heartbeat(now)
+                t.step(now, ready(now), reason, d, True)
+                self.assertTrue(t.active)
+                self.assertEqual(t.reason, "test_waiting_target")
+                self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+            for i in range(12):
+                now = 104.1+i*.1
+                reason, d = t.target(anchor(), now)
+                t.heartbeat(now)
+                t.step(now, ready(now), reason, d, True)
+                if i < 6:
+                    self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+            self.assertTrue(t.active)
+            self.assertIsNone(t.target_wait_reason)
+            self.assertGreater(t.fraction, 0)
+            t.stop()
+            reason, d = t.target(anchor(), 105.3)
+            t.step(105.3, ready(105.3), reason, d, True)
+            self.assertFalse(t.active)
+
+    def test_recovery_does_not_bypass_other_faults_or_deadline(self):
+        for fault in ("heartbeat", "mode", "speed", "sender"):
+            t = self.new_test()
+            reason, d = self.jump_target(t, 100.1, sequence=1)
+            t.heartbeat(100.1)
+            t.step(100.1, ready(100.1), reason, d, True)
+            now = 101 if fault == "heartbeat" else 100.2
+            if fault != "heartbeat":
+                t.heartbeat(now)
+            state = (replace(ready(now), mode=0) if fault == "mode" else
+                     replace(ready(now), vx=.31) if fault == "speed" else ready(now))
+            t.step(now, state, reason, d, True, sender_fault=fault == "sender")
+            self.assertFalse(t.active, fault)
+            self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+
+    def test_transport_independently_limits_axis_and_latches_watchdog(self):
+        s = M20Session("unused", 1, settings=settings(straight_test_enabled=True), enabled=False)
+        s._state = ready()
+        s.set_test_axis(.3, 100, 5, 110, 100)
+        self.assertEqual(s.permitted_test_axis(100.1), 0)  # no scene confirmation
+        self.assertTrue(s.confirm_test_control(100))
+        self.assertEqual(s.permitted_test_axis(100.1), .3)
+        self.assertEqual(s.permitted_test_axis(100.21), 0)  # ROS loop stalled
+        s.set_test_axis(.3, 100.22, 5, 110, 100.22)
+        s._state = ready(100.22)
+        self.assertEqual(s.permitted_test_axis(100.23), 0)  # cannot auto recover
+        self.assertTrue(s.test_fault)
+        s.stop_test(100.3)
+        self.assertEqual(s.permitted_test_axis(100.31), 0)
+        for x, until in ((.31, 110), (-.1, 110), (.1, 161)):
+            with self.assertRaises(ValueError):
+                s.set_test_axis(x, 100, 5, until, 100)
+        self.assertEqual(s.permitted_velocity(100), (0, 0))  # normal SI gate remains closed
+
+    def test_continuous_sender_requires_start_and_keeps_watchdogs(self):
+        s = M20Session("unused", 1, settings=settings(straight_test_enabled=True))
+        self.assertFalse(s.start_test_control(159, None))
+        s.confirm_test_control(100)
+        with self.assertRaises(ValueError):
+            s.set_test_axis(.1, 159, 5, None, 159)
+        self.assertTrue(s.start_test_control(159, None))
+        self.assertFalse(s.start_test_control(159, None))
+        for now in (159, 220, 10000):
+            s._state = ready(now)
+            s.set_test_axis(.1, now, 5, None, now)
+            self.assertEqual(s.permitted_test_axis(now), .1)
+        self.assertEqual(s.permitted_test_axis(10000.21), 0)
+        s.stop_test(10001)
+        self.assertFalse(s.start_test_control(10001, None))
+        with self.assertRaises(ValueError):
+            s.set_test_axis(.1, 10001, 5, None, 10001)
+        s.confirm_test_control(10002)
+        s.test_fault = True
+        self.assertFalse(s.start_test_control(10002, None))
+        s.confirm_test_control(10003)
+        self.assertFalse(s.start_test_control(10063, None))  # prepare expiry retained
+        s.confirm_test_control(10064)
+        self.assertTrue(s.start_test_control(10064, None))
+        s._state = ready(10064)
+        s.set_test_axis(.1, 10064, 5, None, 10064)
+        s.stop_test(10064.1)
+        self.assertEqual(s.permitted_test_axis(10064.11), 0)
+        self.assertFalse(s.start_test_control(10064.2, None))
+
+    def test_socket_guard_rechecks_mode_epoch_speed_and_browser_deadline(self):
+        for state, now in ((replace(ready(), mode=0), 100.1),
+                           (replace(ready(), fault_epoch=6), 100.1),
+                           (replace(ready(), vx=.31), 100.1),
+                           (ready(), 100.81)):
+            s = M20Session("unused", 1, settings=settings(straight_test_enabled=True))
+            s.confirm_test_control(100)
+            s._state = state
+            s.set_test_axis(.3, 100, 5, 110, 100)
+            self.assertEqual(s.permitted_test_axis(now), 0)
+
+    def test_left_positive_right_negative_deadband_and_turn_first_hysteresis(self):
+        t = self.new_test()
+        t.heartbeat(100.05)
+        for i, angle in enumerate((30, -30, 15, 12, 5, -5)):
+            now = 100.1+i*.1
+            t.bearing_deg = angle
+            x = t.step(now, ready(now), None, 3, True)
+            self.assertLessEqual(abs(t.yaw_fraction), .5)
+            if abs(angle) > 5:
+                self.assertGreater(t.yaw_fraction*angle, 0)
+            else:
+                self.assertEqual(t.yaw_fraction, 0)
+            if i <= 2:
+                self.assertEqual(x, 0)  # 15deg does not release the 20deg latch
+                self.assertTrue(t.turn_first)
+            else:
+                self.assertGreater(x, 0)
+                self.assertFalse(t.turn_first)
+
+    def test_close_stop_and_browser_loss_zero_both_axes(self):
+        t = self.new_test()
+        t.bearing_deg = 30
+        self.assertEqual(t.step(100.05, ready(100.05), None, 3, True), 0)
+        self.assertEqual(t.yaw_fraction, 0)  # no first browser heartbeat
+        t.heartbeat(100.1)
+        t.step(100.1, ready(100.1), None, 3, True)
+        self.assertGreater(t.yaw_fraction, 0)
+        t.step(100.2, ready(100.2), None, 1, True)
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        t.step(101, ready(101), None, 3, True)
+        self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+        self.assertFalse(t.active)
+
+    def test_sender_limits_and_watchdog_cover_signed_yaw_too(self):
+        s = M20Session("unused", 1, settings=settings(straight_test_enabled=True))
+        s._state = ready()
+        s.confirm_test_control(100)
+        for yaw in (.5, -.5):
+            s.set_test_axis(0, 100, 5, 110, 100, yaw=yaw)
+            self.assertEqual(s.permitted_test_axes(100.1), (0, yaw))
+        for yaw in (.501, -.501, math.nan):
+            with self.assertRaises(ValueError):
+                s.set_test_axis(0, 100, 5, 110, 100, yaw=yaw)
+        s._state = replace(ready(), vy=.081)
+        self.assertEqual(s.permitted_test_axes(100.1), (0, 0))
+        s._state = ready()
+        self.assertEqual(s.permitted_test_axes(100.11), (0, 0))  # speed fault latches
+
+    def test_finite_angular_speed_does_not_stop_active_controller_or_sender(self):
+        for wz in (-2., -.436, -.337, .337, .436, 2.):
+            t = self.new_test()
+            t.heartbeat(100.1)
+            t.bearing_deg = 30
+            state = replace(ready(100.1), wz=wz)
+            t.step(100.1, state, None, 3, True)
+            self.assertTrue(t.active)
+            self.assertEqual(t.yaw_fraction, .5)
+            s = M20Session("unused", 1, settings=settings(straight_test_enabled=True))
+            s.confirm_test_control(100)
+            s._state = state
+            s.set_test_axis(0, 100.1, 5, 110, 100.1, yaw=.5)
+            self.assertEqual(s.permitted_test_axes(100.11), (0, .5))
+            self.assertFalse(s.test_fault)
+            # A moving robot still cannot pass the initial stationary check.
+            self.assertIn("test_speed_guard",
+                          StraightTest(5435, 5435).blockers(100.11, state, None, True))
+
+    def test_invalid_angular_feedback_still_stops_controller_and_sender(self):
+        for wz in (None, math.nan, math.inf, -math.inf, True):
+            t = self.new_test()
+            t.heartbeat(100.1)
+            state = replace(ready(100.1), wz=wz)
+            t.step(100.1, state, None, 3, True)
+            self.assertFalse(t.active)
+            s = M20Session("unused", 1, settings=settings(straight_test_enabled=True))
+            s.confirm_test_control(100)
+            s._state = state
+            s.set_test_axis(0, 100.1, 5, 110, 100.1, yaw=.5)
+            self.assertEqual(s.permitted_test_axes(100.11), (0, 0))
+            self.assertTrue(s.test_fault)
+
+    def test_reference_signed_fifty_percent_is_immediate_and_stops_in_deadband(self):
+        t = self.new_test()
+        t.heartbeat(100.05)
+        for i, angle in enumerate((10, -10, 70, -70, 5, -5, 0)):
+            now = 100.1+i*.05
+            t.heartbeat(now)
+            t.bearing_deg = angle
+            t.step(now, ready(now), None, 3, True)
+            expected = math.copysign(.5, angle) if abs(angle) > 5 else 0
+            self.assertEqual(t.yaw_fraction, expected)
+
+    def test_bearing_corridor_and_reference_sign_are_preserved(self):
+        for angle in (-90, -89, -80, -70, -60, -30, 0, 30, 60, 70, 80, 89, 90):
+            t = StraightTest(5435, 5435)
+            a = anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                                          "azimuth_deg": angle, "elevation_deg": 0})
+            t.target(a, 99)
+            self.assertIsNone(t.target(a, 100)[0])
+            self.assertEqual(t.bearing_deg, angle)
+            self.assertTrue(t.start(100, ready(), [])[0])
+            t.heartbeat(100.05)
+            t.step(100.1, ready(100.1), None, 3, True)
+            if abs(angle) >= 20:
+                self.assertEqual(t.fraction, 0)
+                self.assertTrue(t.turn_first)
+                self.assertGreater(t.yaw_fraction * angle, 0)
+        for angle in (-90.01, 90.01):
+            a = anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                                          "azimuth_deg": angle, "elevation_deg": 0})
+            t = self.new_test()
+            t.bearing_deg = 60
+            t.heartbeat(100.1)
+            t.step(100.1, ready(100.1), None, 3, True)
+            self.assertNotEqual(t.yaw_fraction, 0)
+            reason, distance = t.target(a, 100.2)
+            self.assertEqual(reason, "test_target_outside_corridor")
+            t.step(100.2, ready(100.2), reason, distance, True)
+            self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+            self.assertTrue(t.active)
+            self.assertEqual(t.reason, "test_waiting_target")
+            t.target(anchor(), 100.3)
+            reason, distance = t.target(anchor(), 101)
+            t.heartbeat(100.6)
+            t.heartbeat(101)
+            t.step(101, ready(101), reason, distance, True)
+            self.assertTrue(t.active)
+            self.assertGreater(t.fraction, 0)
+
+    def test_elevation_sixty_degree_boundary_waits_then_recovers(self):
+        for elevation in (-60, -38, 0, 38, 60):
+            t = StraightTest(5435, 5435)
+            a = anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                "azimuth_deg": 0, "elevation_deg": elevation})
+            t.target(a, 99)
+            self.assertIsNone(t.target(a, 100)[0])
+        for elevation in (-60.01, 60.01):
+            t = self.new_test()
+            t.heartbeat(100.1)
+            a = anchor(reference_adjusted={"range_valid": True, "distance_m": 3,
+                "azimuth_deg": 0, "elevation_deg": elevation})
+            reason, distance = t.target(a, 100.2)
+            self.assertEqual(reason, "test_target_outside_corridor")
+            self.assertEqual(t.step(100.2, ready(100.2), reason, distance, True), 0)
+            self.assertTrue(t.active)
+            self.assertEqual(t.reason, "test_waiting_target")
+            t.target(anchor(), 100.3)
+            reason, distance = t.target(anchor(), 101)
+            t.heartbeat(100.6)
+            t.heartbeat(101)
+            t.step(101, ready(101), reason, distance, True)
+            self.assertTrue(t.active)
+            self.assertGreater(t.fraction, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

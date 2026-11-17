@@ -1,0 +1,13 @@
+FROM ros:humble-ros-base
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-nav2-collision-monitor ros-humble-nav2-lifecycle-manager \
+    ros-humble-sensor-msgs-py ros-humble-tf2-ros \
+    && rm -rf /var/lib/apt/lists/*
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
+WORKDIR /app
+COPY robot/uwb_follow/uwb_follow ./uwb_follow
+COPY robot/uwb_follow/m20_follow ./m20_follow
+COPY robot/uwb_follow/config.json robot/uwb_follow/execution.json \
+     robot/uwb_follow/collision_monitor.yaml robot/uwb_follow/follow.launch.py ./
+COPY 项目/config/default_ports.json ./default_ports.json
+CMD ["ros2", "launch", "/app/follow.launch.py"]

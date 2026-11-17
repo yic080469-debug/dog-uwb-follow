@@ -1,0 +1,103 @@
+{
+  "method": "single_point_additive_reference",
+  "scope": "B anchor local distance and zero angles; not full geometric calibration",
+  "reference": {
+    "distance_m": 2.0,
+    "azimuth_deg": 0.0,
+    "elevation_deg": 0.0,
+    "same_height": true,
+    "unobstructed": true,
+    "confirmed_by": "user"
+  },
+  "started": "2026-11-09T16:59:24.193423+08:00",
+  "samples": 31,
+  "sampling": "Latest HTTP status at approximately 1Hz; not all UART frames",
+  "raw_statistics": {
+    "azimuth": {
+      "n": 31,
+      "min": -2,
+      "max": 1,
+      "mean": -0.7097,
+      "median": -1,
+      "mad": 1,
+      "std": 0.8498
+    },
+    "distance": {
+      "n": 31,
+      "min": 2.25,
+      "max": 2.41,
+      "mean": 2.3277,
+      "median": 2.33,
+      "mad": 0.020000000000000018,
+      "std": 0.0376
+    },
+    "elevation": {
+      "n": 31,
+      "min": 18,
+      "max": 26,
+      "mean": 22.6129,
+      "median": 23,
+      "mad": 1,
+      "std": 1.6398
+    }
+  },
+  "applied_offsets": {
+    "distance_offset_m": -0.33,
+    "azimuth_offset_deg": 1.0,
+    "elevation_offset_deg": -23.0
+  },
+  "mount_yaw_deg": {
+    "A": 180.0,
+    "B": 0.0
+  },
+  "calibrated": false,
+  "distance_is_slant": null,
+  "limitations": [
+    "Independent angle and distance poses not verified",
+    "One pose cannot identify scale, angle nonlinearity, mount tilt or range model",
+    "Mount translations and A angle/range calibration remain unknown"
+  ],
+  "source_csv": "B-reference-2m-20261109-165924.csv",
+  "post_deployment_check": {
+    "sample_count": 20,
+    "errors": [],
+    "health_http": 200,
+    "new_page_served": true,
+    "observation_only_verified": true,
+    "raw": {
+      "distance_m": {
+        "median": 2.1100000000000003,
+        "min": 1.89,
+        "max": 2.31
+      },
+      "azimuth_deg": {
+        "median": -1.5,
+        "min": -10,
+        "max": 8
+      },
+      "elevation_deg": {
+        "median": 4.5,
+        "min": -31,
+        "max": 26
+      }
+    },
+    "corrected": {
+      "distance_m": {
+        "median": 1.78,
+        "min": 1.56,
+        "max": 1.98
+      },
+      "azimuth_deg": {
+        "median": -0.5,
+        "min": -9.0,
+        "max": 9.0
+      },
+      "elevation_deg": {
+        "median": -18.5,
+        "min": -54.0,
+        "max": 3.0
+      }
+    },
+    "result": "Offsets applied correctly, but later raw data drifted substantially. The independent repeated-pose accuracy check did not pass; physical pose during the later window was not reconfirmed."
+  }
+}

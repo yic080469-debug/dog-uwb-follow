@@ -1,0 +1,60 @@
+name: m20-uwb-follow
+
+services:
+  uwb-follow:
+    build:
+      context: .
+      args:
+        UWB_UID: "${UWB_UID:-1000}"
+        UWB_GID: "${UWB_GID:-1000}"
+    image: uwb-follow:1.1.1
+    container_name: uwb-follow
+    platform: linux/arm64
+    # NOTE: `unless-stopped` does NOT restart a container merely because the
+    # HEALTHCHECK turns unhealthy.  A hung loop shows up in `docker ps` and
+    # logs; it is not auto-recovered by this setting.
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 10s
+
+    # Indoor isolation: no interface at all, no published ports.
+    network_mode: none
+
+    # UID/GID come from the host account that owns ./logs and can read the
+    # UARTs.  Read them with `id -u` / `id -g` / `stat -c '%g' /dev/ttyS1`.
+    # Never fall back to root or privileged to work around permissions.
+    user: "${UWB_UID:-1000}:${UWB_GID:-1000}"
+    group_add:
+      - "${SERIAL_GID:-20}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - "no-new-privileges:true"
+    read_only: true
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,size=4m"
+
+    devices:
+      # Before `compose up`, check on the host and do not kill the holder:
+      #   sudo fuser -v /dev/ttyS1 /dev/ttyS3
+      # The in-container /proc scan only sees this PID namespace, and
+      # TIOCEXCL cannot evict a reader that opened the port earlier.
+      - "/dev/ttyS1:/dev/ttyS1:r"
+      - "/dev/ttyS3:/dev/ttyS3:r"
+
+    volumes:
+      # Run `mkdir -p logs` and `chown "$(id -u):$(id -g)" logs` as the same
+      # account used above; otherwise the app cannot write its JSON log.
+      # Total retained logs are about 40 MiB for the app (10 MB x 4 files)
+      # plus up to 30 MB for Docker's json-file driver.
+      - "./config.json:/app/config.json:ro"
+      - "./logs:/var/log/uwb-follow"
+
+    environment:
+      UWB_FOLLOW_LOG_DIR: /var/log/uwb-follow
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

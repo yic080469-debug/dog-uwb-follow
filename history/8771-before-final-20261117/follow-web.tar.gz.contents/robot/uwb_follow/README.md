@@ -1,0 +1,124 @@
+# ALX 双站 UWB 跟随（M20S / ROS2 Humble）
+
+实现链路：现有 ALX 解析/双站几何 → 分段角度标定 → 自有距离/方位控制器 → Humble Collision Monitor → 执行闭锁 → M20S 官方 APDU/ASDU。Following Server 和绕障规划暂不接入。采集器直接读取机载串口；独立新版网页服务端口读取共享端口注册表，不占用历史 HTTP 跟随服务端口。
+
+## 当前交付边界
+
+- `uwb_follow/` 保持无网络、无底盘输出的观察核心；`config.json.mode` 必须为 `shadow`，含义仅指这个核心的输出属性。
+- `m20_follow/ros_node.py` 是独立的 ROS 执行适配器。默认 `execution.json.enabled=false`，包括退出时也不发送速度；只发送心跳和运动状态查询。
+- 已绑定实际观察到的 ID：TagID=5435；A `/dev/ttyS1` AnchorID=5436；B `/dev/ttyS3` AnchorID=5435。标签与基站的 ID 命名空间独立，允许数值相同。
+- 安装位姿仍是未标定占位值，所有 `calibrated=false`，`distance_is_slant=null`。这些值不会被自动改成已确认。
+- 首版控制只向前/转向：期望距离 1.5m、死区 0.2m、近距 1.0m 停止、先转向再前进；目标落在侧后方时停车等待。后站用于观测/切站，不自动倒走或追到身后。
+- 初始上限 0.25m/s、0.25rad/s；执行层另有限速和从零起步斜坡，碰撞/丢失/失效停车立即生效，不经过减速斜坡。
+
+## 协议与资料核对
+
+用户提供《跟随套件开发资料.zip》内《单/双/四基站&信标/手环 规格书 V2.1》（2026-03）第 10–11 页给出 115200 8N1、`0x2001` 定位、37 字节、大端距离 cm、有符号角度 deg、全帧前 36 字节 XOR。原协议示例及解析器测试保留。规格书写 `VersionID=0x0100`，现场还实测到 `0x0102`，因此保留二者兼容；不把新版本猜作新布局。心跳 `0x2002` 同时接受现场的 `0x0102`。
+
+该资料第 4 页说明可以测量 180°，但 120°内准确性更好，所以每站默认可靠窗为 ±60°、极限为 ±90°；这不代表全角度均可用于运动。资料中的 360°基站是另一系列，不能据压缩包内有该文档就认定现有两站是全向型号。
+
+距离字段描述为“标签与基站间距离”，未充分说明现场固件俯仰角与斜距的准确关系；距离模型继续留待实测确认。现场曾见俯仰 +89°，现在超过默认 ±45°即拒绝该站观测，避免投影到虚假的近距离。该阈值也需要现场核对。
+
+角度标定借鉴同系列 [ALX-AOA-FIT 七点测量思路](https://github.com/7l-ui/alx-aoa-skystar-f407-digital-key)，本仓库独立实现 CSV 统计/单调分段插值，没有搬运固件或未知授权的演示跟随车代码。碰撞监控使用 [Nav2 Humble 官方组件](https://github.com/ros-navigation/navigation2/tree/humble/nav2_collision_monitor)。M20S 编码参考仓库内[官方软件开发指南](../../docs/m20s_official/软件开发指南.pdf) §1.1、§1.2.1、§1.2.6、§1.3。
+
+## 先运行只读观察
+
+Linux 上在本目录执行：
+
+```sh
+python3 -B -m unittest discover -s tests -q
+python3 -m uwb_follow --check-config
+# 先用 fuser 核对串口占用；不要同时启动旧 uwb-drive 或另一个采集器。
+fuser -v /dev/ttyS1 /dev/ttyS3
+python3 -m uwb_follow --duration 15
+python3 -m m20_follow.diagnose --ports ../../项目/config/default_ports.json --duration 30
+```
+
+原 `compose.yaml` 仍可在无网络容器中单独观察。新 ROS 栈用另一个 Compose 文件，两者不可同时打开串口。
+
+## 角度与安装标定
+
+1. 测量各站相对机体 `base_link` 的平移 xyz（m）、yaw/pitch/roll（deg）；前 +X、左 +Y、上 +Z。确认后站是否朝后，不能直接把 yaw 当成 0。
+2. 每站至少七个已知角度位置（例如 −60/−40/−20/0/+20/+40/+60°），每个固定姿态至少 20 个样本，分别保存 CSV，列为 `true_deg,raw_deg`。角度为相对各站正面，不能直接拿机体方位填入。保持距离和高度可测，另外记录距离/俯仰以验证模型。
+3. 生成候选表：`python3 -m m20_follow.calibrate A.csv --output A-candidate.json`。若确证左右符号相反，使用 `--invert`；`--offset` 必须为实测零偏。每组用中位数和 MAD 检查稳定性，表必须单调、覆盖至少 ±45°并包含 0°。
+4. 将候选的 `azimuth_calibration`、符号/零偏填到对应站点；先符号和零偏、再查表，不能重复修正。超出实测区间时拒绝观测，不外推。保留独立的中间角度位置验证残差，不把拟合样本当作验收样本。
+5. 验证距离模型、安装变换、两站一致性、遮挡和环绕覆盖后，才填写各站及总 `calibrated=true`。工具始终输出 `calibrated=false`，不会代替现场确认。前后站局部角度先转到机体坐标，再做融合/选择/切站平滑。
+
+## Humble 部署与控制接口
+
+```sh
+docker compose -f compose.ros.yaml config
+docker compose -f compose.ros.yaml build
+docker compose -f compose.ros.yaml up -d
+docker compose -f compose.ros.yaml logs --tail 40
+```
+
+主机需提供与传感器一致的 `ROS_DOMAIN_ID`、可读的两路原始 UART、正确的 `/LIDAR/POINTS` 和该消息时间戳下到 `base_link` 的 TF。UID/GID 与串口组按实机填写。使用独立只读容器、无自动重启和主机 DDS 网络；没有修改现有 ROS1 Point-LIO、平台接口或底盘服务。
+
+`cloud_filter` 将原始点云在采样时刻变换到 `base_link`，过滤自体矩形和高度。`collision_monitor.yaml` 同时提供过滤器和碰撞参数：自体半长/半宽暂为 0.65/0.35m；停止区 ±0.9/±0.55m；减速区 ±1.3/±0.75m；z 范围 −0.35..1.5m。这些是**待实测模板**，z 相对 `base_link` 原点而非地面。必须核对身体、摆腿、地面高度、低矮障碍和雷达盲区；同改过滤器与监控器的高度范围。`sensor_geometry_confirmed=false` 会阻止武装。
+
+Humble 采用 `max_points: 0`（区内至少一个点触发），不是新版本的 `min_points`。默认减速比例 0.3。点云已在采样时间变换，`base_shift_correction=false` 不要求臆造 `odom` TF；时延限制 200ms，运动引起的位移误差需要包含在停止余量中。监控器 `stop_pub_timeout=86400` 保持长时间零速反馈，避免保持距离时因停止发布零速而误判断流。
+
+| ROS2 名称 | 类型 | 用途 |
+|---|---|---|
+| `/uwb_follow/cmd_vel_raw` | `geometry_msgs/msg/Twist` | 控制器候选，仅进入碰撞监控 |
+| `/uwb_follow/obstacles` | `sensor_msgs/msg/PointCloud2` | 已变换和自滤波的障碍点云 |
+| `/uwb_follow/cmd_vel_filtered` | `geometry_msgs/msg/Twist` | 监控器过滤结果，不直接接底盘 |
+| `/uwb_follow/status` | `std_msgs/msg/String` JSON | 候选、请求值、实际最近发送值、状态及闭锁原因 |
+| `/uwb_follow/arm` | `std_srvs/srv/Trigger` | 前置检查通过后一次性武装，默认 30s、最大 60s |
+| `/uwb_follow/disarm` | `std_srvs/srv/Trigger` | 立即解除武装 |
+
+`enabled=false` 时，即使调用 arm 也失败。实施运动前须完成实测标定、唯一控制器交接、底盘断指令/断连接停车测试及传感器几何验收，再在 `execution.json` 中分别确认 `enabled`、`exclusive`、`stop_verified`、`sensor_geometry_confirmed`。这些开关是现场事实的确认，不会自动夺取控制权；系统不能从本机 ROS 图证明其他主机没有控制器。
+
+底盘已由现场操作员置于 Mode=1、MotionState=17、Gait=0x3002、HES=0，且状态新鲜后，才能调用 `ros2 service call /uwb_follow/arm std_srvs/srv/Trigger '{}'`。本实现不自动站起、不切模式/步态、不定时续 Mode。模式丢失或链路失效锁存解除武装，恢复数据后也必须重新武装。超时租约同理。旧网页控制台仍对应旧单站执行器，不应与本栈一起启用。
+
+## 执行保护及模式排查
+
+### 新版独立网页服务
+
+现场入口：`http://10.21.33.205:8771/`，容器 `m20-uwb-web`，源码 `m20_follow/web.py` 与 `web.html`。端口从 `项目/config/default_ports.json.uwb_follow_web` 读取。网页显示 A/B 两站原始距离、水平/俯仰、身份、帧率、数据年龄，以及目标、候选/请求/最近发送速度、机体状态与避障状态。目标未经标定时不显示推算机体坐标。
+
+该服务只订阅 `/uwb_follow/status` 并调用新版 arm/disarm；没有串口设备、底盘 TCP 客户端、配置写入或 shell 控制入口。网页不能开启 `execution.enabled` 或绕过执行门。当前默认执行关闭时，“启用跟随”禁用，HTTP arm 返回 409；“解除跟随”撤销本跟随器授权，不等同于底盘硬急停。
+
+| 方法 | 路径 | 返回/语义 |
+|---|---|---|
+| GET | `/` | 中文控制台，每秒刷新 |
+| GET | `/api/status` | 200；`service/fresh/status_age_s/producer_age_s/status`，完整 ROS 报告在 status 内，双站数据在 `status.telemetry.anchors` |
+| GET | `/healthz` | 状态接收年龄及生产时间年龄均 ≤2.5s 返回 200，否则 503；不以标签有效性决定服务存活 |
+| POST | `/api/arm` | 空请求体；先拒绝过期状态/执行关闭，再交给 ROS 执行门；成功 200，拒绝 409 |
+| POST | `/api/disarm` | 空请求体；即使状态超时仍可调用 ROS 解除；成功 200，拒绝 409 |
+
+POST 需网页提供的 `X-UWB-CSRF`，浏览器 Origin 必须与 Host 相同，无 CORS；这是可信局域网操作台，未配置身份认证或 TLS，不作为公网接口。接口未就绪、并发指令或响应超时均返回明确原因；Trigger 无法取消已送达服务端的请求，响应超时表示结果待确认，需核对实时状态，不自动重试/续约。页面离线时保留历史数据并标记超时，禁用启用按钮。
+
+`compose.ros.yaml` 同时启动 follow/web。两者使用同一 ROS 域与主机网络；follow 设置 `ipc: shareable`，web 使用 `ipc: service:follow` 共享其 DDS 内存，避免独立 IPC 下发现节点但收不到消息。运行时重新创建 follow 后需同步重新创建 web；直接操作容器时应遵守该依赖，优先使用 Compose。两者均无自动重启，主机重启后手动 `docker compose -f compose.ros.yaml up -d`。停止单独网页：`docker compose -f compose.ros.yaml stop web`，不会接管旧 8770 控制台。
+
+隔离 ROS 网页测试：`ROS_DOMAIN_ID=92 python3 tests/integration_web.py`。测试使用本机假 Trigger 服务及随机 HTTP 端口，无硬件连接；验证 ROS 数据、执行关闭拒绝、执行门拒绝、解除调用及状态过期。
+
+2026-11-09 新服务现场验收：`/healthz` 200、容器 healthy；双站约 40Hz；HTTP arm 409 `execution_disabled`、disarm 200 `operator_disarmed`；`enabled=false/armed=false/last_sent=null`。浏览器已核对双站实时数据、观察模式及启用按钮禁用。159 项 Linux 离线测试、2 项 Humble 管线测试、1 项 ROS 网页测试通过；运动与现场标定仍未验收。
+
+- 官方连接每 0.5s 发心跳/运动状态查询；按 BasicStatus 与 MotionStatus 分别验龄，超过 0.8s 拒绝非零。每 0.05s 的发送前再次验证模式、运动态、步态、硬急停和故障代数。
+- 目标数据最大 300ms，候选最大 200ms；滤后速度及点云各最大 200ms；监控器生命周期须为 active。ROS 图发现 raw/filter/obstacles 多个发布源会闭锁。
+- **Humble 的 source_timeout 本身不等于断流停车。** 本版本执行门额外检查点云、生命周期及过滤输出，禁止把缺数据当成无障碍。
+- 滤后速度只能缩小候选的各分量，不得生成反向/新增运动。执行线程内 200ms 上游看门狗处理 ROS 主循环卡住；整个进程/网络死亡还依赖底盘自身停车，因此 `stop_verified` 默认关闭。
+- 每次模式/运动态/步态/急停/通信变化记录 `robot_state_change` 与单调时钟。旧执行器日志约 60s 掉模式只构成线索，官方手册未给出已确认的“60s 租约”语义，不能把重复 Mode=1 当修复结论。
+- 排查时用 `diagnose` 记录持续状态，核对机器人端/中继端同一时刻日志、遥控器操作、控制连接和其他导航发布源。没有再现 1→0 且没有对端控制来源证据时，根因仍为未确认。
+
+## 测试与验收
+
+离线测试覆盖 ALX 拆包/心跳/版本/身份/序号、断流重捕获、坐标转换/融合/切站、极端仰角、七点标定、速度状态机、模式瞬变锁存、过滤器只减不增、执行看门狗和观察连接无速度输出。
+
+Humble 镜像中运行独立域合成测试（loopback 假底盘，无真实串口）：
+
+```sh
+ROS_DOMAIN_ID=91 PYTHONPATH=/app:/app/tests python3 /app/tests/integration_humble.py
+```
+
+该测试文件由源码测试目录挂载进镜像，或在仓库部署目录执行；生产镜像不打包测试。它使用真实 Collision Monitor 和 M20S TCP 工作线程，检查障碍停车、目标超时、点云超时、模式失效与禁止自动再武装。离线/合成结果不能替代身体外形、转向方向、停止距离、控制权交接和连续低速跟随的实机验收。
+
+## 2026-11-09 现场部署记录
+
+新版本已在 205 的独立目录 `/home/cat/uwb-follow-v2-20261109` 及容器 `m20-uwb-humble` 运行，镜像 `m20-uwb-humble:0.1.0`。旧 `/home/cat/uwb-follow` 未覆盖，旧 uwb-follow/uwb-drive 容器仍停止。新容器无自动重启，重启主机后需按本说明手动启动观察。停止新观察栈可在新目录的 `robot/uwb_follow` 下执行 `docker compose -f compose.ros.yaml down`。
+
+现场观察两站约 39–40Hz，官方状态连接工作，Collision Monitor active，`enabled=false` / `armed=false` / `last_sent=null`。当前 `/LIDAR/POINTS` 查询到 0 个发布者，`cloud_age_s=null`，因此真实传感器输入尚未接通；出现的 DDS 反序列化提示另行保留为排查线索，尚未认定为无数据的根因。不得用合成点云在真实 DDS 域绕过该闭锁。
+
+152 项原生 Linux 离线测试、2 项隔离 Humble 集成测试通过。现场安装/距离模型/角度、点云发布源与 TF/外形、底层断指令停车、控制权交接和连续低速运动仍未验收。模式掉回 0 的机制仍需对端日志/现场复现确认。

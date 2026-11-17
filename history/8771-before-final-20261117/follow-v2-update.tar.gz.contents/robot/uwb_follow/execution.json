@@ -1,0 +1,9 @@
+{
+  "host": "10.21.33.103",
+  "port_key": "m20s_control_tcp",
+  "enabled": false,
+  "exclusive": false,
+  "stop_verified": false,
+  "sensor_geometry_confirmed": false,
+  "arm_seconds": 30.0
+}

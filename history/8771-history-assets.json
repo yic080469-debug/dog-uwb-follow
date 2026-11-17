@@ -1,0 +1,39 @@
+{
+  "bundle_name": "history.bundle.zip",
+  "bundle_sha256": "b96db591436f494f1c02a7d9e847d1ef270145c7aa664482f38966908cde334d",
+  "bundle_bytes": 393870409,
+  "parts": [
+    {
+      "name": "8771-history-20261117.zip.part01",
+      "size": 67108864,
+      "sha256": "e86c9062d6f9d98e3bdde59dc66c07a5a719822877a532ea75fb6ef98171698e"
+    },
+    {
+      "name": "8771-history-20261117.zip.part02",
+      "size": 67108864,
+      "sha256": "aa817f1a4e4e79de21972feecd58ba917fc541f4c04cc373d9d2c2d25cc3b165"
+    },
+    {
+      "name": "8771-history-20261117.zip.part03",
+      "size": 67108864,
+      "sha256": "e4c158b10965cb4bffce717f5aa01dc8c1bb569e4071565e79e4b4b048ff4d96"
+    },
+    {
+      "name": "8771-history-20261117.zip.part04",
+      "size": 67108864,
+      "sha256": "7e674ac81b6c213e18f8b0a8183e35084fd5c1d6a1c8738786e2f7bb55538eb0"
+    },
+    {
+      "name": "8771-history-20261117.zip.part05",
+      "size": 67108864,
+      "sha256": "469316e2a5bdb6a4cfafbd73d6b270f81a4b6c345d7170e533b8762c3b6d4ef9"
+    },
+    {
+      "name": "8771-history-20261117.zip.part06",
+      "size": 58326089,
+      "sha256": "aacf8931ca8a828d5ff92d47f61751e4d9fe99e20a6a8dac44eafb0c99f263ab"
+    }
+  ],
+  "archive_files": 2567,
+  "git_source_files": 3512
+}

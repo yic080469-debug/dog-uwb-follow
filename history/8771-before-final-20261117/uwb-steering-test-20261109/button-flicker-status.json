@@ -1,0 +1,2612 @@
+[
+  {
+    "t": 20572.8,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 823407.3,
+      "raw_age_ms": 823407.3,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20573.005,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 823407.3,
+      "raw_age_ms": 823407.3,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20573.211,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 824457.1,
+      "raw_age_ms": 824457.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20573.416,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 824457.1,
+      "raw_age_ms": 824457.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20573.624,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 824457.1,
+      "raw_age_ms": 824457.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20573.829,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 824457.1,
+      "raw_age_ms": 824457.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20574.033,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 824457.1,
+      "raw_age_ms": 824457.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20574.244,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 825457.5,
+      "raw_age_ms": 825457.5,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20574.449,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 825457.5,
+      "raw_age_ms": 825457.5,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20574.655,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 825457.5,
+      "raw_age_ms": 825457.5,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20574.86,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 825457.5,
+      "raw_age_ms": 825457.5,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20575.066,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 825457.5,
+      "raw_age_ms": 825457.5,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20575.275,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 826507.2,
+      "raw_age_ms": 826507.2,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20575.485,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 826507.2,
+      "raw_age_ms": 826507.2,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20575.691,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 826507.2,
+      "raw_age_ms": 826507.2,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20575.899,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 826507.2,
+      "raw_age_ms": 826507.2,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20576.104,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 826507.2,
+      "raw_age_ms": 826507.2,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20576.309,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 827556.7,
+      "raw_age_ms": 827556.7,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20576.513,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 827556.7,
+      "raw_age_ms": 827556.7,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20576.72,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 827556.7,
+      "raw_age_ms": 827556.7,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20576.928,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 827556.7,
+      "raw_age_ms": 827556.7,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20577.133,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 827556.7,
+      "raw_age_ms": 827556.7,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20577.338,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 828556.9,
+      "raw_age_ms": 828556.9,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20577.546,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 828556.9,
+      "raw_age_ms": 828556.9,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20577.75,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 828556.9,
+      "raw_age_ms": 828556.9,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20577.954,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 828556.9,
+      "raw_age_ms": 828556.9,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20578.159,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 828556.9,
+      "raw_age_ms": 828556.9,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20578.364,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 829557.1,
+      "raw_age_ms": 829557.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20578.569,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 829557.1,
+      "raw_age_ms": 829557.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20578.775,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 829557.1,
+      "raw_age_ms": 829557.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20578.986,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 829557.1,
+      "raw_age_ms": 829557.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20579.192,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 829557.1,
+      "raw_age_ms": 829557.1,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20579.4,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 830558.0,
+      "raw_age_ms": 830558.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20579.606,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 830558.0,
+      "raw_age_ms": 830558.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20579.812,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 830558.0,
+      "raw_age_ms": 830558.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20580.016,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 830558.0,
+      "raw_age_ms": 830558.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20580.22,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 830558.0,
+      "raw_age_ms": 830558.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20580.427,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 831606.8,
+      "raw_age_ms": 831606.8,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20580.641,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 831606.8,
+      "raw_age_ms": 831606.8,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20580.846,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 831606.8,
+      "raw_age_ms": 831606.8,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20581.052,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 831606.8,
+      "raw_age_ms": 831606.8,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20581.258,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 832607.0,
+      "raw_age_ms": 832607.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20581.468,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 832607.0,
+      "raw_age_ms": 832607.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20581.674,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 832607.0,
+      "raw_age_ms": 832607.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  },
+  {
+    "t": 20581.88,
+    "fresh": true,
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "test_prepared",
+      "blockers": [
+        "test_confirmation_required",
+        "test_robot_not_ready",
+        "test_tag_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": 10.0,
+      "max_axis_fraction": 0.3,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.05,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "distance_m": null,
+      "target_reason": "test_tag_unavailable",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261109T113136920295Z-7163770a.jsonl",
+      "log_error": null
+    },
+    "mode": 0,
+    "motion": 0,
+    "native": {
+      "ooa": 0,
+      "status_fresh": true,
+      "ready": false,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "native_mode_feedback_timeout",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.0032291633542627096
+    },
+    "B": {
+      "sequence_id": 35560,
+      "data_age_ms": 832607.0,
+      "raw_age_ms": 832607.0,
+      "distance_m": 1.85,
+      "azimuth_deg": 47,
+      "elevation_deg": -71,
+      "reference_adjusted": null,
+      "reader_error": null,
+      "reacquire_remaining": 0
+    }
+  }
+]

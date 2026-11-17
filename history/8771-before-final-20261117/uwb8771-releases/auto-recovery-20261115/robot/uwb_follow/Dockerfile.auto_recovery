@@ -1,0 +1,5 @@
+FROM m20-uwb-humble:continuity-20261112
+COPY m20_follow/auto_follow.py /app/m20_follow/auto_follow.py
+COPY m20_follow/ros_node.py /app/m20_follow/ros_node.py
+COPY m20_follow/web.html /app/m20_follow/web.html
+LABEL org.opencontainers.image.version="8771-auto-recovery-20261115"

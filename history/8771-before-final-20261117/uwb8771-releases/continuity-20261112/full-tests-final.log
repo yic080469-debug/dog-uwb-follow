@@ -1,0 +1,423 @@
+test_axis_items_header_and_mode_match_approach_driver (test_approach_reference.ApproachReferenceTest) ... skipped 'reference source is compared in the repository checkout'
+test_signed_yaw_calculation_matches_reference_source_and_config (test_approach_reference.ApproachReferenceTest) ... skipped 'reference source is compared in the repository checkout'
+test_timed_plan_matches_reference_assignments_and_configuration (test_approach_reference.ApproachReferenceTest) ... skipped 'reference source is compared in the repository checkout'
+test_loss_stop_and_fault_abort_segment_without_resuming_old_plan (test_approach_turn.ApproachTurnTest) ... FAIL
+test_reference_actions_have_zero_intervals_even_with_constant_bearing (test_approach_turn.ApproachTurnTest) ... FAIL
+test_reference_min_max_and_timing (test_approach_turn.ApproachTurnTest) ... ok
+test_turning_then_fixed_zero_pause_ignores_stationary_feedback (test_approach_turn.ApproachTurnTest) ... FAIL
+test_corrupt_permission_fails_closed (test_auto_follow.AutomaticTest) ... ok
+test_explicit_permissions_and_timing_validation (test_auto_follow.AutomaticTest) ... ok
+test_fault_requires_explicit_resume (test_auto_follow.AutomaticTest) ... ok
+test_fresh_advancing_pairs_start_without_browser (test_auto_follow.AutomaticTest) ... ok
+test_frozen_frame_cannot_satisfy_acquisition (test_auto_follow.AutomaticTest) ... ok
+test_manual_stop_survives_container_restart (test_auto_follow.AutomaticTest) ... ok
+test_mode_switch_retries_are_bounded_and_feedback_required (test_auto_follow.AutomaticTest) ... ok
+test_no_tag_or_only_heartbeats_never_starts (test_auto_follow.AutomaticTest) ... ok
+test_pending_request_is_not_repeated (test_auto_follow.AutomaticTest) ... ok
+test_prepare_requires_standing_stationary_and_no_navigation (test_auto_follow.AutomaticTest) ... ok
+test_target_loss_returns_to_wait_then_reacquires (test_auto_follow.AutomaticTest) ... ok
+test_wrong_identity_or_gap_resets_confirmation (test_auto_follow.AutomaticTest) ... ok
+test_auxiliary_request_keeps_stationarity_check (test_auto_node.CallbackTest) ... ok
+test_emergency_stop_before_start_requires_resume (test_auto_node.CallbackTest) ... ok
+test_front_acquisition_calls_real_start_without_velocity_shortcut (test_auto_node.CallbackTest) ... ok
+test_logging_failure_inhibits_automatic_retry (test_auto_node.CallbackTest) ... ok
+test_long_target_loss_stops_without_operator_lock (test_auto_node.CallbackTest) ... ok
+test_manual_stop_wins_over_subsequent_automatic_tick (test_auto_node.CallbackTest) ... ok
+test_missing_target_never_prepares_or_starts (test_auto_node.CallbackTest) ... ok
+test_mode_takeover_after_target_loss_is_not_overridden (test_auto_node.CallbackTest) ... ok
+test_rear_acquisition_uses_existing_turn_controller (test_auto_node.CallbackTest) ... ok
+test_missing_serial_device_is_reported (test_config.PreflightTest) ... ok
+test_unwritable_log_directory_is_reported (test_config.PreflightTest) ... ok
+test_shipped_config_is_observation_only (test_config.ShippedConfigTest) ... ok
+test_anchor_ids_must_differ (test_config.ValidationTest) ... ok
+test_bool_is_not_an_id (test_config.ValidationTest) ... ok
+test_calibration_cannot_be_claimed_with_uncalibrated_anchor (test_config.ValidationTest) ... ok
+test_calibration_cannot_be_claimed_without_distance_model (test_config.ValidationTest) ... ok
+test_calibration_requires_bound_tag_and_anchor_ids (test_config.ValidationTest) ... ok
+test_distance_offset_defaults_to_zero_and_requires_finite_number (test_config.ValidationTest) ... ok
+test_horizontal_distance_model_on_level_mount_is_allowed (test_config.ValidationTest) ... ok
+test_horizontal_distance_model_with_tilted_mount_is_rejected (test_config.ValidationTest) ... ok
+test_invalid_azimuth_window (test_config.ValidationTest) ... ok
+test_mode_must_stay_shadow (test_config.ValidationTest) ... ok
+test_non_finite_values_are_rejected (test_config.ValidationTest) ... ok
+test_speed_and_geometry_limits (test_config.ValidationTest) ... ok
+test_tag_and_anchor_namespaces_may_overlap (test_config.ValidationTest) ... ok
+test_two_anchors_and_two_ports (test_config.ValidationTest) ... ok
+test_unconfirmed_ids_are_allowed (test_config.ValidationTest) ... ok
+test_unknown_anchor_name_is_rejected (test_config.ValidationTest) ... ok
+test_acceleration_ramp_is_limited (test_controller.ControllerTest) ... ok
+test_angular_deadband_suppresses_yaw (test_controller.ControllerTest) ... ok
+test_distance_deadband_holds (test_controller.ControllerTest) ... ok
+test_every_result_is_shadow_only (test_controller.ControllerTest) ... ok
+test_forward_within_speed_limit_and_no_backwards (test_controller.ControllerTest) ... ok
+test_just_inside_ninety_degrees_may_align (test_controller.ControllerTest) ... ok
+test_large_offset_turns_in_place_first (test_controller.ControllerTest) ... ok
+test_no_target_stops_immediately (test_controller.ControllerTest) ... ok
+test_non_finite_or_future_target_is_rejected (test_controller.ControllerTest) ... ok
+test_proximity_boundary_is_not_a_stop (test_controller.ControllerTest) ... ok
+test_safety_stop_bypasses_ramp (test_controller.ControllerTest) ... ok
+test_side_and_rear_half_plane_is_not_followed (test_controller.ControllerTest) ... ok
+test_small_offset_corrects_while_advancing (test_controller.ControllerTest) ... ok
+test_smoothed_distance_cannot_hide_proximity (test_controller.ControllerTest) ... ok
+test_stale_target_stops (test_controller.ControllerTest) ... ok
+test_target_behind_stops_without_turning_around (test_controller.ControllerTest) ... ok
+test_too_close_stops_forward_and_rotation (test_controller.ControllerTest) ... ok
+test_turn_threshold_hysteresis (test_controller.ControllerTest) ... ok
+test_uncalibrated_stops (test_controller.ControllerTest) ... ok
+test_missing_samples_and_unstable_measurements_rejected (test_execution.CalibrationTest) ... ok
+test_settings_use_registry_and_reject_string_booleans (test_execution.CalibrationTest) ... ok
+test_seven_pose_candidate_does_not_certify_mount (test_execution.CalibrationTest) ... ok
+test_defaults_and_preflight_are_closed (test_execution.GateTest) ... ok
+test_faults_latch_disarm (test_execution.GateTest) ... ok
+test_starts_slow_filter_only_attenuates_and_stop_is_immediate (test_execution.GateTest) ... ok
+test_target_loss_stops_and_waits (test_execution.GateTest) ... ok
+test_stale_and_unknown_telemetry_deny_motion (test_execution.ProtocolTest) ... ok
+test_stream_fragmentation_resync_and_fields (test_execution.ProtocolTest) ... ok
+test_transient_mode_loss_is_latched (test_execution.ProtocolTest) ... ok
+test_observation_never_sends_velocity_even_on_shutdown (test_execution.TransportTest) ... ok
+test_watchdog_and_epoch_check_each_send (test_execution.TransportTest) ... ok
+test_worker_samples_time_after_the_shared_snapshot (test_execution.TransportTest) ... ok
+test_angle_table_interpolates_but_never_extrapolates (test_geometry.BodyFrameTest) ... ok
+test_azimuth_invert_and_offset (test_geometry.BodyFrameTest) ... ok
+test_distance_offset_cannot_clamp_or_rescue_invalid_ranges (test_geometry.BodyFrameTest) ... ok
+test_edge_angle_is_degraded_not_silently_trusted (test_geometry.BodyFrameTest) ... ok
+test_extreme_elevation_cannot_collapse_distance (test_geometry.BodyFrameTest) ... ok
+test_forward_and_left (test_geometry.BodyFrameTest) ... ok
+test_horizontal_distance_model_does_not_multiply_cos (test_geometry.BodyFrameTest) ... ok
+test_horizontal_model_with_tilted_mount_is_refused (test_geometry.BodyFrameTest) ... ok
+test_mount_rotation_and_translation (test_geometry.BodyFrameTest) ... ok
+test_non_finite_is_invalid (test_geometry.BodyFrameTest) ... ok
+test_range_limits (test_geometry.BodyFrameTest) ... ok
+test_reference_offsets_are_applied_before_projection_and_keep_raw_values (test_geometry.BodyFrameTest) ... ok
+test_slant_distance_projects_elevation (test_geometry.BodyFrameTest) ... ok
+test_uncalibrated_refuses_body_coordinates (test_geometry.BodyFrameTest) ... ok
+test_contradiction_is_invalid_when_neither_anchor_wins (test_geometry.FusionTest) ... ok
+test_contradiction_selects_clearly_better_anchor (test_geometry.FusionTest) ... ok
+test_degraded_pair_disagreement_is_invalid (test_geometry.FusionTest) ... ok
+test_handover_after_gap_is_not_smoothed (test_geometry.FusionTest) ... ok
+test_handover_is_smoothed_briefly (test_geometry.FusionTest) ... ok
+test_handover_jump_is_invalid_not_interpolated (test_geometry.FusionTest) ... ok
+test_loss_is_not_hidden_by_previous_position (test_geometry.FusionTest) ... ok
+test_reliable_anchor_wins_over_degraded_contradiction (test_geometry.FusionTest) ... ok
+test_same_source_jump_is_invalid (test_geometry.FusionTest) ... ok
+test_single_anchor (test_geometry.FusionTest) ... ok
+test_single_anchor_in_edge_angle_is_not_used_alone (test_geometry.FusionTest) ... ok
+test_stale_fixes_are_invalid (test_geometry.FusionTest) ... ok
+test_time_skew_does_not_average (test_geometry.FusionTest) ... ok
+test_time_skew_to_degraded_anchor_is_invalid (test_geometry.FusionTest) ... ok
+test_weighted_fusion (test_geometry.FusionTest) ... ok
+test_all_readers_dead_is_unhealthy (test_health.HealthCheckTest) ... ok
+test_corrupt_or_incomplete_marker_is_unhealthy (test_health.HealthCheckTest) ... ok
+test_fresh_marker_with_two_readers_is_healthy (test_health.HealthCheckTest) ... ok
+test_future_marker_is_unhealthy (test_health.HealthCheckTest) ... ok
+test_missing_marker_is_unhealthy (test_health.HealthCheckTest) ... ok
+test_single_dead_reader_is_degraded_but_not_unhealthy (test_health.HealthCheckTest) ... ok
+test_stale_marker_is_unhealthy (test_health.HealthCheckTest) ... ok
+test_wall_clock_rollback_does_not_affect_freshness (test_health.HealthCheckTest) ... ok
+test_write_failure_warns_with_a_rate_limit_and_keeps_trying (test_health.HealthWriterTest) ... ok
+test_writer_produces_a_readable_marker (test_health.HealthWriterTest) ... ok
+test_writer_sessions_differ (test_health.HealthWriterTest) ... ok
+test_confirmed_commissioning_mode_request_has_no_stationary_gate (test_native.NativeTest) ... ok
+test_explicit_mode_request_is_one_shot_and_needs_feedback (test_native.NativeTest) ... ok
+test_gate_ooa_failure_requires_new_arm (test_native.NativeTest) ... ok
+test_heading_feedback_preserves_raw_sign_and_invalidates_missing (test_native.NativeTest) ... ok
+test_mode_request_rejects_takeover_and_stale_state (test_native.NativeTest) ... ok
+test_native_observer_does_not_send_axes_or_modes_on_start_exit (test_native.NativeTest) ... ok
+test_native_readiness_does_not_accept_navigation_or_unknown_ooa (test_native.NativeTest) ... ok
+test_normalization_and_fraction_limit (test_native.NativeTest) ... ok
+test_ooa_loss_between_ros_ticks_latches_epoch (test_native.NativeTest) ... ok
+test_queued_request_rechecked_and_can_be_cancelled (test_native.NativeTest) ... ok
+test_sender_rechecks_native_feedback_scales_and_watchdog (test_native.NativeTest) ... ok
+test_settings_reject_unknown_units_and_unconfirmed_values (test_native.NativeTest) ... ok
+test_stationarity_requires_continuous_xyz_yaw_observations (test_native.NativeTest) ... ok
+test_cross_time_tail_is_rejected_as_assembly_timeout (test_protocol.AssemblyTimeTest) ... ok
+test_new_complete_frame_after_timeout_is_still_recognised (test_protocol.AssemblyTimeTest) ... ok
+test_normal_split_within_the_limit_is_accepted (test_protocol.AssemblyTimeTest) ... ok
+test_old_noise_before_a_new_frame_does_not_poison_it (test_protocol.AssemblyTimeTest) ... ok
+test_reset_clears_partial_state (test_protocol.AssemblyTimeTest) ... ok
+test_port_a_frame_is_accepted (test_protocol.CapturedFirmwareTest) ... ok
+test_port_b_frame_is_accepted (test_protocol.CapturedFirmwareTest) ... ok
+test_bad_checksum_is_rejected_then_recovers (test_protocol.FramingTest) ... ok
+test_heartbeat (test_protocol.FramingTest) ... ok
+test_heartbeat_wrong_length (test_protocol.FramingTest) ... ok
+test_invalid_length_is_bounded_and_recovers (test_protocol.FramingTest) ... ok
+test_location_frame_length_constant (test_protocol.FramingTest) ... ok
+test_location_frame_with_wrong_declared_length (test_protocol.FramingTest) ... ok
+test_noise_does_not_grow_buffer_without_bound (test_protocol.FramingTest) ... ok
+test_split_packet_is_assembled (test_protocol.FramingTest) ... ok
+test_sticky_packets_and_noise (test_protocol.FramingTest) ... ok
+test_unknown_command_is_rejected (test_protocol.FramingTest) ... ok
+test_unknown_version_is_flagged_not_silently_trusted (test_protocol.FramingTest) ... ok
+test_duplicate_and_wrap (test_protocol.SequenceTest) ... ok
+test_stale_frame_does_not_move_tracker_backwards (test_protocol.SequenceTest) ... ok
+test_first_vendor_sample (test_protocol.VendorSampleTest) ... ok
+test_second_vendor_sample_negative_angle (test_protocol.VendorSampleTest) ... ok
+test_scan_finds_other_holder (test_runtime.OccupancyScanTest) ... ok
+test_scan_ignores_unrelated_fd (test_runtime.OccupancyScanTest) ... ok
+test_control_log_contains_required_fields (test_runtime.OutputTest) ... ok
+test_health_marker_is_written (test_runtime.OutputTest) ... ok
+test_target_lost_is_logged (test_runtime.OutputTest) ... ok
+test_rate_drops_to_zero_after_the_stream_stops (test_runtime.RateSemanticsTest) ... ok
+test_receive_rate_and_target_rate_are_distinct (test_runtime.RateSemanticsTest) ... ok
+test_same_instant_burst_does_not_claim_a_high_rate (test_runtime.RateSemanticsTest) ... ok
+test_duplicate_does_not_refresh_target_age (test_runtime.SequenceAndFreshnessTest) ... ok
+test_sequence_wrap_is_accepted (test_runtime.SequenceAndFreshnessTest) ... ok
+test_stale_sequence_is_ignored (test_runtime.SequenceAndFreshnessTest) ... ok
+test_target_loss_after_gap_plans_stop (test_runtime.SequenceAndFreshnessTest) ... ok
+test_both_readers_dead_ends_the_loop (test_runtime.SessionTest) ... ok
+test_device_reset_to_zero_is_accepted_after_gap (test_runtime.SessionTest) ... ok
+test_long_gap_requires_consecutive_frames_before_reuse (test_runtime.SessionTest) ... ok
+test_one_failed_reader_degrades_the_other_port_keeps_working (test_runtime.SessionTest) ... ok
+test_parse_exception_is_reported_as_reader_failure (test_runtime.SessionTest) ... ok
+test_reader_failure_invalidates_cached_observation_immediately (test_runtime.SessionTest) ... ok
+test_restart_returns_to_shadow_without_arm_state (test_runtime.SessionTest) ... ok
+test_startup_aborts_if_one_port_cannot_open (test_runtime.SessionTest) ... ok
+test_startup_drain_discards_backlog_and_reacquires (test_runtime.SessionTest) ... ok
+test_startup_refuses_port_held_by_another_process (test_runtime.SessionTest) ... ok
+test_anchor_id_mismatch_is_rejected (test_runtime.ShadowTargetTest) ... ok
+test_captured_firmware_frame_reaches_the_target (test_runtime.ShadowTargetTest) ... ok
+test_foreign_tag_never_takes_over (test_runtime.ShadowTargetTest) ... ok
+test_heartbeat_keeps_link_but_not_target (test_runtime.ShadowTargetTest) ... ok
+test_live_snapshot_timestamps_after_reader_lock (test_runtime.ShadowTargetTest) ... ok
+test_reference_preview_does_not_certify_calibration_or_replace_raw_data (test_runtime.ShadowTargetTest) ... ok
+test_single_anchor_plans_velocity_but_never_outputs (test_runtime.ShadowTargetTest) ... ok
+test_uncalibrated_runtime_refuses_velocity (test_runtime.ShadowTargetTest) ... ok
+test_unconfigured_tag_is_not_followed (test_runtime.ShadowTargetTest) ... ok
+test_unknown_version_is_diagnostic_only (test_runtime.ShadowTargetTest) ... ok
+test_foreign_frame_does_not_poison_sequence_or_cache (test_runtime.TargetFilteringTest) ... ok
+test_mixed_chunk_filters_each_frame (test_runtime.TargetFilteringTest) ... ok
+test_unknown_version_does_not_replace_the_target (test_runtime.TargetFilteringTest) ... ok
+test_ready_but_empty_read_is_a_disconnect (test_serialport.EofHandlingTest) ... ok
+test_timeout_without_data_is_not_a_disconnect (test_serialport.EofHandlingTest) ... ok
+test_binary_bytes_are_not_converted (test_serialport.PseudoTerminalTest) ... ok
+test_canonical_terminal_is_refused_without_modification (test_serialport.PseudoTerminalTest) ... ok
+test_input_conversion_flags_are_reported (test_serialport.TermiosValidationTest) ... ok
+test_line_discipline_flags_are_reported (test_serialport.TermiosValidationTest) ... ok
+test_raw_binary_port_passes (test_serialport.TermiosValidationTest) ... ok
+test_receiver_disabled_and_flow_control_are_reported (test_serialport.TermiosValidationTest) ... ok
+test_wrong_baud_is_reported (test_serialport.TermiosValidationTest) ... ok
+test_bearing_corridor_and_reference_sign_are_preserved (test_straight_test.StraightTestCase) ... FAIL
+test_below_minimum_range_still_waits_with_zero_axes (test_straight_test.StraightTestCase) ... ok
+test_close_turn_preserved_and_browser_loss_zero_both_axes (test_straight_test.StraightTestCase) ... FAIL
+test_continuous_run_survives_old_deadline_and_still_needs_heartbeats (test_straight_test.StraightTestCase) ... FAIL
+test_continuous_sender_requires_start_and_keeps_watchdogs (test_straight_test.StraightTestCase) ... ok
+test_elevation_sixty_degree_boundary_waits_then_recovers (test_straight_test.StraightTestCase) ... FAIL
+test_failures_latch_until_explicit_start (test_straight_test.StraightTestCase) ... ok
+test_finite_angular_speed_does_not_stop_active_controller_or_sender (test_straight_test.StraightTestCase) ... ok
+test_invalid_angular_feedback_still_stops_controller_and_sender (test_straight_test.StraightTestCase) ... ok
+test_invalid_linear_feedback_still_blocks_start_and_sender (test_straight_test.StraightTestCase) ... ok
+test_late_heartbeat_preserves_original_stop_reason (test_straight_test.StraightTestCase) ... FAIL
+test_lift_range_jump_pauses_zero_then_recovers_same_lease (test_straight_test.StraightTestCase) ... FAIL
+test_linear_feedback_magnitude_never_blocks_start_controller_or_sender (test_straight_test.StraightTestCase) ... ok
+test_lost_or_outside_target_waits_and_recovers_after_stability (test_straight_test.StraightTestCase) ... ok
+test_near_range_allows_left_and_right_turns_but_never_forward (test_straight_test.StraightTestCase) ... test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold (test_straight_test.StraightTestCase) ... FAIL
+test_recovery_does_not_bypass_other_faults_or_deadline (test_straight_test.StraightTestCase) ... FAIL
+test_reference_signed_fifty_percent_and_initial_deadband (test_straight_test.StraightTestCase) ... FAIL
+test_repeated_frame_cannot_complete_range_recovery (test_straight_test.StraightTestCase) ... ok
+test_segment_locks_direction_then_zeros_and_resamples_after_stopping (test_straight_test.StraightTestCase) ... FAIL
+test_sender_limits_and_watchdog_cover_signed_yaw_too (test_straight_test.StraightTestCase) ... FAIL
+test_socket_guard_rechecks_mode_epoch_speed_and_browser_deadline (test_straight_test.StraightTestCase) ... ok
+test_target_requires_fresh_identity_valid_geometry_and_reacquisition (test_straight_test.StraightTestCase) ... ok
+test_transport_independently_limits_axis_and_latches_watchdog (test_straight_test.StraightTestCase) ... FAIL
+test_unstable_range_stays_zero_then_recovers_without_new_start (test_straight_test.StraightTestCase) ... ok
+test_continuous_logging_rotates_and_preserves_stop_tail (test_test_log.TestLogCase) ... ok
+test_retention_and_download_traversal (test_test_log.TestLogCase) ... ok
+test_run_records_commands_feedback_stop_and_post_stop_samples (test_test_log.TestLogCase) ... ok
+test_storage_failure_and_invalid_numeric_data_report_failure (test_test_log.TestLogCase) ... ok
+test_diagnostics_keep_raw_reason_and_anchor_age (test_tracking_continuity.ContinuityTest) ... ok
+test_dual_confidence_allows_bounded_fresh_front_only (test_tracking_continuity.ContinuityTest) ... ok
+test_no_forward_degrade_with_stale_invalid_near_or_lateral_front (test_tracking_continuity.ContinuityTest) ... ok
+test_rear_ambiguous_or_jump_evidence_revokes_confidence (test_tracking_continuity.ContinuityTest) ... ok
+test_single_station_cannot_start_or_establish_trust (test_tracking_continuity.ContinuityTest) ... ok
+test_close_target_never_hidden_by_old_pair (test_tracking_continuity.PairTest) ... ok
+test_current_synchronous_rear_evidence_is_not_replaced (test_tracking_continuity.PairTest) ... ok
+test_delayed_stream_pairs_real_history (test_tracking_continuity.PairTest) ... ok
+test_expired_or_nonexistent_history_does_not_pair (test_tracking_continuity.PairTest) ... ok
+test_any_waiting_target_has_zero_forward_output (test_tracking_continuity.RecoveryTest) ... ok
+test_identity_change_and_near_range_never_fast_recover (test_tracking_continuity.RecoveryTest) ... ok
+test_long_loss_or_direction_change_requires_full_confirmation (test_tracking_continuity.RecoveryTest) ... ok
+test_short_front_loss_recovers_on_new_samples_within_point_two_seconds (test_tracking_continuity.RecoveryTest) ... ok
+test_short_pause_preserves_speed_history_without_using_it_for_motion (test_tracking_continuity.RecoveryTest) ... ok
+test_single_station_output_never_accelerates_or_restarts (test_tracking_continuity.RecoveryTest) ... ok
+test_blind_rotation_integrated_controller_never_moves_forward (test_tracking_continuity.SearchTest) ... ok
+test_blind_search_stops_at_angular_limit_before_timeout (test_tracking_continuity.SearchTest) ... ok
+test_fresh_capture_and_eight_degree_alignment_finish (test_tracking_continuity.SearchTest) ... ok
+test_frozen_alignment_frame_never_finishes (test_tracking_continuity.SearchTest) ... ok
+test_no_history_expired_history_or_proximity_never_blind_rotates (test_tracking_continuity.SearchTest) ... ok
+test_overall_search_is_bounded_even_with_valid_ranges (test_tracking_continuity.SearchTest) ... ok
+test_range_jump_never_authorizes_blind_search (test_tracking_continuity.SearchTest) ... ok
+test_recent_direction_allows_one_time_bounded_blind_rotation (test_tracking_continuity.SearchTest) ... ok
+test_robot_state_fault_still_stops_before_search (test_tracking_continuity.SearchTest) ... ok
+test_search_starts_before_sixty_degree_edge_and_x_is_zero (test_tracking_continuity.SearchTest) ... ok
+test_actual_tick_dual_to_front_only_then_expiry_stops (test_tracking_tick.TickTest) ... ok
+test_actual_tick_lateral_loss_never_retains_forward_axis (test_tracking_tick.TickTest) ... ok
+test_actual_tick_without_target_sends_zero_axes (test_tracking_tick.TickTest) ... ok
+test_stale_replay_and_isolation (test_web.CacheTest) ... ok
+test_arm_rejects_disabled_and_stale_without_ros_call (test_web.WebTest) ... ok
+test_auto_resume_is_authenticated_fresh_and_delegated (test_web.WebTest) ... ok
+test_browser_write_protection (test_web.WebTest) ... ok
+test_disarm_available_without_status (test_web.WebTest) ... ok
+test_fresh_arm_delegates_to_ros (test_web.WebTest) ... ok
+test_health_tracks_follower_and_get_never_controls (test_web.WebTest) ... ok
+test_log_list_and_download_do_not_control_robot (test_web.WebTest) ... ok
+test_native_enable_has_separate_preflight_and_no_execution_toggle (test_web.WebTest) ... ok
+test_stop_during_start_does_not_issue_a_heartbeat_lease (test_web.WebTest) ... ok
+test_stop_remains_dispatchable_during_pending_commands (test_web.WebTest) ... ok
+test_test_confirmation_and_browser_lease (test_web.WebTest) ... ok
+
+======================================================================
+FAIL: test_loss_stop_and_fault_abort_segment_without_resuming_old_plan (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_approach_turn.py", line 55, in test_loss_stop_and_fault_abort_segment_without_resuming_old_plan
+    self.assertIsNone(t.turn.detail)
+AssertionError: {'requested_bearing_deg': 90, 'planned_angle_deg': 34.37746770784939, 'duration_s': 0.8727272727272726, 'yaw_fraction': 0.5, 'phase': 'turning', 'started_at': 101, 'stopped_at': None, 'until': 101.87272727272727} is not None
+
+======================================================================
+FAIL: test_reference_actions_have_zero_intervals_even_with_constant_bearing (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_approach_turn.py", line 36, in test_reference_actions_have_zero_intervals_even_with_constant_bearing
+    self.assertGreaterEqual(len(groups), 6)
+AssertionError: 1 not greater than or equal to 6
+
+======================================================================
+FAIL: test_turning_then_fixed_zero_pause_ignores_stationary_feedback (test_approach_turn.ApproachTurnTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_approach_turn.py", line 22, in test_turning_then_fixed_zero_pause_ignores_stationary_feedback
+    self.assertEqual(t.step(end, -90, ready(end)), (True, 0))
+AssertionError: Tuples differ: (True, -0.5) != (True, 0)
+
+First differing element 1:
+-0.5
+0
+
+- (True, -0.5)
+?        - --
+
++ (True, 0)
+
+======================================================================
+FAIL: test_bearing_corridor_and_reference_sign_are_preserved (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 437, in test_bearing_corridor_and_reference_sign_are_preserved
+    self.assertTrue(t.turn_first)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_close_turn_preserved_and_browser_loss_zero_both_axes (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 294, in test_close_turn_preserved_and_browser_loss_zero_both_axes
+    self.assertEqual(t.yaw_fraction, 0)  # no first browser heartbeat
+AssertionError: 0.5 != 0
+
+======================================================================
+FAIL: test_continuous_run_survives_old_deadline_and_still_needs_heartbeats (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 65, in test_continuous_run_survives_old_deadline_and_still_needs_heartbeats
+    self.assertFalse(t.heartbeat(now+.81))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_elevation_sixty_degree_boundary_waits_then_recovers (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 484, in test_elevation_sixty_degree_boundary_waits_then_recovers
+    self.assertGreater(t.fraction, 0)
+AssertionError: 0.0 not greater than 0
+
+======================================================================
+FAIL: test_late_heartbeat_preserves_original_stop_reason (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 76, in test_late_heartbeat_preserves_original_stop_reason
+    self.assertFalse(t.heartbeat(100.81))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_lift_range_jump_pauses_zero_then_recovers_same_lease (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 104, in test_lift_range_jump_pauses_zero_then_recovers_same_lease
+    self.assertGreater(t.yaw_fraction, 0)
+AssertionError: 0.0 not greater than 0
+
+======================================================================
+FAIL: test_near_range_allows_left_and_right_turns_but_never_forward (test_straight_test.StraightTestCase) (distance=0.5, angle=-30)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 314, in test_near_range_allows_left_and_right_turns_but_never_forward
+    self.assertEqual(t.yaw_fraction,
+AssertionError: 0.0 != -0.5
+
+======================================================================
+FAIL: test_near_range_allows_left_and_right_turns_but_never_forward (test_straight_test.StraightTestCase) (distance=0.5, angle=30)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 314, in test_near_range_allows_left_and_right_turns_but_never_forward
+    self.assertEqual(t.yaw_fraction,
+AssertionError: 0.0 != 0.5
+
+======================================================================
+FAIL: test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 30, in test_no_motion_until_first_browser_heartbeat_then_ramp_and_hold
+    self.assertAlmostEqual(t.step(100.1, ready(100.1), None, 4, True), .01)
+AssertionError: 0.0 != 0.01 within 7 places (0.01 difference)
+
+======================================================================
+FAIL: test_recovery_does_not_bypass_other_faults_or_deadline (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 196, in test_recovery_does_not_bypass_other_faults_or_deadline
+    self.assertFalse(t.active, fault)
+AssertionError: True is not false : heartbeat
+
+======================================================================
+FAIL: test_reference_signed_fifty_percent_and_initial_deadband (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 422, in test_reference_signed_fifty_percent_and_initial_deadband
+    self.assertEqual(t.yaw_fraction, expected)
+AssertionError: 0.0 != 0.5
+
+======================================================================
+FAIL: test_segment_locks_direction_then_zeros_and_resamples_after_stopping (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 271, in test_segment_locks_direction_then_zeros_and_resamples_after_stopping
+    self.assertEqual((t.fraction, t.yaw_fraction), (0, 0))
+AssertionError: Tuples differ: (0.0, -0.5) != (0, 0)
+
+First differing element 1:
+-0.5
+0
+
+- (0.0, -0.5)
++ (0, 0)
+
+======================================================================
+FAIL: test_sender_limits_and_watchdog_cover_signed_yaw_too (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 339, in test_sender_limits_and_watchdog_cover_signed_yaw_too
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_transport_independently_limits_axis_and_latches_watchdog (test_straight_test.StraightTestCase)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_straight_test.py", line 214, in test_transport_independently_limits_axis_and_latches_watchdog
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 267 tests in 6.212s
+
+FAILED (failures=17, skipped=3)

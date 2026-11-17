@@ -1,0 +1,24 @@
+{
+  "candidate_image": "sha256:9d45baba3e5456011052a83fe11ff980e764c8cd5c01a8c204d85ff47a1d6168",
+  "previous_image": "sha256:f906502636b041134226a3e271eda4eed3f7b54347c2116917e9fec67c3fe567",
+  "state_before": {
+    "inhibited": true,
+    "reason": "test_rear_alignment_limit"
+  },
+  "state_after": {
+    "inhibited": false,
+    "reason": "waiting_tag"
+  },
+  "preserved": {
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "config.json": "35f45ce13720aab71999ac849d08e4bf89ea67da3976e6ea6608a7b6fc521d8c",
+    "dds_udp.xml": "46fb94325c5c2037b2eeb8156ffc5cb4b81c068d980fff130e87650d79c67887",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3"
+  },
+  "deployed_files": [
+    "m20_follow/auto_follow.py",
+    "m20_follow/ros_node.py",
+    "m20_follow/web.html"
+  ]
+}

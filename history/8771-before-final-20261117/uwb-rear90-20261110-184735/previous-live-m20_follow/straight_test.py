@@ -1,0 +1,299 @@
+"""Heartbeat-supervised B-only commissioning in axis fractions, without claiming calibration.
+
+Bearing is front=0, left positive, right negative (confirmed on site).
+Raw axis commissioning remains separate from calibrated SI execution.
+"""
+import math
+from .approach_turn import ApproachTurn, YAW_RATIO
+from .rear_turn import RearTurn, REAR_FAST_FRACTION
+from .side_search import SideSearch
+
+TEST_DURATION_S = None
+TEST_MAX_YAW_FRACTION = max(YAW_RATIO, REAR_FAST_FRACTION)
+TEST_MAX_BEARING_DEG = 90
+# m20s_approach/config/M20.yaml: rotate_speed_tatio=0.5.
+TARGET_WAIT_REASONS = frozenset((
+    "test_tag_unavailable", "test_target_outside_corridor", "test_target_settling",
+    "test_range_jump", "test_range_reacquiring", "test_front_rear_unavailable",
+    "test_front_rear_desync", "test_front_rear_range_jump", "test_target_behind",
+    "test_front_rear_ambiguous", "test_front_rear_settling"))
+
+
+def reference_yaw_fraction(bearing_deg):
+    """Same signed normalized ratio as approach turn_a_angle_rad, no timed loop."""
+    return max(-1.0, min(1.0, YAW_RATIO if bearing_deg > 0 else -YAW_RATIO))
+
+
+def velocity_feedback_valid(state):
+    return all(type(v) in (int, float) and math.isfinite(v)
+               for v in (state.vx, state.vy, state.wz))
+
+
+def robot_blocker(state, now):
+    if not state.ready(now, native=True) or not 0 <= now-state.motion_at <= .3:
+        return "test_robot_not_ready"
+    # Commissioning has no measured-speed magnitude or stationarity gate.
+    if not velocity_feedback_valid(state):
+        return "test_velocity_invalid"
+    return None
+
+
+class StraightTest:
+    duration = TEST_DURATION_S
+    heartbeat_timeout = .8
+    max_fraction = .3
+    stop_distance_m = .5
+    max_yaw_fraction = TEST_MAX_YAW_FRACTION
+
+    def __init__(self, anchor_id, tag_id):
+        self.anchor_id, self.tag_id = anchor_id, tag_id
+        self.active = False
+        self.confirmed_until = -math.inf
+        self.until = -math.inf
+        self.heartbeat_at = -math.inf
+        self.heartbeat_seen = False
+        self.epoch = None
+        self.reason = "test_not_started"
+        self.fraction = 0.0
+        self.yaw_fraction = 0.0
+        self.bearing_deg = None
+        self.turn_first = False
+        self.last_at = None
+        self.stable_since = None
+        self.previous_sample = None
+        self.range_since = None
+        self.range_candidate = None
+        self.range_samples = 0
+        self.range_detail = None
+        self.target_wait_since = None
+        self.target_wait_reason = None
+        self.turn = ApproachTurn()
+        self.rear_turn = RearTurn()
+        self.side_search = SideSearch()
+        self.last_side_search = None
+        self.last_rear_turn = None
+        self.direction_context = None
+
+    def confirm(self, now):
+        self.stop("test_prepared")
+        self.last_rear_turn = None
+        self.last_side_search = None
+        self.range_detail = None
+        self.confirmed_until = now + 60.0
+
+    def target(self, anchor, now):
+        """Check accepted target data, not just UART heartbeat or a raw frame."""
+        a = anchor or {}
+        adjusted = a.get("reference_adjusted") or {}
+        age = a.get("data_age_ms")
+        raw_age = a.get("raw_age_ms")
+        good = (self.anchor_id is not None and self.tag_id is not None
+                and a.get("configured_anchor_id") == a.get("anchor_id") == self.anchor_id
+                and a.get("tag_id") == self.tag_id and a.get("reader_alive") is True
+                and not a.get("reader_error") and not a.get("reject_reason")
+                and a.get("reacquire_remaining") == 0
+                and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 300
+                        for v in (age, raw_age))
+                and adjusted.get("range_valid") is True)
+        d, az, el = (adjusted.get(k) for k in ("distance_m", "azimuth_deg", "elevation_deg"))
+        self.bearing_deg = None
+        good = good and all(type(v) in (int, float) and math.isfinite(v) for v in (d, az, el))
+        if not good:
+            self.stable_since = self.previous_sample = None
+            self.range_since = self.range_candidate = None
+            return "test_tag_unavailable", None
+        if not (.5 <= d <= 4.0 and abs(az) <= TEST_MAX_BEARING_DEG and abs(el) <= 60):
+            self.stable_since = self.previous_sample = None
+            self.range_since = self.range_candidate = None
+            return "test_target_outside_corridor", d
+        sample_at = now-age/1000
+        previous = self.previous_sample
+        if self.range_since is not None:
+            # No old target is used for motion while validating a new range.
+            if now-self.range_since >= .6:
+                self.range_detail["phase"] = "failed"
+                self.range_since = self.range_candidate = None
+                self.stable_since = self.previous_sample = None
+                return "test_range_jump", d
+            candidate = self.range_candidate
+            seq = a.get("sequence_id")
+            if sample_at > candidate[0] and (seq is None or seq != candidate[2]):
+                if abs(d-candidate[1]) > .15 + 1.5*(sample_at-candidate[0]):
+                    self.range_detail["stable_since"] = sample_at
+                    self.range_samples = 0
+                self.range_samples += 1
+                self.range_candidate = (sample_at, d, seq)
+            self.range_detail.update(candidate_m=d, samples=self.range_samples)
+            if self.range_samples < 3 or sample_at-self.range_detail["stable_since"] < .2:
+                return "test_range_reacquiring", d
+            self.range_detail["phase"] = "recovered"
+            self.range_since = self.range_candidate = None
+            self.previous_sample = (sample_at, d)
+            self.stable_since = now-.6
+            self.bearing_deg = az
+            return None, d
+        elif previous and sample_at > previous[0] and abs(d-previous[1]) > .35 + 1.5*(sample_at-previous[0]):
+            self.range_detail = {"phase": "paused" if self.active else "rejected",
+                "previous_m": previous[1], "current_m": d,
+                "delta_m": abs(d-previous[1]), "interval_s": sample_at-previous[0],
+                "threshold_m": .35 + 1.5*(sample_at-previous[0]),
+                "stable_since": sample_at, "samples": 1, "candidate_m": d}
+            self.stable_since = None
+            if self.active:
+                self.range_since = now
+                self.range_candidate = (sample_at, d, a.get("sequence_id"))
+                self.range_samples = 1
+                return "test_range_reacquiring", d
+            self.previous_sample = None
+            return "test_range_jump", d
+        elif previous is None or sample_at > previous[0]:
+            self.previous_sample = (sample_at, d)
+        self.bearing_deg = az
+        if self.stable_since is None:
+            self.stable_since = now
+        if now-self.stable_since < .6:
+            return "test_target_settling", d
+        return None, d
+
+    def blockers(self, now, state, target_reason, allowed):
+        reasons = []
+        if not allowed:
+            reasons.append("test_disabled")
+        if not self.active and now >= self.confirmed_until:
+            reasons.append("test_confirmation_required")
+        reason = robot_blocker(state, now)
+        if reason:
+            reasons.append(reason)
+        if target_reason and not (target_reason == "test_target_behind"
+                                  and self.direction_context is not None
+                                  and RearTurn.geometry(self.direction_context)):
+            reasons.append(target_reason)
+        return reasons
+
+    def start(self, now, state, blockers):
+        if self.active:
+            return False, "test_already_active"
+        if blockers:
+            return False, blockers[0]
+        self.active = True
+        self.until = None
+        self.heartbeat_at = now
+        self.heartbeat_seen = False
+        self.epoch = state.fault_epoch
+        self.last_at = now
+        self.reason = "test_started"
+        return True, self.reason
+
+    def heartbeat(self, now):
+        if not self.active:
+            return False
+        if now-self.heartbeat_at > self.heartbeat_timeout:
+            self.stop("test_browser_lost")
+            return False
+        self.heartbeat_at = now
+        self.heartbeat_seen = True
+        return True
+
+    def stop(self, reason="operator_disarmed"):
+        if self.side_search.detail is not None:
+            self.last_side_search = {**self.side_search.detail, "stop_reason": reason}
+        self.side_search.reset()
+        if self.rear_turn.detail is not None:
+            self.last_rear_turn = {**self.rear_turn.detail, "stop_reason": reason}
+        self.turn.reset()
+        self.rear_turn.reset()
+        self.active = False
+        self.fraction = 0.0
+        self.yaw_fraction = 0.0
+        self.turn_first = False
+        self.last_at = None
+        self.reason = reason
+        self.range_since = self.range_candidate = None
+        self.target_wait_since = None
+        self.target_wait_reason = None
+
+    def step(self, now, state, target_reason, distance, allowed, sender_fault=False):
+        if not self.active:
+            return 0.0
+        blockers = self.blockers(now, state,
+            None if target_reason in TARGET_WAIT_REASONS else target_reason, allowed)
+        reason = ("test_browser_lost" if now-self.heartbeat_at > self.heartbeat_timeout else
+                  "test_robot_state_lost" if state.fault_epoch != self.epoch or sender_fault else
+                  blockers[0] if blockers else None)
+        if reason:
+            self.stop(reason)
+            return 0.0
+        if self.heartbeat_seen and self.direction_context is not None:
+            # Rear turns own the controller once started. A fresh rear detection
+            # cancels side search and must pass the existing rear stability gate.
+            if self.rear_turn.detail is not None or self.direction_context.get("phase") == "rear":
+                if self.side_search.detail is not None:
+                    self.last_side_search = {**self.side_search.detail, "stop_reason": "test_side_target_rear"}
+                self.side_search.reset()
+            else:
+                handled, yaw, side_reason, fault = self.side_search.step(
+                    now, state.yaw, self.direction_context, target_reason)
+                if handled:
+                    self.turn.reset()
+                    self.fraction, self.yaw_fraction = 0., yaw
+                    self.last_at = now
+                    self.reason = side_reason
+                    self.target_wait_reason = side_reason if not yaw else None
+                    if fault:
+                        self.stop(side_reason)
+                    elif side_reason == "test_side_search_complete":
+                        self.last_side_search = {**self.side_search.detail, "stop_reason": side_reason}
+                        self.side_search.reset()
+                    return 0.
+            handled, yaw, rear_reason, fault = self.rear_turn.step(
+                now, state.yaw, self.direction_context, target_reason)
+            if handled:
+                self.turn.reset()
+                self.fraction, self.yaw_fraction = 0., yaw
+                self.last_at = now
+                self.reason = rear_reason
+                self.target_wait_reason = rear_reason if not yaw else None
+                if fault:
+                    self.stop(rear_reason)
+                elif rear_reason == "test_rear_turn_complete":
+                    self.last_rear_turn = {**self.rear_turn.detail, "stop_reason": rear_reason}
+                    self.rear_turn.reset()
+                return 0.
+        if (target_reason in TARGET_WAIT_REASONS
+                or type(distance) not in (int, float) or not math.isfinite(distance)
+                or type(self.bearing_deg) not in (int, float) or not math.isfinite(self.bearing_deg)):
+            self.fraction = self.yaw_fraction = 0.0
+            self.turn.reset()
+            self.turn_first = False
+            self.last_at = now
+            if self.target_wait_since is None:
+                self.target_wait_since = now
+            self.target_wait_reason = target_reason or "test_tag_unavailable"
+            self.reason = "test_waiting_target"
+            return 0.0
+        self.target_wait_since = None
+        self.target_wait_reason = None
+        angle = self.bearing_deg
+        self.turn_first = False
+        if not self.heartbeat_seen:
+            self.turn.reset()
+            self.fraction = self.yaw_fraction = 0.0
+            self.last_at = now
+            self.reason = "test_holding"
+            return 0.0
+        if distance <= self.stop_distance_m:
+            self.turn.reset()
+            self.fraction = self.yaw_fraction = 0.0
+            self.last_at = now
+            self.reason = "test_distance_stop"
+            return 0.0
+        turning, desired_yaw = self.turn.step(now, angle, state)
+        # Continue forward while turning outside the proximity stop radius.
+        desired = self.max_fraction
+        dt = max(0.0, min(.1, now-self.last_at))
+        self.fraction = min(desired, self.fraction + .2*dt)
+        self.yaw_fraction = desired_yaw
+        self.last_at = now
+        self.reason = ("test_turn_segment" if turning else
+                       "test_following" if self.fraction else "test_holding")
+        return self.fraction

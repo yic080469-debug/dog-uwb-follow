@@ -1,0 +1,335 @@
+{
+  "image": "sha256:eb7a789f44cbb8799e5cf20971411dd8e6bd1781aadfbe349a7e19691ce2be86",
+  "tag": "m20-uwb-humble:combined-axes-20261116",
+  "status": {
+    "enabled": false,
+    "armed": false,
+    "reason": "disarmed",
+    "target_valid": false,
+    "target_reason": "uncalibrated",
+    "calibrated": false,
+    "mode": 2,
+    "motion": 17,
+    "gait": 4097,
+    "robot_ready": true,
+    "monitor_ok": false,
+    "monitor_active": false,
+    "cloud_age_s": null,
+    "filtered_age_s": null,
+    "candidate": [
+      0.0,
+      0.0
+    ],
+    "requested": [
+      0.0,
+      0.0
+    ],
+    "last_sent": null,
+    "monotonic": 2295.474365694,
+    "telemetry": {
+      "mode": "shadow",
+      "calibration": "uncalibrated",
+      "phase": "uncalibrated",
+      "target_valid": false,
+      "target_reason": "uncalibrated",
+      "target_age_ms": null,
+      "no_valid_target_ms": null,
+      "body": null,
+      "target_quality": 0.0,
+      "sources": [],
+      "smoothed": false,
+      "planned": {
+        "vx": 0.0,
+        "wz": 0.0
+      },
+      "blocked": [
+        "shadow_mode",
+        "uncalibrated"
+      ],
+      "motion_output_enabled": false,
+      "anchors": {
+        "A": {
+          "port": "/dev/ttyS1",
+          "configured_anchor_id": 5436,
+          "anchor_id": 5436,
+          "tag_id": 5435,
+          "sequence_id": 7686,
+          "frame_rate_hz": 0.0,
+          "target_rate_hz": 0.0,
+          "frames_in_window": 0,
+          "target_frames_in_window": 0,
+          "data_age_ms": 723575.8,
+          "raw_age_ms": 723575.8,
+          "distance_m": 1.98,
+          "azimuth_deg": -13,
+          "elevation_deg": -52,
+          "reference_adjusted": null,
+          "reference_offsets": {
+            "distance_m": 0.0,
+            "azimuth_deg": 0.0,
+            "elevation_deg": 0.0,
+            "azimuth_invert": false
+          },
+          "mount_yaw_deg": 180.0,
+          "calibrated": false,
+          "tag_status": 4660,
+          "link_age_ms": 1193.0,
+          "reject_reason": null,
+          "reader_alive": true,
+          "reader_error": null,
+          "reacquire_remaining": 0,
+          "fix": null,
+          "stats": {
+            "bytes": 43828,
+            "location_frames": 1012,
+            "target_frames": 1012,
+            "heartbeats": 399,
+            "duplicates": 0,
+            "stale": 0,
+            "rejects": {},
+            "reader_error": null,
+            "last_rx": 2294.280410026,
+            "reader_alive": true
+          }
+        },
+        "B": {
+          "port": "/dev/ttyS3",
+          "configured_anchor_id": 5435,
+          "anchor_id": 5435,
+          "tag_id": 5435,
+          "sequence_id": 6867,
+          "frame_rate_hz": 0.0,
+          "target_rate_hz": 0.0,
+          "frames_in_window": 0,
+          "target_frames_in_window": 0,
+          "data_age_ms": 723577.5,
+          "raw_age_ms": 723577.5,
+          "distance_m": 1.07,
+          "azimuth_deg": -35,
+          "elevation_deg": 53,
+          "reference_adjusted": null,
+          "reference_offsets": {
+            "distance_m": -0.33,
+            "azimuth_deg": 1.0,
+            "elevation_deg": -23.0,
+            "azimuth_invert": false
+          },
+          "mount_yaw_deg": 0.0,
+          "calibrated": false,
+          "tag_status": 4660,
+          "link_age_ms": 1195.3,
+          "reject_reason": null,
+          "reader_alive": true,
+          "reader_error": null,
+          "reacquire_remaining": 0,
+          "fix": null,
+          "stats": {
+            "bytes": 37797,
+            "location_frames": 849,
+            "target_frames": 849,
+            "heartbeats": 399,
+            "duplicates": 0,
+            "stale": 0,
+            "rejects": {},
+            "reader_error": null,
+            "last_rx": 2294.278068555,
+            "reader_alive": true
+          }
+        }
+      }
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "waiting_tag",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0
+    },
+    "tracking": {
+      "raw_reason": "test_front_rear_unavailable",
+      "effective_reason": "test_front_rear_unavailable",
+      "buffer_paired": false,
+      "front_only": false,
+      "front_only_limit_s": 1.0,
+      "front_only_max_axis": 0.45,
+      "transitions": {
+        "test_front_rear_unavailable": 4,
+        "test_front_rear_settling": 4,
+        "test_front_rear_ambiguous": 1,
+        "valid": 8,
+        "test_target_outside_corridor": 10,
+        "test_target_settling": 9,
+        "test_target_behind": 1,
+        "test_front_rear_range_jump": 1
+      },
+      "anchors": {
+        "A": {
+          "data_age_ms": 723575.8,
+          "raw_age_ms": 723575.8,
+          "reader_error": null,
+          "reject_reason": null,
+          "reacquire_remaining": 0
+        },
+        "B": {
+          "data_age_ms": 723577.5,
+          "raw_age_ms": 723577.5,
+          "reader_error": null,
+          "reject_reason": null,
+          "reacquire_remaining": 0
+        }
+      },
+      "raw_pair_time_difference_ms": 1.6999999999534339
+    },
+    "test": {
+      "available": true,
+      "active": false,
+      "reason": "auto_target_lost",
+      "blockers": [
+        "test_confirmation_required",
+        "test_front_rear_unavailable"
+      ],
+      "confirmed": false,
+      "confirm_remaining_s": 0,
+      "remaining_s": 0,
+      "duration_s": null,
+      "max_axis_fraction": 0.9,
+      "axis_fraction": 0.0,
+      "yaw_fraction": 0.0,
+      "max_yaw_fraction": 0.9,
+      "bearing_deg": null,
+      "turn_first": false,
+      "bearing_convention": "front_zero_left_positive_right_negative",
+      "turn_segment": null,
+      "distance_m": null,
+      "target_reason": "test_front_rear_unavailable",
+      "range_recovery": {
+        "phase": "recovered",
+        "previous_m": 1.47,
+        "current_m": 3.83,
+        "delta_m": 2.3600000000000003,
+        "interval_s": 0.22500806500011095,
+        "threshold_m": 0.6875120975001664,
+        "stable_since": 1560.9207913330001,
+        "samples": 6,
+        "candidate_m": 1.27,
+        "required_stable_s": 0.2,
+        "recovery": "new_range"
+      },
+      "side_search": null,
+      "side_search_eligibility": {
+        "reason": "side_no_direction"
+      },
+      "forward_speed": {
+        "phase": "warming",
+        "target_speed_mps": null
+      },
+      "last_side_search": {
+        "phase": "blind_search",
+        "direction": "right",
+        "limit_deg": 180.0,
+        "initial_sector_deg": 45.0,
+        "timeout_s": 12.0,
+        "completion_basis": "stable_front_bearing",
+        "progress_deg": 27.36615011727491,
+        "travel_deg": 31.654457066910734,
+        "source_bearing_deg": -32.0,
+        "source_age_s": 0.3580159850000655,
+        "predicted_bearing_deg": -28.587405264229844,
+        "no_progress_s": 1.2488369150000835,
+        "front_bearing_deg": null,
+        "blind_seconds": 4.99596547200008,
+        "blind_degrees": 27.36615011727491,
+        "stop_reason": "auto_target_lost"
+      },
+      "rear_turn": null,
+      "last_rear_turn": null,
+      "front_rear": {
+        "phase": "unavailable",
+        "margin_m": 0.2,
+        "distance_basis": "reference_adjusted",
+        "calibrated": false,
+        "A_distance_m": null,
+        "B_distance_m": null,
+        "delta_A_minus_B_m": null,
+        "buffer_paired": false
+      },
+      "target_wait_reason": null,
+      "target_wait_s": 0,
+      "yaw_policy": "approach_continuous_segments",
+      "forward_turn_deadband_deg": 10.0,
+      "target_loss_policy": "zero_and_wait",
+      "max_bearing_deg": 90,
+      "measured_angular_speed_limit_rps": null,
+      "measured_speed_limits": null,
+      "stationary_required": false,
+      "rear_fast_fraction": 0.9,
+      "rear_slow_fraction": 0.7,
+      "rear_slow_at_deg": 150.0,
+      "side_search_policy": "last_direction_45deg_to_180deg_12s",
+      "rear_alignment_policy": "median5_hold5_release10",
+      "rear_policy": "heading_177_then_front_align",
+      "front_rear_policy": "dual_range_required",
+      "front_rear_margin_m": 0.2,
+      "distance_policy": "stop_at_0_5m",
+      "hold_distance_m": 0.5,
+      "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct",
+      "follow_distance_m": 1.2,
+      "catchup_enter_m": 1.5,
+      "min_moving_axis_fraction": 0.45,
+      "browser_required": false,
+      "run_policy": "local_until_stop",
+      "scope": "B_front_forward_and_turn",
+      "complete_calibration": false,
+      "log_name": "test-20261116T063156235754Z-993bcb06.jsonl",
+      "log_error": null
+    },
+    "avoidance_backend": "native_assist",
+    "safety_ready": false,
+    "arm_blockers": [
+      "execution_disabled",
+      "exclusive_control_unconfirmed",
+      "stop_unverified",
+      "uncalibrated",
+      "axis_scale_unconfirmed",
+      "native_avoidance_unverified",
+      "target_unavailable"
+    ],
+    "native": {
+      "ooa": 1,
+      "status_fresh": true,
+      "ready": true,
+      "verified": false,
+      "axis_scale_confirmed": false,
+      "mode_request": "not_requested",
+      "enable_blocker": "exclusive_control_unconfirmed"
+    },
+    "last_wire": {
+      "type": 1048577,
+      "command": 1048578,
+      "x": 0.0,
+      "yaw": 0.0,
+      "units": "fraction",
+      "monotonic": 1578.004488402,
+      "source": "straight_test"
+    },
+    "measured": {
+      "vx": -0.003183344379067421,
+      "vy": 0.002520408481359482,
+      "wz": 0.0034785023890435696,
+      "yaw_rad": 1.5747238397598267
+    }
+  },
+  "host_sources_existed": {
+    "straight_test.py": true,
+    "turn_forward.py": false
+  },
+  "preserved_hashes": {
+    "config.json": "35f45ce13720aab71999ac849d08e4bf89ea67da3976e6ea6608a7b6fc521d8c",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3"
+  }
+}

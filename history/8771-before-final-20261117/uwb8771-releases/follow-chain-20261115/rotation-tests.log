@@ -1,0 +1,107 @@
+test_controller_fault_returns_to_wait_and_reacquires (test_auto_follow.AutomaticTest) ... ok
+test_corrupt_permission_fails_closed (test_auto_follow.AutomaticTest) ... ok
+test_explicit_permissions_and_timing_validation (test_auto_follow.AutomaticTest) ... ok
+test_fault_requires_explicit_resume (test_auto_follow.AutomaticTest) ... ok
+test_fresh_advancing_pairs_start_without_browser (test_auto_follow.AutomaticTest) ... ok
+test_frozen_frame_cannot_satisfy_acquisition (test_auto_follow.AutomaticTest) ... ok
+test_manual_stop_survives_container_restart (test_auto_follow.AutomaticTest) ... ok
+test_mode_switch_retries_are_bounded_and_feedback_required (test_auto_follow.AutomaticTest) ... ok
+test_no_tag_or_only_heartbeats_never_starts (test_auto_follow.AutomaticTest) ... ok
+test_pending_request_is_not_repeated (test_auto_follow.AutomaticTest) ... ok
+test_prepare_requires_standing_stationary_and_no_navigation (test_auto_follow.AutomaticTest) ... ok
+test_side_direction_jitter_is_recoverable (test_auto_follow.AutomaticTest) ... ok
+test_target_loss_returns_to_wait_then_reacquires (test_auto_follow.AutomaticTest) ... ok
+test_unknown_controller_fault_is_not_recoverable (test_auto_follow.AutomaticTest) ... ok
+test_wrong_identity_or_gap_resets_confirmation (test_auto_follow.AutomaticTest) ... ok
+test_auxiliary_request_keeps_stationarity_check (test_auto_node.CallbackTest) ... ok
+test_emergency_stop_before_start_requires_resume (test_auto_node.CallbackTest) ... ok
+test_front_acquisition_calls_real_start_without_velocity_shortcut (test_auto_node.CallbackTest) ... ok
+test_logging_failure_inhibits_automatic_retry (test_auto_node.CallbackTest) ... ok
+test_long_target_loss_stops_without_operator_lock (test_auto_node.CallbackTest) ... ERROR
+test_manual_stop_wins_over_subsequent_automatic_tick (test_auto_node.CallbackTest) ... ok
+test_missing_target_never_prepares_or_starts (test_auto_node.CallbackTest) ... ok
+test_mode_takeover_after_target_loss_is_not_overridden (test_auto_node.CallbackTest) ... ok
+test_rear_acquisition_uses_existing_turn_controller (test_auto_node.CallbackTest) ... ok
+
+======================================================================
+ERROR: test_long_target_loss_stops_without_operator_lock (test_auto_node.CallbackTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/robot/uwb_follow/tests/test_auto_node.py", line 94, in test_long_target_loss_stops_without_operator_lock
+    self.node.automatic_tick(self.now, self.state)
+  File "/workspace/robot/uwb_follow/m20_follow/ros_node.py", line 248, in automatic_tick
+    self.release_auto_owned_mode(now)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'release_auto_owned_mode'
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.029s
+
+FAILED (errors=1)
+test_confirmed_commissioning_mode_request_has_no_stationary_gate (test_native.NativeTest) ... ok
+test_explicit_mode_request_is_one_shot_and_needs_feedback (test_native.NativeTest) ... ok
+test_gate_ooa_failure_requires_new_arm (test_native.NativeTest) ... ok
+test_heading_feedback_preserves_raw_sign_and_invalidates_missing (test_native.NativeTest) ... ok
+test_mode_request_rejects_takeover_and_stale_state (test_native.NativeTest) ... ok
+test_native_observer_does_not_send_axes_or_modes_on_start_exit (test_native.NativeTest) ... ok
+test_native_readiness_does_not_accept_navigation_or_unknown_ooa (test_native.NativeTest) ... ok
+test_normal_mode_release_is_explicit_and_one_shot (test_native.NativeTest) ... ok
+test_normalization_and_fraction_limit (test_native.NativeTest) ... ok
+test_ooa_loss_between_ros_ticks_latches_epoch (test_native.NativeTest) ... ok
+test_queued_request_rechecked_and_can_be_cancelled (test_native.NativeTest) ... ok
+test_sender_rechecks_native_feedback_scales_and_watchdog (test_native.NativeTest) ... ok
+test_settings_reject_unknown_units_and_unconfirmed_values (test_native.NativeTest) ... ok
+test_stationarity_requires_continuous_xyz_yaw_observations (test_native.NativeTest) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.020s
+
+OK
+test_diagnostics_keep_raw_reason_and_anchor_age (test_tracking_continuity.ContinuityTest) ... ok
+test_dual_confidence_allows_bounded_fresh_front_only (test_tracking_continuity.ContinuityTest) ... ok
+test_no_forward_degrade_with_stale_invalid_near_or_lateral_front (test_tracking_continuity.ContinuityTest) ... ok
+test_rear_ambiguous_or_jump_evidence_revokes_confidence (test_tracking_continuity.ContinuityTest) ... ok
+test_single_station_cannot_start_or_establish_trust (test_tracking_continuity.ContinuityTest) ... ok
+test_close_target_never_hidden_by_old_pair (test_tracking_continuity.PairTest) ... ok
+test_current_synchronous_rear_evidence_is_not_replaced (test_tracking_continuity.PairTest) ... ok
+test_delayed_stream_pairs_real_history (test_tracking_continuity.PairTest) ... ok
+test_expired_or_nonexistent_history_does_not_pair (test_tracking_continuity.PairTest) ... ok
+test_any_waiting_target_has_zero_forward_output (test_tracking_continuity.RecoveryTest) ... ok
+test_identity_change_and_near_range_never_fast_recover (test_tracking_continuity.RecoveryTest) ... ok
+test_long_loss_or_direction_change_requires_full_confirmation (test_tracking_continuity.RecoveryTest) ... ok
+test_short_front_loss_recovers_on_new_samples_within_point_two_seconds (test_tracking_continuity.RecoveryTest) ... ok
+test_short_pause_preserves_speed_history_without_using_it_for_motion (test_tracking_continuity.RecoveryTest) ... ok
+test_single_station_output_never_accelerates_or_restarts (test_tracking_continuity.RecoveryTest) ... ok
+test_alignment_bearing_jitter_does_not_latch_wrong_direction (test_tracking_continuity.SearchTest) ... ok
+test_blind_rotation_integrated_controller_never_moves_forward (test_tracking_continuity.SearchTest) ... ok
+test_blind_search_stops_at_angular_limit_before_timeout (test_tracking_continuity.SearchTest) ... ok
+test_fresh_capture_and_eight_degree_alignment_finish (test_tracking_continuity.SearchTest) ... ok
+test_frozen_alignment_frame_never_finishes (test_tracking_continuity.SearchTest) ... ok
+test_no_history_expired_history_or_proximity_never_blind_rotates (test_tracking_continuity.SearchTest) ... ok
+test_overall_search_is_bounded_even_with_valid_ranges (test_tracking_continuity.SearchTest) ... ok
+test_range_jump_never_authorizes_blind_search (test_tracking_continuity.SearchTest) ... ok
+test_recent_direction_allows_one_time_bounded_blind_rotation (test_tracking_continuity.SearchTest) ... ok
+test_robot_state_fault_still_stops_before_search (test_tracking_continuity.SearchTest) ... ok
+test_search_starts_before_sixty_degree_edge_and_x_is_zero (test_tracking_continuity.SearchTest) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.008s
+
+OK
+test_stale_replay_and_isolation (test_web.CacheTest) ... ok
+test_arm_rejects_disabled_and_stale_without_ros_call (test_web.WebTest) ... ok
+test_auto_resume_is_authenticated_fresh_and_delegated (test_web.WebTest) ... ok
+test_browser_write_protection (test_web.WebTest) ... ok
+test_disarm_available_without_status (test_web.WebTest) ... ok
+test_fresh_arm_delegates_to_ros (test_web.WebTest) ... ok
+test_health_tracks_follower_and_get_never_controls (test_web.WebTest) ... ok
+test_log_list_and_download_do_not_control_robot (test_web.WebTest) ... ok
+test_native_enable_has_separate_preflight_and_no_execution_toggle (test_web.WebTest) ... ok
+test_stop_during_start_does_not_issue_a_heartbeat_lease (test_web.WebTest) ... ok
+test_stop_remains_dispatchable_during_pending_commands (test_web.WebTest) ... ok
+test_test_confirmation_and_browser_lease (test_web.WebTest) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 5.646s
+
+OK
+TEST_EXIT:1,0,0,0

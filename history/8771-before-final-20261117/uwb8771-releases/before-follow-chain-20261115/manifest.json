@@ -1,0 +1,5 @@
+{
+  "base": "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow",
+  "image_tag": "m20-uwb-humble:rollback-before-follow-chain-20261115",
+  "image_id": "sha256:9d45baba3e5456011052a83fe11ff980e764c8cd5c01a8c204d85ff47a1d6168"
+}

@@ -1,0 +1,30 @@
+{
+  "source": "Operator supplied mechanical drawing; antenna center dimensions confirmed on 2026-11-10",
+  "frame": "drawing_reference_x_forward",
+  "origin": "Transverse red line in the drawing; relation to chassis base_link not surveyed",
+  "anchors": {
+    "A": {
+      "x_m": -0.284745,
+      "yaw_deg": 180.0
+    },
+    "B": {
+      "x_m": 0.332873,
+      "yaw_deg": 0.0
+    }
+  },
+  "longitudinal_separation_m": 0.617618,
+  "confirmed": [
+    "x relative to drawing reference",
+    "antenna facing directions"
+  ],
+  "unconfirmed": [
+    "y",
+    "z",
+    "pitch",
+    "roll",
+    "drawing origin to chassis base_link",
+    "range and angle calibration",
+    "slant distance model"
+  ],
+  "calibrated": false
+}

@@ -1,0 +1,10 @@
+FROM m20-uwb-humble:rollback-before-auto-20261112
+COPY m20_follow/auto_follow.py /app/m20_follow/auto_follow.py
+COPY m20_follow/ros_node.py /app/m20_follow/ros_node.py
+COPY m20_follow/web.py /app/m20_follow/web.py
+COPY m20_follow/web.html /app/m20_follow/web.html
+COPY m20_follow/transport.py /app/m20_follow/transport.py
+COPY auto_follow.json /app/auto_follow.json
+COPY dds_udp.xml /app/dds_udp.xml
+ENV FASTRTPS_DEFAULT_PROFILES_FILE=/app/dds_udp.xml
+LABEL org.opencontainers.image.version="8771-auto-20261112"

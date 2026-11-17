@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "exclusive_control": true,
+  "acquire_seconds": 1.0,
+  "lost_seconds": 5.0
+}

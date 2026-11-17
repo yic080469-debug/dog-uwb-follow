@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UWB 双站跟随 · V2</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#0c1422;color:#e3ebf6}*{box-sizing:border-box}body{margin:0 auto;max-width:1120px;padding:32px 22px}header{display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:26px;margin:0}h2{font-size:17px;margin-top:0}.muted{color:#9bacc2}#connection{border:1px solid #49617c;border-radius:24px;padding:8px 14px;white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}.card{background:#142137;border:1px solid #2d405b;border-radius:14px;padding:22px;min-width:0}dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}dt{color:#9bacc2}dd{margin:0;text-align:right;overflow-wrap:anywhere}.wide{grid-column:1/-1}button{border:0;border-radius:8px;background:#287ddd;color:white;padding:12px 20px;cursor:pointer;font-size:15px;margin:6px 12px 6px 0}button.stop{background:#ac3d43}button:disabled{opacity:.35;cursor:not-allowed}.warning{color:#ffd08a}.ok{color:#6ce3ba}pre{overflow:auto;font-size:12px;max-height:360px;white-space:pre-wrap}#feedback{min-height:1.5em;overflow-wrap:anywhere}@media(max-width:680px){body{padding:22px 14px}.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.card{padding:18px}h1{font-size:23px}}
+</style>
+<header><div><h1>UWB 双站跟随 <span class="muted">V2</span></h1><p class="muted">ALX 双站 · ROS2 Humble · M20S</p></div><span id="connection">等待状态</span></header>
+<div class="grid">
+<section class="card wide"><h2 id="mode">正在连接跟随系统</h2><p id="reason" class="warning">等待实时数据</p><p class="muted">启用跟随需通过标定、控制权、停车及当前避障后端检查；授权到期后需再次启用。解除跟随用于撤销本跟随器授权。</p><button id="arm" disabled>启用跟随</button><button id="disarm" class="stop">解除跟随</button><div id="feedback" role="status" aria-live="polite"></div></section>
+<section class="card wide"><h2>原厂辅助避障</h2><p class="muted">先解除跟随并保持静止，再请求辅助模式。模式切换只提交一次，须等待原厂状态确认；开启避障不会自动启用跟随。</p><button id="native-enable" disabled>开启原厂辅助避障</button><p id="native-blocker" class="warning">等待原厂状态</p><dl id="native-status"></dl></section>
+<section class="card"><h2>基站 A</h2><dl id="a"></dl></section><section class="card"><h2>基站 B</h2><dl id="b"></dl></section>
+<section class="card"><h2>跟随目标</h2><dl id="target"></dl></section><section class="card"><h2>执行与避障</h2><dl id="execution"></dl></section>
+<section class="card wide"><details><summary>查看原始状态</summary><pre id="raw">尚无状态</pre></details></section>
+</div>
+<script>
+const token='__CSRF_TOKEN__', $=id=>document.getElementById(id);
+const reasons={execution_disabled:'执行输出已关闭，当前为观察模式',uncalibrated:'安装位置、角度或距离模型尚未完成标定',operator_disarmed:'操作员已解除跟随',disabled:'执行输出已关闭',status_stale:'跟随状态已超时',ros_service_unavailable:'ROS 启停接口暂不可用',response_timeout_check_status:'接口响应超时，操作结果待确认，请查看最新状态',command_pending:'上一条操作正在处理中'};
+const explain=v=>reasons[v]||v||'—', show=(v,u='')=>v===null||v===undefined?'—':String(v)+u;
+function rows(id,values){$(id).replaceChildren();for(const [key,val] of values){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=show(val);$(id).append(dt,dd)}}
+function anchor(id,a={}){rows(id,[['串口',a.port],['基站 / 标签',show(a.anchor_id)+' / '+show(a.tag_id)],['距离',show(a.distance_m,' m')],['水平 / 俯仰',show(a.azimuth_deg,'°')+' / '+show(a.elevation_deg,'°')],['定位帧率',show(a.frame_rate_hz,' Hz')],['数据年龄',show(a.raw_age_ms,' ms')],['观测状态',explain(a.reject_reason||a.fix?.reason)],['串口状态',a.reader_error||(a.reader_alive?'采集中':'未采集')]])}
+Object.assign(reasons,{
+ disarmed:'跟随尚未启用',exclusive_control_unconfirmed:'尚未确认独占控制权',stop_unverified:'尚未验证断指令停车',
+ axis_scale_unconfirmed:'尚未确认轴指令与实际速度的换算参数',native_avoidance_unverified:'原厂避障实测尚未验收',
+ native_mode_required:'请先开启原厂辅助模式',native_avoidance_not_ready:'原厂避障尚未就绪',robot_not_ready:'底盘状态未就绪',
+ target_unavailable:'有效跟随目标尚未就绪',native_backend_required:'当前未选择原厂辅助避障',disarm_first:'请先解除跟随',
+ robot_status_stale:'底盘状态超时',unsupported_mode_or_gait:'请现场切至常规模式与基础步态后再开启',
+ robot_not_available:'底盘急停、充电、休眠或运动态不满足条件',native_status_unavailable:'尚无有效原厂避障反馈',
+ robot_not_stationary:'请保持底盘静止至少 0.6 秒',native_mode_requested:'模式请求已排队，请等待状态确认',
+ queued:'模式请求已排队',awaiting_feedback:'已发送辅助模式请求，等待原厂反馈',not_requested:'未请求切换',
+ native_avoidance_ready:'原厂辅助模式已反馈就绪',native_mode_feedback_timeout:'原厂反馈超时，未确认开启，请检查机载避障',
+ native_avoidance_lost:'原厂避障失效，跟随已解除',robot_state_lost:'底盘状态改变，跟随已解除',arm_expired:'跟随授权已到期',
+ cancelled:'待发送模式请求已取消',mode_request_expired:'静止状态已变化或请求过期，请重新检查',
+ collision_monitor_not_ready:'外部碰撞监控尚未就绪'
+});
+const ooaLabel=v=>({0:'未启动',1:'已启动 · 空闲',2:'已启动 · 未触发避障',3:'已启动 · 避障中'})[v]||'未知';
+let fresh=false,enabled=false,busy=false,nativeCanEnable=false,armCanEnable=false;
+function controls(){$('arm').disabled=busy||!fresh||!enabled||!armCanEnable;$('disarm').disabled=busy;$('native-enable').disabled=busy||!fresh||!nativeCanEnable}
+function offline(){fresh=false;$('connection').textContent='状态超时 / 离线';$('connection').className='warning';$('mode').textContent='实时状态不可用';$('reason').textContent='下方为历史数据，请检查跟随服务与连接。';controls()}
+async function poll(){try{const res=await fetch('/api/status',{signal:AbortSignal.timeout(2500)});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json(),s=data.status||{},t=s.telemetry||{};fresh=data.fresh;enabled=s.enabled===true;$('raw').textContent=JSON.stringify(data,null,2);
+const n=s.native||{},isNative=s.avoidance_backend==='native_assist';
+armCanEnable=Array.isArray(s.arm_blockers)&&s.arm_blockers.length===0;
+nativeCanEnable=isNative&&!n.ready&&n.enable_blocker===null;
+$('native-enable').textContent=isNative&&n.ready?'原厂辅助避障已开启':'开启原厂辅助避障';
+$('native-blocker').textContent=!isNative?'当前使用外部碰撞监控':n.ready?'原厂已反馈辅助模式与避障就绪':n.enable_blocker?explain(n.enable_blocker):'可请求开启原厂辅助模式';
+rows('native-status',[
+ ['跟随避障后端',isNative?'原厂辅助避障':'外部 Collision Monitor'],['原厂 OOA',n.ooa===null||n.ooa===undefined?'未知':n.ooa+' · '+ooaLabel(n.ooa)],
+ ['反馈是否新鲜',n.status_fresh?'是':'否'],['模式与避障反馈就绪',n.ready?'是':'否'],['实测验收',n.verified?'已确认':'待验收'],
+ ['轴指令换算',n.axis_scale_confirmed?'已确认':'待确认'],['模式请求结果',explain(n.mode_request)],
+ ['跟随待完成项',(s.arm_blockers||[]).map(explain).join('；')||'无']]);anchor('a',t.anchors?.A);anchor('b',t.anchors?.B);rows('target',[['目标有效',s.target_valid?'是':'否'],['闭锁说明',explain(s.target_reason)],['距离',show(t.body?.distance_m,' m')],['方位',show(t.body?.bearing_deg,'°')],['工作阶段',t.phase],['使用基站',t.sources?.join(', ')]]);rows('execution',[['执行输出',s.enabled?'已开启':'已关闭'],['跟随授权',s.armed?'已启用':'未启用'],['机体模式 / 运动态',show(s.mode)+' / '+show(s.motion)],['跟随避障条件通过',s.safety_ready?'是':'否'],['外部碰撞监控',isNative?'本后端不使用':s.monitor_active?'Active':'未激活'],['点云年龄',isNative?'由机载原厂模块处理':show(s.cloud_age_s,' s')],['候选速度 (m/s, rad/s)',s.candidate?.join(', ')],['请求速度 (m/s, rad/s)',s.requested?.join(', ')],['最近发送（SI 等效）',s.last_sent===null?'无速度发送':JSON.stringify(s.last_sent)],['轴指令（比例）',s.last_wire?.units==='fraction'?s.last_wire.x+', '+s.last_wire.yaw:'—'],['实测速度 (m/s, rad/s)',show(s.measured?.vx)+', '+show(s.measured?.wz)]]);if(!fresh){offline();return}$('connection').textContent='实时连接 · '+data.status_age_s.toFixed(1)+' s';$('connection').className='ok';$('mode').textContent=!enabled?'观察模式 · 运动输出关闭':s.armed?'跟随已启用':'跟随待启用';$('reason').textContent=explain(s.reason)+'；目标：'+explain(s.target_reason);controls()}catch(e){offline()}finally{setTimeout(poll,1000)}}
+async function command(action){busy=true;controls();$('feedback').textContent='正在请求…';try{const res=await fetch('/api/'+action,{method:'POST',headers:{'X-UWB-CSRF':token},signal:AbortSignal.timeout(4000)}),data=await res.json();$('feedback').textContent=(data.success?'操作成功：':'未完成：')+explain(data.message||data.error)}catch(e){$('feedback').textContent='请求未得到确认，请查看实时状态。'}finally{busy=false;controls()}}
+$('arm').onclick=()=>command('arm');$('disarm').onclick=()=>command('disarm');$('native-enable').onclick=()=>command('native/enable');poll();
+</script></html>

@@ -1,0 +1,251 @@
+"""ALX -> gate -> M20S native assist, or optional legacy Collision Monitor.
+
+The network-free core remains usable by itself. This executable is the only
+motion writer in this stack. Mode=2 requests require an explicit Trigger,
+exclusive control confirmation and a continuously stationary chassis.
+"""
+import argparse
+import json
+import math
+import time
+
+import rclpy
+from geometry_msgs.msg import Twist
+from lifecycle_msgs.srv import GetState
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import PointCloud2
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+
+from uwb_follow.config import load_config
+from uwb_follow.logging_setup import configure_logger
+from uwb_follow.runtime import ShadowRuntime
+from .gate import ExecutionGate, Proposal
+from .settings import load_settings
+from .transport import M20Session
+
+
+class FollowerNode(Node):
+    def __init__(self, config, settings):
+        super().__init__("follower", namespace="uwb_follow")
+        self.settings = settings
+        self.config = config
+        self.runtime = ShadowRuntime(config, logger=configure_logger("uwb_follow", level=config.logging.level))
+        self.session = M20Session(settings.host, settings.port, enabled=settings.enabled, settings=settings)
+        self.gate = ExecutionGate(enabled=settings.enabled, exclusive=settings.exclusive,
+                                  stop_verified=settings.stop_verified,
+                                  max_vx=min(config.control.max_linear_mps, 0.25),
+                                  max_wz=min(config.control.max_angular_rps, 0.25), native=settings.native)
+        self.proposal = self.safe = None
+        self.cloud_at = self.monitor_at = -math.inf
+        self.monitor_active = False
+        self.pending = None
+        self.last_state = None
+        self.next_log = 0.0
+        self.raw_pub = self.create_publisher(Twist, "cmd_vel_raw", 1)
+        self.status_pub = self.create_publisher(String, "status", 1)
+        self.create_subscription(Twist, "cmd_vel_filtered", self.on_safe, 1)
+        self.create_subscription(PointCloud2, "obstacles", self.on_cloud, qos_profile_sensor_data)
+        self.client = self.create_client(GetState, "collision_monitor/get_state")
+        self.create_service(Trigger, "arm", self.arm)
+        self.create_service(Trigger, "disarm", self.disarm)
+        self.create_service(Trigger, "enable_native_avoidance", self.enable_native)
+        try:
+            self.runtime.start()
+            self.session.start()
+        except Exception:
+            self.close()
+            raise
+        self.create_timer(0.25, self.check_monitor)
+        self.create_timer(1.0 / config.control.control_hz, self.tick)
+
+    def on_safe(self, msg):
+        # A single filter is allowed to publish; fail closed on graph conflicts.
+        self.safe = (msg.linear.x, msg.angular.z, time.monotonic())
+        if any(abs(x) > 1e-9 for x in (msg.linear.y, msg.linear.z, msg.angular.x, msg.angular.y)):
+            self.safe = None
+
+    def on_cloud(self, msg):
+        age = (self.get_clock().now().nanoseconds -
+               (msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec)) / 1e9
+        if msg.header.frame_id == "base_link" and 0 <= age <= 0.2:
+            self.cloud_at = time.monotonic()
+
+    def check_monitor(self):
+        if self.settings.native:
+            return
+        if self.pending is not None and not self.pending.done():
+            # A hung lifecycle request must not prevent future probes forever.
+            if time.monotonic() - self.request_at > 0.5:
+                self.pending.cancel()
+                self.pending = None
+            return
+        if not self.client.service_is_ready():
+            return
+        self.request_at = time.monotonic()
+        self.pending = self.client.call_async(GetState.Request())
+        self.pending.add_done_callback(self.on_monitor)
+
+    def on_monitor(self, future):
+        if not future.cancelled() and future.exception() is None:
+            self.monitor_active = future.result().current_state.id == 3
+            self.monitor_at = time.monotonic()
+
+    def monitor_ok(self, now):
+        return (self.settings.sensor_geometry_confirmed and self.monitor_active
+                and 0 <= now - self.monitor_at <= 0.6
+                and 0 <= now - self.cloud_at <= 0.2
+                and self.safe is not None and 0 <= now - self.safe[2] <= 0.2
+                and self.count_publishers("cmd_vel_filtered") == 1
+                and self.count_publishers("cmd_vel_raw") == 1
+                and self.count_publishers("obstacles") == 1)
+
+    def arm(self, request, response):
+        state = self.session.state()
+        now = time.monotonic()
+        blockers = self.arm_blockers(state, now)
+        if blockers:
+            self.gate.disarm(blockers[0])
+            response.success, response.message = False, blockers[0]
+            return response
+        response.success = self.gate.arm(now, now + self.settings.arm_seconds,
+            state, self.proposal, self.safety_ok(state, now))
+        response.message = self.gate.reason
+        return response
+
+    def disarm(self, request, response):
+        self.gate.disarm("operator_disarmed")
+        self.session.cancel_assist()
+        self.session.set_velocity(0, 0, time.monotonic(), self.session.state().fault_epoch)
+        response.success, response.message = True, self.gate.reason
+        return response
+
+    def enable_native(self, request, response):
+        if self.gate.armed:
+            response.success, response.message = False, "disarm_first"
+        else:
+            response.success, response.message = self.session.request_assist(time.monotonic())
+        return response
+
+    def safety_ok(self, state, now):
+        if self.settings.native:
+            return (self.settings.native_avoidance_verified and self.settings.axis_ready
+                    and state.ready(now, native=True))
+        return self.monitor_ok(now)
+
+    def arm_blockers(self, state, now):
+        blockers = []
+        for ok, reason in ((self.settings.enabled, "execution_disabled"),
+                           (self.settings.exclusive, "exclusive_control_unconfirmed"),
+                           (self.settings.stop_verified, "stop_unverified"),
+                           (self.config.calibration_ok, "uncalibrated")):
+            if not ok:
+                blockers.append(reason)
+        if self.settings.native:
+            if not self.settings.axis_ready:
+                blockers.append("axis_scale_unconfirmed")
+            if not self.settings.native_avoidance_verified:
+                blockers.append("native_avoidance_unverified")
+            if state.mode != 2:
+                blockers.append("native_mode_required")
+            if state.ooa not in (1, 2, 3) or not 0 <= now-state.basic_at <= .8:
+                blockers.append("native_avoidance_not_ready")
+        if not state.ready(now, native=self.settings.native):
+            blockers.append("robot_not_ready")
+        if not self.gate._valid_proposal(self.proposal, now):
+            blockers.append("target_unavailable")
+        if not self.settings.native and not self.monitor_ok(now):
+            blockers.append("collision_monitor_not_ready")
+        if self.session.assist_status() in ("queued", "awaiting_feedback"):
+            blockers.append("command_pending")
+        return blockers
+
+    def tick(self):
+        now = time.monotonic()
+        snapshot = self.runtime.tick(now)
+        self.proposal = Proposal(snapshot.planned.vx, snapshot.planned.wz, now,
+            snapshot.target.updated_at if snapshot.target.updated_at is not None else -math.inf,
+            snapshot.target.valid, self.config.calibration_ok)
+        msg = Twist()
+        msg.linear.x, msg.angular.z = self.proposal.vx, self.proposal.wz
+        self.raw_pub.publish(msg)
+        state = self.session.state()
+        # Telemetry may advance while the UWB snapshot is being computed.
+        # Sample time AFTER the immutable state to avoid false future stamps.
+        now = time.monotonic()
+        # Native handler owns obstacle correction; do not substitute fake lidar
+        # or pretend the legacy filtered topic is the handler's actual output.
+        safe = (self.proposal.vx, self.proposal.wz, now) if self.settings.native else self.safe
+        vx, wz = self.gate.decide(now, state, self.proposal, safe, self.safety_ok(state, now))
+        self.session.set_velocity(vx, wz, now, state.fault_epoch)
+        observed = (state.mode, state.motion, state.gait, state.hes, state.ooa, state.error)
+        if observed != self.last_state:
+            self.get_logger().info(json.dumps({"event": "robot_state_change", "previous": self.last_state,
+                "current": observed, "fault_epoch": state.fault_epoch, "monotonic": now}))
+            self.last_state = observed
+        if now >= self.next_log:
+            report = {"enabled": self.settings.enabled, "armed": self.gate.armed,
+                "reason": self.gate.reason, "target_valid": snapshot.target.valid,
+                "target_reason": snapshot.target.reason, "calibrated": self.config.calibration_ok,
+                "mode": state.mode, "motion": state.motion, "gait": state.gait,
+                "robot_ready": state.ready(now, native=self.settings.native), "monitor_ok": self.monitor_ok(now),
+                "monitor_active": self.monitor_active,
+                "cloud_age_s": round(now-self.cloud_at, 3) if math.isfinite(self.cloud_at) else None,
+                "filtered_age_s": round(now-self.safe[2], 3) if self.safe else None,
+                "candidate": [msg.linear.x, msg.angular.z], "requested": [vx, wz],
+                "last_sent": self.session.last_sent, "monotonic": now,
+                "telemetry": self.runtime.payload(snapshot),
+                "avoidance_backend": self.settings.avoidance_backend,
+                "safety_ready": self.safety_ok(state, now),
+                "arm_blockers": self.arm_blockers(state, now),
+                "native": {"ooa": state.ooa,
+                    "status_fresh": 0 <= now-state.basic_at <= .8,
+                    "ready": state.ready(now, native=True),
+                    "verified": self.settings.native_avoidance_verified,
+                    "axis_scale_confirmed": self.settings.axis_ready,
+                    "mode_request": self.session.assist_status(),
+                    "enable_blocker": ("native_backend_required" if not self.settings.native else
+                        "disarm_first" if self.gate.armed else
+                        "command_pending" if self.session.assist_status() in ("queued", "awaiting_feedback") else
+                        state.assist_blocker(now, self.settings.exclusive))},
+                "last_wire": self.session.last_wire,
+                "measured": {"vx": state.vx, "vy": state.vy, "wz": state.wz}}
+            self.status_pub.publish(String(data=json.dumps(report, allow_nan=False)))
+            self.get_logger().info(json.dumps(report))
+            self.next_log = now + 1
+
+    def close(self):
+        self.gate.disarm("shutdown")
+        self.session.close()
+        self.runtime.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="/app/config.json")
+    parser.add_argument("--execution", default="/app/execution.json")
+    parser.add_argument("--ports", default="/app/default_ports.json")
+    args, ros_args = parser.parse_known_args()
+    config = load_config(args.config)
+    settings = load_settings(args.execution, args.ports)
+    # Source and execution thresholds must agree on the maximum stale interval.
+    if config.control.freshness_ms > 300 or config.control.control_hz < 10:
+        raise ValueError("ROS execution requires freshness <=300ms and control >=10Hz")
+    rclpy.init(args=ros_args)
+    node = None
+    try:
+        node = FollowerNode(config, settings)
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if node:
+            node.close()
+            node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

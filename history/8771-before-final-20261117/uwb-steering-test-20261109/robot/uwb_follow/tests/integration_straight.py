@@ -1,0 +1,163 @@
+"""Actual ROS services and TCP sender; isolated DDS and loopback fake chassis."""
+import os
+import time
+import unittest
+import json
+from pathlib import Path
+from dataclasses import replace
+from unittest.mock import patch
+
+import rclpy
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.node import Node
+from std_srvs.srv import Trigger
+
+from helpers import QueueSource, location_bytes, make_config
+from integration_humble import FakeRobot
+from m20_follow.ros_node import FollowerNode
+from m20_follow.settings import Settings
+from m20_follow.transport import AXIS, VELOCITY
+from uwb_follow.runtime import ShadowRuntime
+from uwb_follow.logging_setup import null_logger
+
+
+class StraightPipelineTest(unittest.TestCase):
+    def test_straight_commissioning_with_calibration_and_si_execution_still_disabled(self):
+        self.assertNotEqual(int(os.environ.get("ROS_DOMAIN_ID", "0")), 0)
+        rclpy.init()
+        fake = FakeRobot(native=True)
+        config = make_config(control={"control_hz": 20})
+        config = replace(config, anchors=tuple(replace(a, calibrated=False) for a in config.anchors),
+                         calibration=replace(config.calibration, calibrated=False, distance_is_slant=None))
+        runtime = ShadowRuntime(config, sources={"A": QueueSource(), "B": QueueSource()},
+            drain_on_start=False, logger=null_logger(), health_path="/tmp/straight-follow-health")
+        settings = Settings("127.0.0.1", fake.port, False, False, False, False, 30,
+                            avoidance_backend="native_assist", straight_test_enabled=True)
+        fixture = Node("straight_fixture")
+        executor = SingleThreadedExecutor()
+        executor.add_node(fixture)
+        node, sequence = None, 0
+        bearing = [0]
+        def pump(seconds, target=True):
+            nonlocal sequence
+            end, next_feed = time.monotonic()+seconds, 0
+            while time.monotonic()<end:
+                if target and time.monotonic() >= next_feed:
+                    runtime.feed_bytes("B", location_bytes(anchor_id=0xAAA3, sequence_id=sequence,
+                        distance_cm=300, azimuth_deg=bearing[0], elevation_deg=0))
+                    sequence = (sequence+1)%65536
+                    next_feed = time.monotonic()+.025
+                executor.spin_once(timeout_sec=.005)
+        def call(name):
+            client = fixture.create_client(Trigger, "/uwb_follow/"+name)
+            deadline = time.monotonic()+5
+            while not client.service_is_ready() and time.monotonic()<deadline:
+                pump(.02)
+            self.assertTrue(client.service_is_ready())
+            future = client.call_async(Trigger.Request())
+            while not future.done() and time.monotonic()<deadline:
+                pump(.01)
+            self.assertTrue(future.done())
+            result = future.result()
+            fixture.destroy_client(client)
+            return result
+        def start():
+            self.assertTrue(call("prepare_test").success)
+            pump(.1)
+            self.assertTrue(call("start_test").success)
+            self.assertTrue(call("heartbeat_test").success)
+        try:
+            with patch("m20_follow.ros_node.ShadowRuntime", return_value=runtime):
+                node = FollowerNode(config, settings)
+            executor.add_node(node)
+            pump(1.2)
+            self.assertFalse(call("start_test").success)
+            self.assertFalse(call("enable_native_avoidance").success)
+            self.assertTrue(call("prepare_test").success)
+            self.assertTrue(call("enable_native_avoidance").success)
+            pump(.8)
+            self.assertEqual(len(fake.commands), 0)  # prepare/mode request never moves
+            self.assertFalse(call("arm").success)
+            self.assertTrue(call("start_test").success)
+            pump(.2)
+            self.assertTrue(fake.commands)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands))
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.35)
+            self.assertTrue(any(c[1] > .02 for c in fake.commands))
+            self.assertTrue(all(0 <= c[1] <= .3 and c[2] == 0 for c in fake.commands))
+            bearing[0] = 30
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.25)
+            self.assertTrue(any(c[1] == 0 and c[2] > 0 for c in fake.commands[-3:]))
+            bearing[0] = -30
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.25)
+            self.assertTrue(any(c[1] == 0 and c[2] < 0 for c in fake.commands[-3:]))
+            bearing[0] = 0
+            self.assertTrue(call("heartbeat_test").success)
+            pump(.2)
+            self.assertTrue(any(c[1] > 0 and c[2] == 0 for c in fake.commands[-3:]))
+            self.assertTrue(all(0 <= c[1] <= .3 and abs(c[2]) <= .05 for c in fake.commands))
+            pump(.6, target=False)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            pump(.8)
+            self.assertFalse(node.straight.active)  # target restoration cannot restart
+            first_rows = [json.loads(line) for line in (node.test_log.directory/node.test_log.name).read_text().splitlines()]
+            self.assertTrue(any(row.get("last_wire", {}).get("yaw", 0) > 0
+                                for row in first_rows if row.get("last_wire")))
+            self.assertTrue(any(row.get("last_wire", {}).get("yaw", 0) < 0
+                                for row in first_rows if row.get("last_wire")))
+            start()
+            pump(.25)
+            self.assertTrue(call("disarm").success)
+            pump(1.1)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            rows = [json.loads(line) for line in (node.test_log.directory/node.test_log.name).read_text().splitlines()]
+            self.assertEqual(rows[0]["event"], "start")
+            self.assertEqual(rows[-1]["event"], "end")
+            self.assertEqual(rows[-1]["reason"], "operator_disarmed")
+            self.assertEqual(rows[-2]["last_wire"]["yaw"], 0)
+            start()
+            pump(.25)
+            fake.ooa = 0
+            pump(.25)
+            self.assertFalse(node.straight.active)
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            fake.ooa = 2
+            pump(.8)
+            start()
+            pump(.25)
+            time.sleep(.35)  # frozen ROS loop: TCP thread independently stops
+            self.assertTrue(all(c[1:] == (0., 0.) for c in fake.commands[-2:]))
+            pump(.15)
+            self.assertFalse(node.straight.active)
+            self.assertFalse(config.calibration_ok)
+            self.assertFalse(node.gate.armed)
+            self.assertFalse(node.settings.enabled)
+            self.assertIsNone(node.session.last_sent)  # SI speed is unknown for axis test
+            self.assertIn(AXIS, fake.wire_keys)
+            self.assertNotIn(VELOCITY, fake.wire_keys)
+            blocked_directory = node.test_log.directory/"not-a-directory"
+            blocked_directory.write_text("fixture")
+            node.test_log.directory = blocked_directory
+            self.assertTrue(call("prepare_test").success)
+            denied = call("start_test")
+            self.assertFalse(denied.success)
+            self.assertEqual(denied.message, "test_log_unavailable")
+            self.assertFalse(node.straight.active)
+            print("B_FOLLOW_PIPELINE_OK left_positive right_negative turn_first deadband explicit_prepare browser_start target_loss disarm ooa_loss watchdog")
+        finally:
+            if node:
+                node.close()
+                node.destroy_node()
+            fixture.destroy_node()
+            executor.shutdown()
+            rclpy.shutdown()
+            fake.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

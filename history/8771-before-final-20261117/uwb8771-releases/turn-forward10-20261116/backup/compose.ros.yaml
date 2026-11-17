@@ -1,0 +1,73 @@
+name: m20-uwb-humble
+services:
+  follow:
+    build:
+      context: ../..
+      dockerfile: robot/uwb_follow/Dockerfile.ros
+      args:
+        UBUNTU_MIRROR: "${UBUNTU_MIRROR:-http://ports.ubuntu.com/ubuntu-ports}"
+        ROS_MIRROR: "${ROS_MIRROR:-http://packages.ros.org/ros2/ubuntu}"
+    image: m20-uwb-humble:combined-axes-20261116
+    container_name: m20-uwb-humble
+    network_mode: host
+    ipc: shareable
+    init: true
+    restart: unless-stopped
+    user: "${UWB_UID:-1000}:${UWB_GID:-1000}"
+    group_add: ["${SERIAL_GID:-20}"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,size=128m"]
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+      ROS_LOG_DIR: /tmp/ros-log
+      HOME: /tmp
+      UWB_TEST_LOG_DIR: /app/test_logs
+    devices:
+      - /dev/ttyS1:/dev/ttyS1:r
+      - /dev/ttyS3:/dev/ttyS3:r
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./execution.json:/app/execution.json:ro
+      - ./auto_follow.json:/app/auto_follow.json:ro
+      - ./auto_state:/app/auto_state:rw
+      - ./collision_monitor.yaml:/app/collision_monitor.yaml:ro
+      - ../../项目/config/default_ports.json:/app/default_ports.json:ro
+      - ./test_logs:/app/test_logs:rw
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  web:
+    image: m20-uwb-humble:combined-axes-20261116
+    container_name: m20-uwb-web
+    ipc: "service:follow"
+    command: ["python3", "-m", "m20_follow.web", "--ports", "/app/default_ports.json"]
+    depends_on: [follow]
+    network_mode: host
+    init: true
+    restart: unless-stopped
+    user: "${UWB_UID:-1000}:${UWB_GID:-1000}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,size=64m"]
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+      ROS_LOG_DIR: /tmp/ros-log
+      HOME: /tmp
+      UWB_TEST_LOG_DIR: /app/test_logs
+      UWB_FOLLOW_API_TOKEN_FILE: /run/uwb-api/token
+    volumes:
+      - ./.secrets:/run/uwb-api:ro
+      - ../../项目/config/default_ports.json:/app/default_ports.json:ro
+      - ./test_logs:/app/test_logs:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import json,urllib.request; p=json.load(open('/app/default_ports.json'))['uwb_follow_web']; urllib.request.urlopen('http://127.0.0.1:%s/healthz'%p,timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      start_period: 15s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}

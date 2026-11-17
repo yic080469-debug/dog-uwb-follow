@@ -1,0 +1,179 @@
+"""Automatic acquisition policy. Motion stays in the existing controller.
+
+Only new target pairs advance acquisition. Operator/fault inhibition is stored
+outside the container so restarting Docker cannot silently clear a stop.
+"""
+import json
+import math
+import os
+from pathlib import Path
+
+
+class AutoFollow:
+    # These are controller/search outcomes. They stop motion, then allow a
+    # fresh target acquisition without requiring a browser command. Safety and
+    # operator faults remain latched by inhibit().
+    RECOVERABLE_FAULTS = frozenset((
+        "test_rear_turn_stalled", "test_rear_alignment_limit",
+        "test_side_search_limit", "test_side_search_stalled",
+        "test_auto_mode_lost", "test_control_link_lost",
+    ))
+
+    def __init__(self, config, state_path):
+        self.enabled = config.get("enabled", False)
+        self.exclusive = config.get("exclusive_control", False)
+        if type(self.enabled) is not bool or type(self.exclusive) is not bool:
+            raise ValueError("auto-follow permissions must be booleans")
+        self.acquire_s = config.get("acquire_seconds", 1.0)
+        self.lost_s = config.get("lost_seconds", 5.0)
+        for v, lo, hi in ((self.acquire_s, .5, 5), (self.lost_s, 1, 30)):
+            if type(v) not in (int, float) or not math.isfinite(v) or not lo <= v <= hi:
+                raise ValueError("invalid auto-follow timing")
+        self.path = Path(state_path)
+        self.inhibited = False
+        self.reason = "waiting_tag"
+        self.first = self.previous = self.last_good = None
+        self.attempts = 0
+        self.next_attempt = 0.
+        self.cooldown_until = 0.
+        self.await_reacquire = False
+        self.mode_owned = False
+        self.phase = "waiting_tag"
+        try:
+            data = json.loads(self.path.read_text())
+            if type(data.get("inhibited")) is not bool:
+                raise ValueError("invalid stop state")
+            self.inhibited = data["inhibited"]
+            self.mode_owned = data.get("mode_owned") is True
+            if self.inhibited:
+                self.reason = data.get("reason", "operator_disarmed")
+        except FileNotFoundError:
+            pass
+        except Exception:
+            self.inhibited, self.reason = True, "auto_state_unreadable"
+
+    def inhibit(self, reason):
+        self.inhibited, self.reason, self.phase = True, reason, "inhibited"
+        self._save()
+
+    def mark_mode_owned(self):
+        self.mode_owned = True
+        self._save()
+
+    def release_mode(self):
+        self.mode_owned = False
+        self._save()
+
+    def resume(self):
+        # Persist first: failure must leave the controller inhibited.
+        self.mode_owned = False
+        self._save(False, "waiting_tag")
+        self.inhibited, self.reason, self.phase = False, "waiting_tag", "waiting_tag"
+        self.first = self.previous = self.last_good = None
+        self.attempts, self.next_attempt = 0, 0.
+        self.cooldown_until, self.await_reacquire = 0., False
+
+    @classmethod
+    def is_recoverable_fault(cls, reason):
+        return reason in cls.RECOVERABLE_FAULTS
+
+    def recover_after_fault(self, now, reason):
+        """Stop-and-wait recovery for a controller/search fault.
+
+        Require a short quiet period and at least one invalid target sample so
+        a failed rear turn cannot immediately repeat against the same geometry.
+        This state is deliberately not persisted as an operator lock.
+        """
+        if not self.is_recoverable_fault(reason):
+            raise ValueError("fault is not recoverable")
+        self.inhibited = False
+        self.reason = reason
+        self.phase = "recovering"
+        self.first = self.previous = self.last_good = None
+        self.attempts, self.next_attempt = 0, 0.
+        self.cooldown_until = now + 3.
+        self.await_reacquire = True
+
+    def _save(self, inhibited=None, reason=None):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp = self.path.with_suffix(".tmp")
+        with temp.open("w") as f:
+            json.dump({"inhibited": self.inhibited if inhibited is None else inhibited,
+                       "reason": self.reason if reason is None else reason,
+                       "mode_owned": self.mode_owned}, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp, self.path)
+
+    def status(self):
+        return {"enabled": self.enabled, "exclusive_control": self.exclusive,
+                "inhibited": self.inhibited, "phase": self.phase, "reason": self.reason,
+                "mode_owned": self.mode_owned,
+                "mode_attempts": self.attempts, "acquire_seconds": self.acquire_s,
+                "lost_seconds": self.lost_s}
+
+    def step(self, now, *, target_ok, pair_at, active, robot_ready,
+             prepare_blocker, mode, assist_status):
+        if not self.enabled or not self.exclusive:
+            self.phase, self.reason = "disabled", "auto_permission_disabled"
+            return None
+        if self.inhibited:
+            self.phase = "inhibited"
+            return None
+        if self.await_reacquire:
+            # Do not restart on the same still-valid frame after a failed
+            # turn/search. A real gap starts a new acquisition epoch.
+            if not target_ok or type(pair_at) not in (int, float) or not math.isfinite(pair_at):
+                if now >= self.cooldown_until:
+                    self.await_reacquire = False
+                    self.phase, self.reason = "waiting_tag", "waiting_tag"
+                else:
+                    self.phase, self.reason = "recovering", "waiting_reacquisition"
+            else:
+                self.phase, self.reason = "recovering", "waiting_reacquisition"
+            return None
+        if active:
+            self.first = self.previous = None
+            self.phase, self.reason = "following", "following"
+            if target_ok:
+                self.last_good = now
+            elif self.last_good is not None and now-self.last_good >= self.lost_s:
+                self.first = self.previous = None
+                self.attempts = 0
+                self.phase, self.reason = "waiting_tag", "auto_target_lost"
+                return "stop_wait"
+            return None
+        fresh = (target_ok and type(pair_at) in (int, float) and math.isfinite(pair_at)
+                 and 0 <= now-pair_at <= .3)
+        if not fresh:
+            self.first = self.previous = None
+            self.phase, self.reason = "waiting_tag", "waiting_tag"
+            return None
+        if self.previous is None or pair_at < self.previous or pair_at-self.previous > .3:
+            self.first = pair_at
+        self.previous = pair_at
+        if pair_at-self.first < self.acquire_s:
+            self.phase, self.reason = "acquiring", "acquiring_tag"
+            return None
+        self.last_good = now
+        if mode not in (0, 2):
+            self.phase, self.reason = "waiting_robot", "unsupported_mode_or_gait"
+            return None
+        if robot_ready:
+            self.phase, self.reason = "starting", "starting_follow"
+            return "start"
+        if prepare_blocker:
+            self.phase, self.reason = "waiting_robot", prepare_blocker
+            return None
+        if assist_status in ("queued", "awaiting_feedback"):
+            self.phase, self.reason = "preparing", "waiting_auxiliary_feedback"
+            return None
+        if now < self.next_attempt:
+            return None
+        if self.attempts >= 2:
+            self.inhibit("auto_mode_retry_exhausted")
+            return None
+        self.attempts += 1
+        self.next_attempt = now+5.
+        self.phase, self.reason = "preparing", "requesting_auxiliary_mode"
+        return "prepare"

@@ -1,0 +1,32 @@
+name: m20-uwb-humble
+services:
+  follow:
+    build:
+      context: ../..
+      dockerfile: robot/uwb_follow/Dockerfile.ros
+    image: m20-uwb-humble:0.1.0
+    container_name: m20-uwb-humble
+    network_mode: host
+    init: true
+    restart: "no"
+    user: "${UWB_UID:-1000}:${UWB_GID:-1000}"
+    group_add: ["${SERIAL_GID:-20}"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,size=128m"]
+    environment:
+      ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+      ROS_LOG_DIR: /tmp/ros-log
+      HOME: /tmp
+    devices:
+      - /dev/ttyS1:/dev/ttyS1:r
+      - /dev/ttyS3:/dev/ttyS3:r
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./execution.json:/app/execution.json:ro
+      - ./collision_monitor.yaml:/app/collision_monitor.yaml:ro
+      - ../../项目/config/default_ports.json:/app/default_ports.json:ro
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
