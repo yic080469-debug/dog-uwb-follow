@@ -40,6 +40,7 @@ class AutoFollow:
         self.retry_wait_until = 0.
         self.await_reacquire = False
         self.phase = "waiting_tag"
+        self.follow_mode = 2
         try:
             data = json.loads(self.path.read_text())
             if type(data.get("inhibited")) is not bool:
@@ -168,7 +169,8 @@ class AutoFollow:
             self.phase, self.reason = "waiting_robot", prepare_blocker
             return None
         if assist_status in ("queued", "awaiting_feedback"):
-            self.phase, self.reason = "preparing", "waiting_auxiliary_feedback"
+            self.phase, self.reason = "preparing", (
+                "waiting_auxiliary_feedback" if self.follow_mode == 2 else "waiting_normal_feedback")
             return None
         if now < self.next_attempt:
             return None
@@ -182,5 +184,6 @@ class AutoFollow:
             return None
         self.attempts += 1
         self.next_attempt = now+5.
-        self.phase, self.reason = "preparing", "requesting_auxiliary_mode"
+        self.phase, self.reason = "preparing", (
+            "requesting_auxiliary_mode" if self.follow_mode == 2 else "requesting_normal_mode")
         return "prepare"

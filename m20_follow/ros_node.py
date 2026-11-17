@@ -36,6 +36,7 @@ from .adaptive_forward import FOLLOW_DISTANCE_M, CATCHUP_ENTER_M, MIN_MOVING_FOR
 from .rear_turn import REAR_FAST_FRACTION, REAR_SLOW_FRACTION, REAR_SLOW_AT_DEG
 from .auto_follow import AutoFollow
 from .tracking_continuity import TrackingContinuity
+from .follow_mode import FollowMode
 
 
 class FollowerNode(Node):
@@ -51,12 +52,16 @@ class FollowerNode(Node):
         self.test_log = TestLog()
         auto_config = json.loads(Path(os.environ.get("UWB_AUTO_CONFIG", "/app/auto_follow.json")).read_text())
         self.auto = AutoFollow(auto_config, os.environ.get("UWB_AUTO_STATE", "/app/auto_state/stop.json"))
+        self.follow_mode = FollowMode(os.environ.get(
+            "UWB_FOLLOW_MODE_STATE", str(self.auto.path.with_name("follow_mode.json"))))
+        self.auto.follow_mode = self.straight.follow_mode = self.follow_mode.value
         # Verify persistence before allowing any automatically initiated motion.
         self.auto._save()
         self.auto_owned_mode = False
         self.test_target_reason, self.test_distance = "test_tag_unavailable", None
         self.runtime = ShadowRuntime(config, logger=configure_logger("uwb_follow", level=config.logging.level))
         self.session = M20Session(settings.host, settings.port, enabled=settings.enabled, settings=settings)
+        self.session.follow_mode = self.follow_mode.value
         self.gate = ExecutionGate(enabled=settings.enabled, exclusive=settings.exclusive,
                                   stop_verified=settings.stop_verified,
                                   max_vx=min(config.control.max_linear_mps, 0.25),
@@ -80,6 +85,8 @@ class FollowerNode(Node):
         self.create_service(Trigger, "start_follow", self.start_follow)
         self.create_service(Trigger, "heartbeat_test", self.heartbeat_test)
         self.create_service(Trigger, "auto_resume", self.auto_resume)
+        self.create_service(Trigger, "select_assist_mode", self.select_assist_mode)
+        self.create_service(Trigger, "select_normal_mode", self.select_normal_mode)
         try:
             self.runtime.start()
             self.session.start()
@@ -182,7 +189,7 @@ class FollowerNode(Node):
             self.auto.phase, self.auto.reason = "disabled", "test_disabled"
             return
         if self.auto.enabled and not self.auto.inhibited and state.connected and 0 <= now-state.basic_at <= .8:
-            takeover = self.auto_owned_mode and state.mode != 2
+            takeover = self.auto_owned_mode and state.mode != self.follow_mode.value
             if state.hes not in (None, 0):
                 try:
                     self.auto.inhibit("emergency_stop")
@@ -218,10 +225,11 @@ class FollowerNode(Node):
                          and 0 <= now-context["pair_at"] <= .3
                          and all(type(context.get(k)) in (int, float) and .5 < context[k] <= 4
                                  for k in ("A_distance_m", "B_distance_m")))
-        blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True)
+        blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
+                                      follow_mode=self.follow_mode.value)
         try:
             action = self.auto.step(now, target_ok=target_ok, pair_at=context.get("pair_at"),
-                active=self.straight.active, robot_ready=state.ready(now, native=True)
+                active=self.straight.active, robot_ready=state.ready(now, native=True, follow_mode=self.follow_mode.value)
                     and 0 <= now-state.motion_at <= .3 and blocker is None,
                 prepare_blocker=blocker, mode=state.mode, assist_status=self.session.assist_status())
             if action == "prepare":
@@ -247,8 +255,47 @@ class FollowerNode(Node):
             self.session.stop_test(now)
             self.get_logger().error(str(exc))
 
+    def select_assist_mode(self, request, response):
+        return self.select_follow_mode("assist", response)
+
+    def select_normal_mode(self, request, response):
+        return self.select_follow_mode("normal", response)
+
+    def select_follow_mode(self, name, response):
+        if not self.test_allowed():
+            response.success, response.message = False, "test_disabled"
+            return response
+        if self.follow_mode.name == name:
+            response.success, response.message = True, "follow_mode_saved"
+            return response
+        now = time.monotonic()
+        # Revoke motion before writing selection; this service never sends a mode
+        # request while moving. Automatic acquisition still requires stationarity.
+        self.straight.stop("follow_mode_changing")
+        self.session.stop_test(now)
+        self.session.cancel_assist()
+        self.test_log.stop("follow_mode_changing")
+        self.auto_owned_mode = False
+        try:
+            self.follow_mode.save(name)
+        except OSError:
+            self.auto.inhibited = True
+            self.auto.reason, self.auto.phase = "follow_mode_save_failed", "inhibited"
+            response.success, response.message = False, "follow_mode_save_failed"
+            return response
+        self.session.select_follow_mode(self.follow_mode.value, now)
+        self.straight.follow_mode = self.auto.follow_mode = self.follow_mode.value
+        # Selecting a mode must not undo an emergency or an explicit Stop.
+        if not self.auto.inhibited:
+            self.auto.release_for_manual(now)
+            self.auto.reason = "follow_mode_saved"
+        response.success, response.message = True, "follow_mode_saved"
+        return response
+
     def enable_native(self, request, response):
-        if self.gate.armed or self.straight.active:
+        if self.follow_mode.value != 2:
+            response.success, response.message = False, "normal_mode_no_avoidance"
+        elif self.gate.armed or self.straight.active:
             response.success, response.message = False, "disarm_first"
         else:
             response.success, response.message = self.session.request_assist(time.monotonic())
@@ -332,6 +379,8 @@ class FollowerNode(Node):
             if not ok:
                 blockers.append(reason)
         if self.settings.native:
+            if self.follow_mode.value == 0:
+                blockers.append("normal_mode_raw_follow_only")
             if not self.settings.axis_ready:
                 blockers.append("axis_scale_unconfirmed")
             if not self.settings.native_avoidance_verified:
@@ -398,8 +447,16 @@ class FollowerNode(Node):
                                      self.test_allowed(), self.session.test_fault)
         if was_active and not self.straight.active:
             try:
+                manual_handover = (self.auto_owned_mode and state.mode in (0, 2)
+                    and state.mode != self.follow_mode.value and state.connected and not state.error
+                    and state.hes == 0 and state.motion == 17 and state.gait == 0x1001
+                    and state.charge == 0 and state.sleep == 0
+                    and 0 <= now-state.basic_at <= .8 and 0 <= now-state.motion_at <= .3)
                 self.auto_owned_mode = False
-                if self.auto.enabled and self.auto.is_recoverable_fault(self.straight.reason):
+                if manual_handover:
+                    self.session.cancel_assist()
+                    self.auto.release_for_manual(now)
+                elif self.auto.enabled and self.auto.is_recoverable_fault(self.straight.reason):
                     self.auto.recover_after_fault(now, self.straight.reason)
                 else:
                     self.auto.inhibit(self.straight.reason)
@@ -450,7 +507,7 @@ class FollowerNode(Node):
                 "reason": self.gate.reason, "target_valid": snapshot.target.valid,
                 "target_reason": snapshot.target.reason, "calibrated": self.config.calibration_ok,
                 "mode": state.mode, "motion": state.motion, "gait": state.gait,
-                "robot_ready": state.ready(now, native=self.settings.native), "monitor_ok": self.monitor_ok(now),
+                "robot_ready": state.ready(now, native=self.settings.native, follow_mode=self.follow_mode.value), "monitor_ok": self.monitor_ok(now),
                 "monitor_active": self.monitor_active,
                 "cloud_age_s": round(now-self.cloud_at, 3) if math.isfinite(self.cloud_at) else None,
                 "filtered_age_s": round(now-self.safe[2], 3) if self.safe else None,
@@ -458,6 +515,7 @@ class FollowerNode(Node):
                 "last_sent": self.session.last_sent, "monotonic": now,
                 "telemetry": telemetry,
                 "auto_follow": self.auto.status(),
+                "follow_mode": self.follow_mode.status(state.mode),
                 "tracking": self.continuity.detail,
                 "test": {"available": self.test_allowed(), "active": self.straight.active,
                     "reason": self.straight.reason,

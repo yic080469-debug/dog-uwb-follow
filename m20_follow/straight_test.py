@@ -31,8 +31,8 @@ def velocity_feedback_valid(state):
                for v in (state.vx, state.vy, state.wz))
 
 
-def robot_blocker(state, now):
-    if not state.ready(now, native=True) or not 0 <= now-state.motion_at <= .3:
+def robot_blocker(state, now, follow_mode=2):
+    if not state.ready(now, native=True, follow_mode=follow_mode) or not 0 <= now-state.motion_at <= .3:
         return "test_robot_not_ready"
     # Commissioning has no measured-speed magnitude or stationarity gate.
     if not velocity_feedback_valid(state):
@@ -48,6 +48,7 @@ class StraightTest:
 
     def __init__(self, anchor_id, tag_id):
         self.anchor_id, self.tag_id = anchor_id, tag_id
+        self.follow_mode = 2
         self.active = False
         self.confirmed_until = -math.inf
         self.until = -math.inf
@@ -213,7 +214,7 @@ class StraightTest:
             reasons.append("test_disabled")
         if not self.active and now >= self.confirmed_until:
             reasons.append("test_confirmation_required")
-        reason = robot_blocker(state, now)
+        reason = robot_blocker(state, now, self.follow_mode)
         if reason:
             reasons.append(reason)
         if target_reason and not (target_reason == "test_target_behind"
