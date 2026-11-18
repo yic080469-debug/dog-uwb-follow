@@ -1,0 +1,67 @@
+{
+  "before": [
+    {
+      "file": "far-follow-test-20261118T064039452154Z-f43d1b64.jsonl",
+      "eligible_far_front_samples": 57,
+      "nonzero_forward_samples": 1,
+      "zero_forward_reasons": {
+        "test_front_rear_settling": 17,
+        "test_speed_waiting": 24,
+        "test_front_rear_range_jump": 12,
+        "test_target_outside_corridor": 1,
+        "test_target_settling": 2
+      }
+    },
+    {
+      "file": "far-follow-test-20261118T064048351889Z-94955259.jsonl",
+      "eligible_far_front_samples": 235,
+      "nonzero_forward_samples": 106,
+      "zero_forward_reasons": {
+        "test_front_rear_range_jump": 16,
+        "test_front_rear_settling": 43,
+        "test_speed_waiting": 39,
+        "test_target_behind": 7,
+        "test_front_rear_ambiguous": 9,
+        "test_rear_turning": 8,
+        "test_target_outside_corridor": 1,
+        "test_rear_angle_settling": 1,
+        "test_rear_aligning": 1,
+        "test_rear_alignment_settling": 3,
+        "test_rear_turn_complete": 1
+      }
+    }
+  ],
+  "after": [
+    {
+      "file": "far-follow-test-20261118T064039452154Z-f43d1b64.jsonl",
+      "eligible_far_front_samples": 57,
+      "nonzero_forward_samples": 19,
+      "zero_forward_reasons": {
+        "test_front_rear_settling": 13,
+        "test_speed_waiting": 20,
+        "test_front_rear_range_jump": 2,
+        "test_target_outside_corridor": 1,
+        "test_target_settling": 2
+      }
+    },
+    {
+      "file": "far-follow-test-20261118T064048351889Z-94955259.jsonl",
+      "eligible_far_front_samples": 235,
+      "nonzero_forward_samples": 151,
+      "zero_forward_reasons": {
+        "test_front_rear_range_jump": 7,
+        "test_front_rear_settling": 30,
+        "test_speed_waiting": 16,
+        "test_target_behind": 7,
+        "test_front_rear_ambiguous": 9,
+        "test_rear_turning": 8,
+        "test_target_outside_corridor": 1,
+        "test_rear_angle_settling": 1,
+        "test_rear_aligning": 1,
+        "test_rear_alignment_settling": 3,
+        "test_rear_turn_complete": 1
+      }
+    }
+  ],
+  "limitations": "Historical sampled input replay; does not measure new real robot motion. Replayed sample frequency is lower than controller frequency."
+}

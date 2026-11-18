@@ -10,6 +10,14 @@ FRONT_RECOVERY_S = .2
 FRONT_MEMORY_S = .8
 
 
+def jumped_anchors(previous, current):
+    if previous is None:
+        return []
+    return [name for name, i in (("A", 0), ("B", 2))
+            if current[i] > previous[i] and abs(current[i+1]-previous[i+1]) >
+            .35+1.5*(current[i]-previous[i])]
+
+
 class FrontRearGuard:
     def __init__(self, front, rear, tag_id):
         self.front, self.rear, self.tag_id = front, rear, tag_id
@@ -89,11 +97,12 @@ class FrontRearGuard:
         previous = self.range_previous
         self.range_previous = current
         # Also check jumps while rear/ambiguous; front-only history resets there.
-        if previous and any(current[i] > previous[i] and abs(current[i+1]-previous[i+1]) >
-                            .35+1.5*(current[i]-previous[i]) for i in (0, 2)):
+        jumped = jumped_anchors(previous, current)
+        if jumped:
             self.previous = self.since = None
             self.samples = 0
             self.detail["phase"] = "range_jump"
+            self.detail["jumped_anchors"] = jumped
             return "test_front_rear_range_jump"
         if reason is None:
             self.trusted_front = current
@@ -117,9 +126,10 @@ class FrontRearGuard:
         else:
             current = (now-a[1]/1000, a[0], now-b[1]/1000, b[0])
             prev = self.previous
-            if prev and any(current[i] > prev[i] and abs(current[i+1]-prev[i+1]) >
-                            .35+1.5*(current[i]-prev[i]) for i in (0, 2)):
+            jumped = jumped_anchors(prev, current)
+            if jumped:
                 self.detail["phase"] = "range_jump"
+                self.detail["jumped_anchors"] = jumped
                 reason = "test_front_rear_range_jump"
             delta = a[0]-b[0]
             if not reason and delta <= FRONT_REAR_MARGIN_M:

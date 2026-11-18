@@ -15,6 +15,7 @@ CATCHUP_ENTER_M = 1.5
 CATCHUP_GAIN_PER_S = .6
 MAX_CATCHUP_SPEED_MPS = .6
 CATCHUP_AXIS_PER_M = .2
+RANGE_CATCHUP_MIN_M = 1.8
 
 
 class AdaptiveForward:
@@ -27,6 +28,29 @@ class AdaptiveForward:
         self.speed = None
         self.catching_up = False
         self.detail = {"phase": "warming", "target_speed_mps": None}
+
+    def range_catchup(self, distance, bearing, elevation, projection, phase):
+        """Use confirmed distance while the speed estimate warms up.
+
+        The caller already checks freshness and per-sample range jumps; the
+        controller separately requires a confirmed front direction. Three new
+        samples over 0.1s are needed, never extrapolated target coordinates.
+        """
+        filtered = median(s[1] for s in self.samples[-5:])
+        clear = (len(self.samples) >= 3 and self.samples[-1][0]-self.samples[0][0] >= .1-1e-9
+                 and min(distance, filtered) >= RANGE_CATCHUP_MIN_M
+                 and abs(bearing) <= 45 and abs(elevation) <= 45 and projection >= .35)
+        gap = max(0., filtered-FOLLOW_DISTANCE_M)
+        desired = (min(MAX_FORWARD_FRACTION,
+                       MIN_MOVING_FORWARD_FRACTION+min(.3, CATCHUP_AXIS_PER_M*gap)*projection)
+                   if clear else 0.)
+        self.detail = {"phase": "range_catching_up" if clear else phase,
+                       "speed_estimate_ready": False, "target_speed_mps": None,
+                       "filtered_distance_m": filtered, "distance_error_m": gap,
+                       "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": RANGE_CATCHUP_MIN_M,
+                       "samples": len(self.samples), "desired_fraction": desired,
+                       "approximate": True}
+        return desired
 
     def step(self, now, at, distance, bearing, elevation, state):
         values = (now, at, distance, bearing, elevation, state.vx, state.vy)
@@ -52,18 +76,19 @@ class AdaptiveForward:
         self.samples.append((at, distance, travelled, ego))
         self.samples = [s for s in self.samples if at-s[0] <= .7]
         if len(self.samples) < 5 or at-self.samples[0][0] < .35:
-            self.detail = {"phase": "warming", "target_speed_mps": None,
-                           "samples": len(self.samples), "desired_fraction": 0.}
-            return 0.
+            return self.range_catchup(distance, bearing, elevation, projection, "warming")
         ts = [s[0]-self.samples[0][0] for s in self.samples]
         ys = [s[1]+s[2] for s in self.samples]
         tm, ym = sum(ts)/len(ts), sum(ys)/len(ys)
         radial = sum((t-tm)*(y-ym) for t,y in zip(ts,ys))/sum((t-tm)**2 for t in ts)
         # At near-sideways bearings there is no reliable forward speed projection.
-        if projection < .35 or abs(radial) > 3.:
+        if projection < .35:
             self.reset()
             self.detail["phase"] = "unreliable_projection"
             return 0.
+        if abs(radial) > 3.:
+            self.speed = None
+            return self.range_catchup(distance, bearing, elevation, projection, "unreliable_speed")
         raw = max(0., min(1.5, radial/projection))
         alpha = dt/(.25+dt)
         self.speed = raw if self.speed is None else self.speed+alpha*(raw-self.speed)
@@ -106,4 +131,5 @@ class AdaptiveForward:
                        "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M,
                        "robot_speed_mps": state.vx, "desired_fraction": desired,
                        "samples": len(self.samples), "approximate": True}
+        self.detail["speed_estimate_ready"] = True
         return desired
