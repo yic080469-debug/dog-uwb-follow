@@ -7,6 +7,8 @@ SEARCH_MAX_DEG = 180.0
 SEARCH_TIMEOUT_S = 12.0
 SEARCH_YAW_FRACTION = .5
 SEARCH_REVERSE_GRACE_S = .4
+SEARCH_ALIGNED_DEG = 20.0
+SEARCH_ALIGNED_S = .15
 
 def wrap(value):
     return (value+math.pi) % (2*math.pi)-math.pi
@@ -60,9 +62,10 @@ class SideSearch:
                 return True, 0., "test_heading_invalid", True
             # The person may move into the front sector before a side search
             # starts. Finish acquisition alignment on fresh samples there too.
-            if align_required and front and abs(az) <= 8:
-                if self.stable("initial_aligned", pair, .3):
-                    self.detail = {"phase": "complete", "completion_basis": "stable_front_bearing"}
+            if align_required and front and abs(az) <= SEARCH_ALIGNED_DEG:
+                if self.stable("initial_aligned", pair, SEARCH_ALIGNED_S):
+                    self.detail = {"phase": "complete", "completion_basis": "stable_front_bearing",
+                                   "alignment_deg": SEARCH_ALIGNED_DEG, "alignment_seconds": SEARCH_ALIGNED_S}
                     return True, 0., "test_side_search_complete", False
                 return True, 0., "test_side_alignment_settling", False
             self.windows.pop("initial_aligned", None)
@@ -134,6 +137,7 @@ class SideSearch:
             self.detail = {"phase": "searching", "direction": "left" if self.direction > 0 else "right",
                            "limit_deg": SEARCH_MAX_DEG, "initial_sector_deg": SEARCH_INITIAL_DEG,
                            "timeout_s": SEARCH_TIMEOUT_S,
+                           "alignment_deg": SEARCH_ALIGNED_DEG, "alignment_seconds": SEARCH_ALIGNED_S,
                            "completion_basis": "stable_front_bearing", "progress_deg": 0., "travel_deg": 0.,
                            "source_bearing_deg": bearing, "source_age_s": now-stamp,
                            "predicted_bearing_deg": predicted, "no_progress_s": 0.}
@@ -163,7 +167,7 @@ class SideSearch:
         self.detail["no_progress_s"] = max(0., now-self.progress_at)
         if self.travel >= math.radians(SEARCH_MAX_DEG) or now-self.search_started >= SEARCH_TIMEOUT_S:
             self.detail["phase"] = "paused"
-            if front and abs(az) <= 8 and self.stable("limit_aligned", pair, .2):
+            if front and abs(az) <= SEARCH_ALIGNED_DEG and self.stable("limit_aligned", pair, SEARCH_ALIGNED_S):
                 self.detail["phase"] = "complete"
                 return True, 0., "test_side_search_complete", False
             return True, 0., "test_side_search_limit", False
@@ -180,7 +184,7 @@ class SideSearch:
             self.detail["phase"] = "aligning"
         aligning = bool(self.detail.get("captured"))
         self.detail["front_bearing_deg"] = az if front else None
-        aligned = aligning and front and abs(az) <= 8
+        aligned = front and abs(az) <= SEARCH_ALIGNED_DEG
         if aligning:
             allowed = front
         if not allowed:
@@ -220,10 +224,10 @@ class SideSearch:
         result_reason = "test_side_aligning" if aligning else "test_side_searching"
         # Stop rotation as soon as a valid front sample enters the deadband,
         # including while capture is settling; only stable fresh pairs finish.
-        if front and abs(az) <= 8:
+        if aligned:
             value = 0.
             result_reason = "test_side_alignment_settling"
-            if aligned and self.stable("aligned", pair, .3):
+            if self.stable("aligned", pair, SEARCH_ALIGNED_S):
                 self.detail["phase"] = "complete"
                 return True, 0., "test_side_search_complete", False
         else:

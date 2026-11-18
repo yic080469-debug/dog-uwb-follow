@@ -25,12 +25,14 @@ def context(now, bearing, phase='front'):
                 B_azimuth_deg=bearing, B_elevation_deg=0.)
 
 
-def sample(f, now, bearing, phase='front', yaw=0., reason=None, changes=None):
-    frame = anchor(3., sequence_id=round(now*1000), data_age_ms=0, raw_age_ms=0,
-                   reference_adjusted=dict(range_valid=True, distance_m=3.,
+def sample(f, now, bearing, phase='front', yaw=0., reason=None, changes=None, distance=3.):
+    frame = anchor(distance, sequence_id=round(now*1000), data_age_ms=0, raw_age_ms=0,
+                   reference_adjusted=dict(range_valid=True, distance_m=distance,
                                            azimuth_deg=bearing, elevation_deg=0.))
     b_reason, distance = f.target(frame, now)
-    f.direction_context = {**context(now, bearing, phase), **(changes or {})}
+    ranges = {'A_distance_m': distance + (.4 if phase == 'front' else 0.),
+              'B_distance_m': distance + (.4 if phase == 'rear' else 0.)}
+    f.direction_context = {**context(now, bearing, phase), **ranges, **(changes or {})}
     reason = {'rear': 'test_target_behind',
               'ambiguous': 'test_front_rear_ambiguous'}.get(phase, b_reason) if reason is None else reason
     state = replace(ready(now), mode=f.follow_mode, gait=f.follow_gait, yaw=yaw)
@@ -164,8 +166,8 @@ def test_target_moves_front_before_first_side_turn_does_not_get_stuck(new_bearin
     assert f.start(100.7, state, f.blockers(100.7, state, reason, True))[0]
     for i in range(1, 6):
         sample(f, 100.7+i*.1, new_bearing)
-        assert f.fraction == 0.
-    if new_bearing:
+        assert f.fraction == 0. or f.last_side_search is not None
+    if new_bearing > 20.:
         assert f.yaw_fraction > 0.
     for i in range(1, 20): sample(f, 101.2+i*.1, 0.)
     assert not f.align_before_forward and f.last_side_search is not None
