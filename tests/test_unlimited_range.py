@@ -103,7 +103,7 @@ def test_configured_upper_bound_remains_supported_and_validated():
     {'data_age_ms': 301}, {'raw_age_ms': 301}, {'reject_reason': 'jump'},
     {'reader_alive': False}, {'tag_id': 1},
     {'reference_adjusted': {'range_valid': True, 'distance_m': 12.,
-                            'azimuth_deg': 90.01, 'elevation_deg': 0.}},
+                            'azimuth_deg': 180.01, 'elevation_deg': 0.}},
     {'reference_adjusted': {'range_valid': True, 'distance_m': 12.,
                             'azimuth_deg': 0., 'elevation_deg': 60.01}},
 ])

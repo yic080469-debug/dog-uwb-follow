@@ -1,0 +1,57 @@
+{
+  "deployed_utc": "2026-11-18T05:06:47.309707+00:00",
+  "image": "sha256:53481af24dfb8f097251da6eb4d93ff00c68015710499a1a6914f246627935ad",
+  "tag": "m20-uwb-humble:direction-align-20261118",
+  "previous_image": "sha256:32256c2f31fa1dd02b22efb65bf1eeace5c65c94651a768ef3f1415255d92cdc",
+  "valid_horizontal_bearing_deg": 180,
+  "front_only_start_gate_removed": true,
+  "side_acquisition_requires_prior_front_history": false,
+  "initial_alignment_forward_fraction": 0.0,
+  "maximum_distance_limit": null,
+  "minimum_anchor_range_m": 0.2,
+  "near_stop_m": 0.5,
+  "all_three_profiles_share_direction_acquisition": true,
+  "vertical_angle_guards_unchanged": true,
+  "freshness_jump_emergency_guards_unchanged": true,
+  "tests": "363 local and 363 candidate tests passed; UI and candidate smoke passed",
+  "source_sha256": {
+    "m20_follow/straight_test.py": "bc675f9354a52e43d93f6f94aa8fe0c135f54ef6246df47808f8bf9de93e691d",
+    "m20_follow/side_search.py": "f95da6c473868f55bf0711880906fe85f44a4b3d212a5dbe5e5bb498ae079229",
+    "m20_follow/rear_turn.py": "fbfc6c87041d56a581400889ca75a6a1df11738577d467697c84dc4dd8ac896a",
+    "m20_follow/ros_node.py": "7077bfd7185c50aaedae9817778ab73e52f52c61356d676b13866313a5c53500",
+    "m20_follow/web.html": "06d1842604c06547077d325890ee2bd27a0c62739a097e3ff3c7c1997056d864"
+  },
+  "config_sha256": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+  "preserved_state_sha256": {
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "follow_mode": {
+    "selected": "assist",
+    "requested_mode": 2,
+    "requested_gait": 4097,
+    "actual_gait": 0,
+    "actual_mode": 0,
+    "confirmed": false,
+    "obstacle_avoidance": "factory_assist"
+  },
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "test_active": false,
+  "robot_backup_files_created": false,
+  "api_fresh_verified": true,
+  "temporary_build_files_removed": true,
+  "physical_side_and_rear_follow_tested": false,
+  "first_direction_alignment_image": "sha256:32256c2f31fa1dd02b22efb65bf1eeace5c65c94651a768ef3f1415255d92cdc",
+  "previous_functional_image": "sha256:f40f4fee7b66094fa0270833b467b53db6b16a7e322148b766abc89c12ec8338"
+}

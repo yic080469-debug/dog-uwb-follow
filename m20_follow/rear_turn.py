@@ -74,7 +74,7 @@ class RearTurn:
         good = self.geometry(context)
         def angle_valid(name):
             return (finite(context.get(name+"_azimuth_deg"))
-                    and abs(context[name+"_azimuth_deg"]) <= 90
+                    and abs(context[name+"_azimuth_deg"]) <= 180
                     and finite(context.get(name+"_elevation_deg"))
                     and abs(context[name+"_elevation_deg"]) <= 60)
         pair = context.get("pair_at")
@@ -82,7 +82,8 @@ class RearTurn:
         allowed = good and fresh_pair and (angle_valid("A") or angle_valid("B")) and reason in (
             None, "test_target_behind", "test_front_rear_ambiguous", "test_front_rear_settling",
             "test_target_outside_corridor", "test_target_settling")
-        front = allowed and phase == "front" and reason is None and angle_valid("B")
+        front = (allowed and phase == "front" and reason is None and angle_valid("B")
+                 and abs(context["B_azimuth_deg"]) <= 90)
         if self.detail is None:
             if phase != "rear" or not good:
                 self.windows.clear()

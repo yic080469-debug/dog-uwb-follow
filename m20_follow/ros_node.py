@@ -212,17 +212,7 @@ class FollowerNode(Node):
                 self.auto.release_for_manual(now)
                 return
         context = self.straight.direction_context or {}
-        phase = context.get("phase")
-        target_ok = self.test_target_reason is None
-        if phase == "rear" and self.test_target_reason == "test_target_behind":
-            target_ok = (self.straight.rear_turn.geometry(context)
-                         and type(context.get("A_azimuth_deg")) in (int, float)
-                         and abs(context["A_azimuth_deg"]) <= 60
-                         and type(context.get("A_elevation_deg")) in (int, float)
-                         and abs(context["A_elevation_deg"]) <= 60)
-        if phase == "front":
-            target_ok = (target_ok and self.straight.bearing_deg is not None
-                         and abs(self.straight.bearing_deg) <= 60)
+        target_ok = self.straight.acquisition_ready(now, self.test_target_reason)
         if self.straight.active and (self.straight.side_search.detail or self.straight.rear_turn.detail):
             target_ok = (context.get("pair_at") is not None
                          and 0 <= now-context["pair_at"] <= .3
@@ -347,7 +337,7 @@ class FollowerNode(Node):
                 "duration_s": self.straight.duration, "max_x": self.straight.max_fraction,
                 "max_yaw": self.straight.max_yaw_fraction, "complete_calibration": False,
                 "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                "max_bearing_deg": TEST_MAX_BEARING_DEG, "acquisition_policy": "stable_direction_then_align", "measured_angular_speed_limit_rps": None,
                 "measured_speed_limits": None, "stationary_required": False,
                 "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
                 "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",
@@ -534,6 +524,7 @@ class FollowerNode(Node):
                     "axis_fraction": fraction, "yaw_fraction": self.straight.yaw_fraction,
                     "max_yaw_fraction": self.straight.max_yaw_fraction,
                     "bearing_deg": self.straight.bearing_deg, "turn_first": self.straight.turn_first,
+                    "align_before_forward": self.straight.align_before_forward,
                     "bearing_convention": "front_zero_left_positive_right_negative",
                     "turn_segment": self.straight.turn.detail,
                     "distance_m": self.test_distance, "target_reason": self.test_target_reason,
@@ -548,7 +539,7 @@ class FollowerNode(Node):
                     "target_wait_reason": self.straight.target_wait_reason,
                     "target_wait_s": max(0, now-self.straight.target_wait_since) if self.straight.target_wait_since is not None else 0,
                     "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                    "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                    "max_bearing_deg": TEST_MAX_BEARING_DEG, "acquisition_policy": "stable_direction_then_align", "measured_angular_speed_limit_rps": None,
                     "measured_speed_limits": None, "stationary_required": False,
                     "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
                     "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",

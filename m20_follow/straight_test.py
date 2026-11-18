@@ -5,14 +5,15 @@ Raw axis commissioning remains separate from calibrated SI execution.
 """
 import math
 from .approach_turn import ApproachTurn, YAW_RATIO
-from .rear_turn import RearTurn, REAR_FAST_FRACTION
+from .rear_turn import RearTurn, REAR_FAST_FRACTION, finite
 from .side_search import SideSearch
 from .turn_forward import turn_forward_fraction, TURN_FORWARD_FRACTION
 from .adaptive_forward import AdaptiveForward, MAX_FORWARD_FRACTION, MIN_MOVING_FORWARD_FRACTION
 
 TEST_DURATION_S = None
 TEST_MAX_YAW_FRACTION = max(YAW_RATIO, REAR_FAST_FRACTION)
-TEST_MAX_BEARING_DEG = 90
+# Signed bearing validity, not permission to drive toward a rear/side target.
+TEST_MAX_BEARING_DEG = 180
 # m20s_approach/config/M20.yaml: rotate_speed_tatio=0.5.
 TARGET_WAIT_REASONS = frozenset((
     "test_tag_unavailable", "test_target_outside_corridor", "test_target_settling",
@@ -85,6 +86,7 @@ class StraightTest:
         self.recovery_count = 0
         self.wait_started_at = None
         self.trusted_bearing = None
+        self.align_before_forward = False
 
     def confirm(self, now):
         self.stop("test_prepared")
@@ -210,6 +212,32 @@ class StraightTest:
             return "test_target_settling", d
         return None, d
 
+    def acquisition_ready(self, now, reason):
+        """A fresh dual-station direction may start alignment from any side.
+
+        The normal acquisition timer still confirms advancing pairs. Ambiguous
+        range ordering needs a lateral signed bearing, never an arbitrary turn.
+        """
+        c = self.direction_context or {}
+        if (c.get("degraded") or not finite(c.get("pair_at"))
+                or not 0 <= now-c["pair_at"] <= .3
+                or not all(finite(c.get(k)) and c[k] > .5
+                           for k in ("A_distance_m", "B_distance_m"))):
+            return False
+        phase = c.get("phase")
+        if phase == "front" and reason is None:
+            station = "B"
+        elif phase == "rear" and reason == "test_target_behind":
+            station = "A"
+        elif phase == "ambiguous" and reason == "test_front_rear_ambiguous":
+            station = "B"
+            if not finite(c.get("B_azimuth_deg")) or abs(c["B_azimuth_deg"]) < 20:
+                return False
+        else:
+            return False
+        az, el = c.get(station+"_azimuth_deg"), c.get(station+"_elevation_deg")
+        return finite(az) and abs(az) <= 180 and finite(el) and abs(el) <= 60
+
     def blockers(self, now, state, target_reason, allowed):
         reasons = []
         if not allowed:
@@ -219,9 +247,7 @@ class StraightTest:
         reason = robot_blocker(state, now, self.follow_mode, self.follow_gait)
         if reason:
             reasons.append(reason)
-        if target_reason and not (target_reason == "test_target_behind"
-                                  and self.direction_context is not None
-                                  and RearTurn.geometry(self.direction_context)):
+        if target_reason and not self.acquisition_ready(now, target_reason):
             reasons.append(target_reason)
         return reasons
 
@@ -237,6 +263,10 @@ class StraightTest:
         self.epoch = state.fault_epoch
         self.last_at = now
         self.reason = "test_started"
+        c = self.direction_context or {}
+        az = c.get("B_azimuth_deg")
+        self.align_before_forward = (c.get("phase") == "ambiguous"
+                                     or (finite(az) and abs(az) >= 50))
         return True, self.reason
 
     def heartbeat(self, now):
@@ -263,6 +293,7 @@ class StraightTest:
         self.fraction = 0.0
         self.yaw_fraction = 0.0
         self.turn_first = False
+        self.align_before_forward = False
         self.last_at = None
         self.reason = reason
         self.range_since = self.range_candidate = None
@@ -288,12 +319,15 @@ class StraightTest:
                 self.side_search.reset()
             else:
                 handled, yaw, side_reason, fault = self.side_search.step(
-                    now, state.yaw, self.direction_context, target_reason)
+                    now, state.yaw, self.direction_context, target_reason,
+                    align_required=self.align_before_forward)
                 if handled:
                     self.forward.reset()
                     self.turn.reset()
                     assist = turn_forward_fraction(
                         now, yaw, target_reason, self.direction_context, self.target_sample_at)
+                    if self.align_before_forward:
+                        assist = 0.
                     self.fraction, self.yaw_fraction = assist, yaw
                     if self.side_search.detail is not None:
                         self.side_search.detail["forward_assist_fraction"] = assist
@@ -305,6 +339,7 @@ class StraightTest:
                     elif side_reason == "test_side_search_complete":
                         self.last_side_search = {**self.side_search.detail, "stop_reason": side_reason}
                         self.side_search.reset()
+                        self.align_before_forward = False
                     return self.fraction
             handled, yaw, rear_reason, fault = self.rear_turn.step(
                 now, state.yaw, self.direction_context, target_reason)
@@ -320,10 +355,12 @@ class StraightTest:
                 elif rear_reason == "test_rear_turn_complete":
                     self.last_rear_turn = {**self.rear_turn.detail, "stop_reason": rear_reason}
                     self.rear_turn.reset()
+                    self.align_before_forward = False
                 return 0.
         if (target_reason in TARGET_WAIT_REASONS
                 or type(distance) not in (int, float) or not math.isfinite(distance)
-                or type(self.bearing_deg) not in (int, float) or not math.isfinite(self.bearing_deg)):
+                or type(self.bearing_deg) not in (int, float) or not math.isfinite(self.bearing_deg)
+                or abs(self.bearing_deg) > 90 or self.align_before_forward):
             if self.wait_started_at is None:
                 self.wait_started_at = now
             if now-self.wait_started_at > .25:

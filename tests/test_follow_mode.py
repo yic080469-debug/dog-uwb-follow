@@ -109,7 +109,8 @@ def callback_class():
     names = {'select_follow_mode', 'select_assist_mode', 'select_normal_mode', 'select_stairs_mode', 'automatic_tick'}
     cls.bases, cls.decorator_list = [], []
     cls.body = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in names]
-    scope = {'time': SimpleNamespace(monotonic=lambda: 100.), 'SimpleNamespace': SimpleNamespace}
+    scope = {'time': SimpleNamespace(monotonic=lambda: 100.), 'SimpleNamespace': SimpleNamespace,
+             'math': math}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[cls], type_ignores=[])), str(path), 'exec'), scope)
     return scope['FollowerNode']
 
@@ -151,7 +152,9 @@ def test_automatic_mode_negotiation_uses_saved_normal_mode(tmp_path):
         state = replace(ready(now), mode=2, stationary_since=99.)
         node.session._state = state
         node.straight.bearing_deg = 20.
-        node.straight.direction_context = {'phase': 'front', 'pair_at': now}
+        node.straight.direction_context = {'phase': 'front', 'pair_at': now,
+            'A_distance_m': 2.9, 'B_distance_m': 2.5,
+            'B_azimuth_deg': 20., 'B_elevation_deg': 0.}
         node.automatic_tick(now, state)
     assert node.session.assist_status() == 'queued'
     node.start_follow.assert_not_called()

@@ -49,19 +49,29 @@ class SideSearch:
                 and all(finite(c.get(k)) and .5 < c[k]
                         for k in ("A_distance_m", "B_distance_m")))
 
-    def step(self, now, yaw, c, reason):
+    def step(self, now, yaw, c, reason, *, align_required=False):
         """Return handled, yaw fraction, reason, latched fault. X is always zero."""
         good = self.geometry(now, c)
         az, el, pair = c.get("B_azimuth_deg"), c.get("B_elevation_deg"), c.get("pair_at")
         front = (good and c["phase"] == "front" and reason is None
                  and finite(az) and abs(az) <= 90 and finite(el) and abs(el) <= 60)
         if self.detail is None:
-            # Remember side direction before reaching the ambiguous range seam.
-            # front_candidate supplies current positive range ordering, without
-            # granting permission to drive forward before its normal settling.
-            direction_valid = (good and c["phase"] in ("front", "front_candidate")
-                               and reason in (None, "test_front_rear_settling", "test_target_settling")
-                               and finite(az) and abs(az) <= 60 and finite(el) and abs(el) <= 60
+            if align_required and not finite(yaw):
+                return True, 0., "test_heading_invalid", True
+            # The person may move into the front sector before a side search
+            # starts. Finish acquisition alignment on fresh samples there too.
+            if align_required and front and abs(az) <= 8:
+                if self.stable("initial_aligned", pair, .3):
+                    self.detail = {"phase": "complete", "completion_basis": "stable_front_bearing"}
+                    return True, 0., "test_side_search_complete", False
+                return True, 0., "test_side_alignment_settling", False
+            self.windows.pop("initial_aligned", None)
+            # Fresh side observations can establish their own direction; no
+            # earlier pass through the front +/-60 degree sector is required.
+            direction_valid = (good
+                               and reason in (None, "test_front_rear_settling", "test_target_settling",
+                                              "test_front_rear_ambiguous")
+                               and finite(az) and abs(az) <= 180 and finite(el) and abs(el) <= 60
                                and finite(yaw))
             if direction_valid:
                 heading = wrap(yaw+math.radians(az))
@@ -85,7 +95,7 @@ class SideSearch:
                     finite(c.get(k)) and c[k] <= .5 for k in ("A_distance_m", "B_distance_m"))
                     else "side_ranges_unavailable")
                 return False, 0., None, False
-            trigger = (blind_start or c["phase"] == "ambiguous" or
+            trigger = (align_required or blind_start or c["phase"] == "ambiguous" or
                        (finite(az) and abs(az) >= 50 and finite(el) and abs(el) <= 60
                         and reason in (None, "test_front_rear_settling", "test_target_settling",
                                        "test_target_outside_corridor")))
@@ -93,7 +103,9 @@ class SideSearch:
                 return False, 0., None, False
             if not self.history or not finite(yaw):
                 self.eligibility["reason"] = "side_no_direction" if finite(yaw) else "test_heading_invalid"
-                return False, 0., None, False
+                # A newly seen side target must settle before any translation.
+                return True, 0., ("test_side_direction_settling" if finite(yaw)
+                                  else "test_heading_invalid"), not finite(yaw)
             stamp, previous_yaw, bearing = self.history
             age = now-stamp
             predicted = math.degrees(wrap(previous_yaw+math.radians(bearing)-yaw))
@@ -102,11 +114,12 @@ class SideSearch:
             # Older history needs current angle agreement in side, so it cannot
             # steer toward a target which crossed to the opposite side.
             corroborated = (finite(az) and finite(el) and abs(el) <= 60
-                            and 20 <= abs(az) <= 90 and az*predicted > 0)
+                            and 20 <= abs(az) <= 180 and az*predicted > 0)
             if not (0 <= age <= 2 or (2 < age <= 5 and corroborated)):
                 self.eligibility["reason"] = "side_direction_expired"
                 return False, 0., None, False
-            if not (abs(bearing) >= 20 and 20 <= abs(predicted) <= 120):
+            minimum = 0. if align_required else 20.
+            if not (abs(bearing) >= minimum and minimum <= abs(predicted) <= 180):
                 self.eligibility["reason"] = "side_direction_not_lateral"
                 return False, 0., None, False
             if good and finite(az) and abs(az) >= 20 and az*predicted < 0:
