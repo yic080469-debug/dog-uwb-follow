@@ -39,7 +39,7 @@ services:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
   web:
-    image: m20-uwb-humble:range-filter-20261118
+    image: m20-uwb-web:sidebar-ui-final-20261118
     container_name: m20-uwb-web
     ipc: "service:follow"
     command: ["python3", "-m", "m20_follow.web", "--ports", "/app/default_ports.json"]

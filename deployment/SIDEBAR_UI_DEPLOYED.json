@@ -1,0 +1,49 @@
+{
+  "deployed_utc": "2026-11-18T09:20:23.647792+00:00",
+  "web_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "web_tag": "m20-uwb-web:sidebar-ui-final-20261118",
+  "control_image": "sha256:636ac464146beab85c90cd4d61926b3ee424f4d225fece59eda6b1025a4e48e4",
+  "web_html_sha256": "6b3452a3f0b83ac3d1cc364b0f23014312b7ab7c96ae37b7bd71432b8d4c3e90",
+  "control_container_id_unchanged": true,
+  "control_started_at_unchanged": true,
+  "control_restart_count_unchanged": true,
+  "only_web_service_recreated": true,
+  "persistent_hashes": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "auto_state/follow_mode.json": "9c127909bb588b4dcacdda5d27070e748a1248dae01b294b4c2125814a104ba1"
+  },
+  "api_fresh": true,
+  "web_health": "healthy",
+  "tests": "34 local and 34 isolated candidate web tests; mode UI checks; 6 pages at 1440px and 390px, mock mode/save/stop/offline checks",
+  "known_existing_test_failure": "tests/check_web.cjs expects browser heartbeat removed before this change; unchanged HEAD fails identically",
+  "follow_mode": {
+    "selected": "normal_stairs",
+    "requested_mode": 0,
+    "requested_gait": 4099,
+    "actual_gait": 4097,
+    "actual_mode": 0,
+    "confirmed": false,
+    "obstacle_avoidance": "none"
+  },
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "robot_backups_created": false,
+  "live_browser_review": {
+    "pages": 6,
+    "control_requests": 0,
+    "page_errors": [],
+    "desktop_width": 1440,
+    "mobile_width": 390
+  }
+}
