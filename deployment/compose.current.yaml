@@ -7,7 +7,7 @@ services:
       args:
         UBUNTU_MIRROR: "${UBUNTU_MIRROR:-http://ports.ubuntu.com/ubuntu-ports}"
         ROS_MIRROR: "${ROS_MIRROR:-http://packages.ros.org/ros2/ubuntu}"
-    image: m20-uwb-humble:far-continuity-20261118
+    image: m20-uwb-humble:range-filter-20261118
     container_name: m20-uwb-humble
     network_mode: host
     ipc: shareable
@@ -39,7 +39,7 @@ services:
       driver: json-file
       options: {max-size: 10m, max-file: "3"}
   web:
-    image: m20-uwb-humble:far-continuity-20261118
+    image: m20-uwb-humble:range-filter-20261118
     container_name: m20-uwb-web
     ipc: "service:follow"
     command: ["python3", "-m", "m20_follow.web", "--ports", "/app/default_ports.json"]

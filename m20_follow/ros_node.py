@@ -37,6 +37,7 @@ from .rear_turn import REAR_FAST_FRACTION, REAR_SLOW_FRACTION, REAR_SLOW_AT_DEG
 from .auto_follow import AutoFollow
 from .tracking_continuity import TrackingContinuity
 from .follow_mode import FollowMode
+from .range_filter import FollowRangeFilter
 
 
 class FollowerNode(Node):
@@ -46,6 +47,7 @@ class FollowerNode(Node):
         self.config = config
         front = next(a for a in config.anchors if a.name == "B")
         rear = next(a for a in config.anchors if a.name == "A")
+        self.range_filter = FollowRangeFilter({'A': rear.anchor_id, 'B': front.anchor_id}, config.target.tag_id)
         self.front_rear = FrontRearGuard(front, rear, config.target.tag_id)
         self.continuity = TrackingContinuity()
         self.straight = StraightTest(front.anchor_id, config.target.tag_id)
@@ -400,13 +402,13 @@ class FollowerNode(Node):
         snapshot = self.runtime.tick()
         now = snapshot.now
         telemetry = self.runtime.payload(snapshot)
-        self.test_target_reason, self.test_distance = self.straight.target(telemetry["anchors"].get("B"), now)
+        target_anchors = self.range_filter.apply(now, telemetry["anchors"])
+        self.test_target_reason, self.test_distance = self.straight.target(target_anchors.get("B"), now)
         b_target_reason = self.test_target_reason
-        direction_reason = self.front_rear.update(telemetry["anchors"].get("B"),
-                                                telemetry["anchors"].get("A"), now)
+        direction_reason = self.front_rear.update(target_anchors.get("B"), target_anchors.get("A"), now)
         self.test_target_reason = direction_reason or self.test_target_reason
-        rear = telemetry["anchors"].get("A") or {}
-        front_context = telemetry["anchors"].get("B") or {}
+        rear = target_anchors.get("A") or {}
+        front_context = target_anchors.get("B") or {}
         if self.front_rear.paired_inputs:
             front_context, rear = self.front_rear.paired_inputs
         adjusted = rear.get("reference_adjusted") or {}
@@ -423,7 +425,7 @@ class FollowerNode(Node):
             snapshot.now, self.straight.active and self.straight.rear_turn.detail is None
                 and self.straight.side_search.detail is None,
             b_target_reason, direction_reason, self.straight.direction_context,
-            self.straight.bearing_deg, self.test_distance, state_for_tracking.yaw, telemetry["anchors"])
+            self.straight.bearing_deg, self.test_distance, state_for_tracking.yaw, target_anchors)
         self.proposal = Proposal(snapshot.planned.vx, snapshot.planned.wz, now,
             snapshot.target.updated_at if snapshot.target.updated_at is not None else -math.inf,
             snapshot.target.valid, self.config.calibration_ok)
@@ -478,7 +480,7 @@ class FollowerNode(Node):
                 "front_rear": self.front_rear.detail,
                 "target_wait_reason": self.straight.target_wait_reason,
                 "turn_segment": self.straight.turn.detail,
-                "bearing_deg": self.straight.bearing_deg, "range_recovery": self.straight.range_detail, "A": telemetry["anchors"].get("A"), "B": telemetry["anchors"].get("B"),
+                "bearing_deg": self.straight.bearing_deg, "range_recovery": self.straight.range_detail, "A": target_anchors.get("A"), "B": target_anchors.get("B"),
                 "requested_axes": {"x": fraction, "yaw": self.straight.yaw_fraction},
                 "last_wire": self.session.last_wire,
                 "robot": {"mode": state.mode, "motion": state.motion, "gait": state.gait,
@@ -529,6 +531,7 @@ class FollowerNode(Node):
                     "turn_segment": self.straight.turn.detail,
                     "distance_m": self.test_distance, "target_reason": self.test_target_reason,
                     "range_recovery": self.straight.range_detail,
+                    "range_filter": {k: (v or {}).get('range_filter') for k, v in target_anchors.items()},
                     "side_search": self.straight.side_search.detail,
                     "side_search_eligibility": self.straight.side_search.eligibility,
                     "forward_speed": self.straight.forward.detail,
