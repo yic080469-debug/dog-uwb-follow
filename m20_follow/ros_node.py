@@ -228,9 +228,6 @@ class FollowerNode(Node):
                          and 0 <= now-context["pair_at"] <= .3
                          and all(type(context.get(k)) in (int, float) and math.isfinite(context[k]) and .5 < context[k]
                                  for k in ("A_distance_m", "B_distance_m")))
-        if self.follow_mode.gait == 0x1003:
-            target_ok = (target_ok and phase == "front" and self.straight.bearing_deg is not None
-                         and abs(self.straight.bearing_deg) <= 20 and not context.get("degraded"))
         blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
                                       follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
         try:
@@ -350,10 +347,10 @@ class FollowerNode(Node):
                 "duration_s": self.straight.duration, "max_x": self.straight.max_fraction,
                 "max_yaw": self.straight.max_yaw_fraction, "complete_calibration": False,
                 "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                "max_bearing_deg": 20 if self.follow_mode.gait == 0x1003 else TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
                 "measured_speed_limits": None, "stationary_required": False,
-                "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
-                "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "stairs_capped_30pct" if self.follow_mode.gait == 0x1003 else "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": min(MIN_MOVING_FORWARD_FRACTION, self.straight.max_fraction), "browser_required": False, "run_policy": "local_until_stop",
+                "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
+                "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",
                 "turn_strategy": {"min_angle_rad": MIN_ANGLE_RAD, "max_angle_rad": MAX_ANGLE_RAD,
                                   "angle_gain": ANGLE_GAIN, "timing_max_rad_s": MAX_RAD_S,
                                   "wait_after_command_s": WAIT_AFTER_COMMAND_S, "stationary_s": None},
@@ -551,10 +548,10 @@ class FollowerNode(Node):
                     "target_wait_reason": self.straight.target_wait_reason,
                     "target_wait_s": max(0, now-self.straight.target_wait_since) if self.straight.target_wait_since is not None else 0,
                     "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                    "max_bearing_deg": 20 if self.follow_mode.gait == 0x1003 else TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                    "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
                     "measured_speed_limits": None, "stationary_required": False,
-                    "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
-                    "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "stairs_capped_30pct" if self.follow_mode.gait == 0x1003 else "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": min(MIN_MOVING_FORWARD_FRACTION, self.straight.max_fraction), "browser_required": False, "run_policy": "local_until_stop",
+                    "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
+                    "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",
                     "scope": "B_front_forward_and_turn", "complete_calibration": False},
                 "avoidance_backend": self.settings.avoidance_backend,
                 "safety_ready": self.safety_ok(state, now),

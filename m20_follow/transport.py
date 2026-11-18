@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 
 from .adaptive_forward import MAX_FORWARD_FRACTION
-from .follow_mode import valid_profile, STAIR_MAX_FORWARD, STAIR_MAX_YAW
+from .follow_mode import valid_profile
 from .straight_test import TEST_MAX_YAW_FRACTION, robot_blocker, velocity_feedback_valid
 
 SYNC = bytes.fromhex("eb91eb90")
@@ -261,8 +261,6 @@ class M20Session:
                     or (until is not None and now >= until)):
                 self.test_fault = True
                 return 0.0, 0.0
-            if self.follow_gait == 0x1003:
-                return min(x, STAIR_MAX_FORWARD), max(-STAIR_MAX_YAW, min(STAIR_MAX_YAW, yaw))
             return x, yaw
 
     def select_follow_mode(self, mode, now, *, follow_gait=0x1001):

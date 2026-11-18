@@ -5,9 +5,6 @@ from pathlib import Path
 
 MODES = {"assist": 2, "normal": 0, "normal_stairs": 0}
 GAITS = {"assist": 0x1001, "normal": 0x1001, "normal_stairs": 0x1003}
-STAIR_MAX_FORWARD = .30
-STAIR_MAX_YAW = .20
-STAIR_MAX_BEARING = 20.
 
 
 def valid_profile(mode, gait):

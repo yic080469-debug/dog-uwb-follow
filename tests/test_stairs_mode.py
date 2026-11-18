@@ -119,12 +119,12 @@ def test_late_mode_feedback_does_not_send_an_expired_gait_request():
     assert s.assist_status() == 'native_mode_feedback_timeout'
 
 
-def test_stair_sender_caps_output_and_wrong_gait_invalidates_epoch():
+def test_stair_sender_uses_normal_limits_and_wrong_gait_invalidates_epoch():
     s = session(actual=(0, 0x1003))
     s.confirm_test_control(100.)
     assert s.start_test_control(100., None)
     s.set_test_axis(.9, 100., s._state.fault_epoch, None, yaw=.9)
-    assert s.permitted_test_axes(100.01) == (.3, .2)
+    assert s.permitted_test_axes(100.01) == (.9, .9)
     message = basic(mode=0, ooa=None)
     message['Items']['BasicStatus']['Gait'] = 0x1003
     state = update_state(s._state, message, 100.02, native=True, follow_mode=0, follow_gait=0x1003)
@@ -134,43 +134,75 @@ def test_stair_sender_caps_output_and_wrong_gait_invalidates_epoch():
     assert s.permitted_test_axes(100.04) == (0., 0.)
 
 
-def controller():
+def controller(gait=0x1003):
     f = StraightTest(5435, 5435)
-    f.follow_mode, f.follow_gait = 0, 0x1003
-    assert f.start(100., replace(ready(), mode=0, gait=0x1003), [])[0]
+    f.follow_mode, f.follow_gait = 0, gait
+    assert f.start(100., replace(ready(), mode=0, gait=gait), [])[0]
     return f
 
 
 def step(f, now, bearing=0., reason=None, changes=None):
     f.direction_context = {**context(now, bearing, 12.), **(changes or {})}
     f.bearing_deg, f.elevation_deg, f.target_sample_at = bearing, 0., now
-    f.step(now, replace(ready(now), mode=0, gait=0x1003, yaw=0.), reason, 12., True)
+    f.step(now, replace(ready(now), mode=0, gait=f.follow_gait, yaw=0.), reason, 12., True)
     return f.fraction, f.yaw_fraction
 
 
-def test_stair_forward_limit_and_recovery_from_target_loss():
-    f = controller()
-    outputs = [step(f, 100.+i*.05) for i in range(1, 41)]
-    assert 0. < max(x for x, _ in outputs) <= .3
-    assert f.max_fraction == .3 and f.max_yaw_fraction == .2
-    assert step(f, 102.05, reason='test_tag_unavailable') == (0., 0.)
-    assert f.active
-    outputs = [step(f, 102.05+i*.05) for i in range(1, 41)]
-    assert max(x for x, _ in outputs) > 0.
+@pytest.mark.parametrize('bearing', [-85., -40., -25., 0., 25., 40., 85.])
+def test_stairs_and_normal_have_identical_forward_and_turn_outputs(bearing):
+    normal, stairs = controller(0x1001), controller(0x1003)
+    outputs = []
+    for i in range(1, 61):
+        now = 100.+i*.05
+        expected = step(normal, now, bearing)
+        actual = step(stairs, now, bearing)
+        assert actual == expected
+        assert stairs.reason == normal.reason
+        outputs.append(actual)
+    assert stairs.max_fraction == normal.max_fraction == .9
+    assert stairs.max_yaw_fraction == normal.max_yaw_fraction == .9
+    if bearing == 0.:
+        assert max(x for x, _ in outputs) > .3
+    if abs(bearing) == 40.:
+        assert max(abs(yaw) for _, yaw in outputs) > .2
 
 
-@pytest.mark.parametrize('changes,bearing,reason', [
-    ({'phase': 'rear'}, 0., 'test_target_behind'),
-    ({'phase': 'unavailable'}, 0., 'test_tag_unavailable'),
-    ({'phase': 'ambiguous'}, 0., 'test_front_rear_ambiguous'),
-    ({'phase': 'front_single', 'degraded': True}, 0., None),
-    ({'pair_at': 99.}, 0., None), ({'A_distance_m': .4}, 0., None),
-    ({'B_distance_m': math.inf}, 0., None), ({}, 20.01, None), ({}, -50., None),
-])
-def test_stairs_never_search_turnaround_or_move_with_bad_front_geometry(changes, bearing, reason):
-    f = controller()
-    assert step(f, 100.05, bearing, reason, changes) == (0., 0.)
-    assert f.active and f.side_search.detail is None and f.rear_turn.detail is None
+def test_stairs_and_normal_share_blind_search_and_stop_limit():
+    normal, stairs = controller(0x1001), controller(0x1003)
+    for now in (100.01, 100.11, 100.22):
+        assert step(stairs, now, 40.) == step(normal, now, 40.)
+    assert step(stairs, 100.3, 50.) == step(normal, 100.3, 50.)
+    lost = {'phase': 'unavailable', 'pair_at': None,
+            'A_distance_m': None, 'B_distance_m': None}
+    assert step(stairs, 100.4, 50., 'test_tag_unavailable', lost) == (0., .5)
+    assert step(normal, 100.4, 50., 'test_tag_unavailable', lost) == (0., .5)
+    assert stairs.reason == normal.reason == 'test_side_blind_search'
+    assert step(stairs, 112.4, 50., 'test_tag_unavailable', lost) == (0., 0.)
+    assert step(normal, 112.4, 50., 'test_tag_unavailable', lost) == (0., 0.)
+    assert stairs.reason == normal.reason == 'test_side_search_limit'
+
+
+def test_no_recent_direction_means_stairs_and_normal_both_wait_without_rotation():
+    for gait in (0x1001, 0x1003):
+        f = controller(gait)
+        assert step(f, 100.05, reason='test_tag_unavailable',
+                    changes={'phase': 'unavailable', 'pair_at': None,
+                             'A_distance_m': None, 'B_distance_m': None}) == (0., 0.)
+        assert f.active and f.reason == 'test_waiting_target'
+
+
+def test_stairs_and_normal_share_rear_turnaround():
+    normal, stairs = controller(0x1001), controller(0x1003)
+    outputs = []
+    for now in (100.01, 100.11, 100.22, 100.42, 100.52, 100.62, 100.72):
+        change = {'phase': 'rear', 'A_distance_m': 11.6,
+                  'A_azimuth_deg': 0., 'A_elevation_deg': 0.}
+        actual = step(stairs, now, 0., 'test_target_behind', change)
+        assert actual == step(normal, now, 0., 'test_target_behind', change)
+        assert stairs.reason == normal.reason
+        outputs.append(actual)
+    assert any(abs(yaw) > .2 for _, yaw in outputs)
+    assert stairs.rear_turn.detail is not None
 
 
 @pytest.mark.parametrize('inhibited', [False, True])
