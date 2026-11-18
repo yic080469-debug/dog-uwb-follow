@@ -39,7 +39,7 @@ def test_valid_visible_front_turn_gets_ten_percent(bearing):
     {"phase": "front_single"}, {"phase": "unavailable"}, {"degraded": True},
     {"pair_at": 99.69}, {"pair_at": 100.01}, {"pair_at": None},
     {"A_distance_m": 1.5}, {"B_distance_m": 1.5}, {"B_distance_m": .5},
-    {"A_distance_m": 4.01}, {"B_distance_m": math.nan},
+    {"A_distance_m": math.inf}, {"B_distance_m": math.nan},
     {"B_azimuth_deg": 10.}, {"B_azimuth_deg": 90.01},
     {"B_azimuth_deg": -40.}, {"B_elevation_deg": 45.01},
 ])

@@ -33,7 +33,7 @@ class RearTurn:
     @staticmethod
     def geometry(context):
         return (context.get("phase") in ("rear", "ambiguous", "front", "front_candidate")
-                and all(finite(context.get(k)) and .5 < context[k] <= 4.
+                and all(finite(context.get(k)) and .5 < context[k]
                         for k in ("A_distance_m", "B_distance_m")))
 
     def stable(self, key, context, duration):

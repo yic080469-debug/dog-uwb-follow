@@ -26,7 +26,7 @@
       "reliable_azimuth_deg": 60.0,
       "limit_azimuth_deg": 90.0,
       "min_range_m": 0.2,
-      "max_range_m": 8.0,
+      "max_range_m": null,
       "azimuth_calibration": [],
       "max_abs_elevation_deg": 45.0
     },
@@ -50,7 +50,7 @@
       "reliable_azimuth_deg": 60.0,
       "limit_azimuth_deg": 90.0,
       "min_range_m": 0.2,
-      "max_range_m": 8.0,
+      "max_range_m": null,
       "azimuth_calibration": [],
       "max_abs_elevation_deg": 45.0
     }

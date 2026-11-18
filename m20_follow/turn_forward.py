@@ -17,7 +17,7 @@ def turn_forward_fraction(now, yaw, target_reason, context, sample_at):
     if not all(finite(at) and 0 <= now-at <= .3
                for at in (sample_at, c.get("pair_at"))):
         return 0.
-    if not all(finite(c.get(k)) and TURN_FORWARD_MIN_DISTANCE_M < c[k] <= 4.
+    if not all(finite(c.get(k)) and TURN_FORWARD_MIN_DISTANCE_M < c[k]
                for k in ("A_distance_m", "B_distance_m")):
         return 0.
     az, el = c.get("B_azimuth_deg"), c.get("B_elevation_deg")

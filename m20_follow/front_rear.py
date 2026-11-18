@@ -72,7 +72,7 @@ class FrontRearGuard:
                  and all(type(v) in (int, float) and math.isfinite(v)
                          and 0 <= v <= 300 for v in (age, raw_age))
                  and type(distance) in (int, float) and math.isfinite(distance)
-                 and config.min_range_m <= distance <= config.max_range_m)
+                 and config.accepts_range(distance))
         return (distance, age) if valid else None
 
     def update(self, front, rear, now):

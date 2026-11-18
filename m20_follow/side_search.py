@@ -46,7 +46,7 @@ class SideSearch:
     def geometry(now, c):
         return (c.get("phase") in ("front", "front_candidate", "ambiguous")
                 and finite(c.get("pair_at")) and 0 <= now-c["pair_at"] <= .3
-                and all(finite(c.get(k)) and .5 < c[k] <= 4
+                and all(finite(c.get(k)) and .5 < c[k]
                         for k in ("A_distance_m", "B_distance_m")))
 
     def step(self, now, yaw, c, reason):

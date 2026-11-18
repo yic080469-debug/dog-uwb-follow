@@ -1,0 +1,51 @@
+{
+  "deployed_utc": "2026-11-18T03:34:10.292557+00:00",
+  "image": "sha256:9f3867fe6aba3665e20523b94b2666101d4bc3ac5dc64754b7381595eb2f0fa0",
+  "tag": "m20-uwb-humble:unlimited-range-20261118",
+  "previous_image": "sha256:b7378b4513dbd1751858288ba70fdf21166d463dd65007d2167dba14813df556",
+  "maximum_distance_limit": null,
+  "minimum_anchor_range_m": 0.2,
+  "near_stop_m": 0.5,
+  "angle_guards_unchanged": true,
+  "freshness_jump_emergency_guards_unchanged": true,
+  "tests": "236 local and 236 candidate tests passed; candidate smoke passed",
+  "source_sha256": {
+    "uwb_follow/config.py": "5347e1fe2862150e2c62099358e22bd33d92eca8183f24faccebd73b2586b8eb",
+    "uwb_follow/geometry.py": "ea1f7d20eb0df6427361b9660734233366508d05b7bc989ed46fa7bfe1ddbd09",
+    "uwb_follow/runtime.py": "09a545530d236c14d53f6903aefc8d2461023dfab71d9d9a71ed6fed2a0f3940",
+    "m20_follow/front_rear.py": "1890017d7c1f7eab35612f57ff725187d8420856580b2cd554b4d7f440b3497a",
+    "m20_follow/straight_test.py": "4f4e48a18e591429f557fd593d1c8b445313986e8714f7fa4a7ac1c8f03aafab",
+    "m20_follow/side_search.py": "1ddfb481b9717a9e9062b0b280e3f4a4a97aedb656533e2e9a980413b83e5706",
+    "m20_follow/rear_turn.py": "de61c05235631c8d2ad9ecfa29cc6a1928578716d6fa993d5fec21752d63078d",
+    "m20_follow/turn_forward.py": "a5fea165fd4e9379ac37dfc2ea9ddbfb24ff3828079464f02b2b6f485750ca92",
+    "m20_follow/tracking_continuity.py": "cf995194a40ef29274e7776e2cee59a310504c20faed75fa34b0294def5b3506",
+    "m20_follow/ros_node.py": "f0908e7f7734f7623b774d09ef71e4cae8f30b518f6af105da36a598fb832437"
+  },
+  "config_sha256": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+  "preserved_state_sha256": {
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "follow_mode": {
+    "selected": "assist",
+    "requested_mode": 2,
+    "actual_mode": 0,
+    "confirmed": false,
+    "obstacle_avoidance": "factory_assist"
+  },
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "test_active": false,
+  "robot_backup_files_created": false,
+  "physical_far_range_tracking_tested": false
+}

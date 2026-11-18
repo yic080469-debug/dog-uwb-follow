@@ -31,7 +31,7 @@ class TrackingContinuity:
         # confidence was established, but never a range jump or stale sample.
         b_usable = b_reason in (None, "test_target_settling")
         valid_b = (b_usable and finite(b_at) and finite(distance)
-                   and .5 < distance <= 4 and finite(bearing) and abs(bearing) <= 45)
+                   and .5 < distance and finite(bearing) and abs(bearing) <= 45)
         previous = self.previous_b
         continuous = (valid_b and previous is not None and 0 <= b_at-previous[0] <= .3
                       and abs(distance-previous[1]) <= .15+1.5*(b_at-previous[0]))

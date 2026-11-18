@@ -144,7 +144,7 @@ class StraightTest:
             self.stable_since = self.previous_sample = None
             self.range_since = self.range_candidate = None
             return "test_tag_unavailable", None
-        if not (.5 <= d <= 4.0 and abs(az) <= TEST_MAX_BEARING_DEG and abs(el) <= 60):
+        if not (.5 <= d and abs(az) <= TEST_MAX_BEARING_DEG and abs(el) <= 60):
             self.stable_since = self.previous_sample = None
             self.range_since = self.range_candidate = None
             return "test_target_outside_corridor", d

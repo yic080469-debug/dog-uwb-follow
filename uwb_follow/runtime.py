@@ -781,7 +781,7 @@ class ShadowRuntime:
                 if all(math.isfinite(v) for v in (distance, azimuth, elevation)):
                     adjusted = {"distance_m": _round(distance), "azimuth_deg": _round(azimuth),
                                 "elevation_deg": _round(elevation),
-                                "range_valid": 0 < view.distance_m and 0 < distance and anchor.min_range_m <= distance <= anchor.max_range_m,
+                                "range_valid": 0 < view.distance_m and anchor.accepts_range(distance),
                                 "before_angle_table": True}
             anchors[name] = {
                 "port": view.port,

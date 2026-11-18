@@ -44,10 +44,15 @@ class AnchorConfig:
     reliable_azimuth_deg: float
     limit_azimuth_deg: float
     min_range_m: float
-    max_range_m: float
+    max_range_m: float | None
     azimuth_calibration: tuple[tuple[float, float], ...] = ()
     max_abs_elevation_deg: float = 45.0
     distance_offset_m: float = 0.0
+
+    def accepts_range(self, distance: float) -> bool:
+        """A null upper bound disables only the maximum-distance gate."""
+        return (math.isfinite(distance) and distance > 0 and distance >= self.min_range_m
+                and (self.max_range_m is None or distance <= self.max_range_m))
 
 
 @dataclass(frozen=True)
@@ -217,8 +222,9 @@ def _anchor(name: str, node: Any) -> AnchorConfig:
     if reliable > limit:
         raise ConfigError(f"{where}.reliable_azimuth_deg must be <= limit_azimuth_deg")
     min_range = _number(raw, "min_range_m", where, minimum=0.0)
-    max_range = _number(raw, "max_range_m", where, minimum=0.01)
-    if min_range >= max_range:
+    max_range = (None if raw.get("max_range_m") is None and "max_range_m" in raw
+                 else _number(raw, "max_range_m", where, minimum=0.01))
+    if max_range is not None and min_range >= max_range:
         raise ConfigError(f"{where}.min_range_m must be < max_range_m")
     return AnchorConfig(
         name=name,

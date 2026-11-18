@@ -109,6 +109,8 @@ def rotation_matrix(yaw_deg: float, pitch_deg: float, roll_deg: float) -> tuple[
 
 
 def _range_quality(distance_m: float, anchor: AnchorConfig) -> float:
+    if anchor.max_range_m is None:
+        return 1.0
     span = anchor.max_range_m - anchor.min_range_m
     if span <= 0.0:
         return 0.5
@@ -174,7 +176,7 @@ def observation_to_body(
         return _invalid_fix(observation, "non_finite")
     if abs(elevation_deg) > anchor.max_abs_elevation_deg:
         return _invalid_fix(observation, "elevation_out_of_range")
-    if distance <= 0 or distance < anchor.min_range_m or distance > anchor.max_range_m:
+    if not anchor.accepts_range(distance):
         return _invalid_fix(observation, "range_out_of_range")
 
     if anchor.azimuth_calibration:

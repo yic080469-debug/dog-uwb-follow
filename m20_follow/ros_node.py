@@ -223,7 +223,7 @@ class FollowerNode(Node):
         if self.straight.active and (self.straight.side_search.detail or self.straight.rear_turn.detail):
             target_ok = (context.get("pair_at") is not None
                          and 0 <= now-context["pair_at"] <= .3
-                         and all(type(context.get(k)) in (int, float) and .5 < context[k] <= 4
+                         and all(type(context.get(k)) in (int, float) and math.isfinite(context[k]) and .5 < context[k]
                                  for k in ("A_distance_m", "B_distance_m")))
         blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
                                       follow_mode=self.follow_mode.value)
