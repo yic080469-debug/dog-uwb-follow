@@ -1,0 +1,50 @@
+{
+  "release": "https://github.com/yic080469-debug/dog-uwb-follow/releases/tag/8771-history-archive-20261117",
+  "private_repository": true,
+  "commit": "b3f07d1f1affeb4921148b03f492f07a54e8511a",
+  "bundle_sha256": "b96db591436f494f1c02a7d9e847d1ef270145c7aa664482f38966908cde334d",
+  "verified_assets": [
+    {
+      "name": "8771-history-20261117.zip.part01",
+      "size": 67108864,
+      "sha256": "e86c9062d6f9d98e3bdde59dc66c07a5a719822877a532ea75fb6ef98171698e",
+      "asset_id": 758567143,
+      "verification": "GitHub server-computed SHA-256"
+    },
+    {
+      "name": "8771-history-20261117.zip.part02",
+      "size": 67108864,
+      "sha256": "aa817f1a4e4e79de21972feecd58ba917fc541f4c04cc373d9d2c2d25cc3b165",
+      "asset_id": 758569771,
+      "verification": "GitHub server-computed SHA-256"
+    },
+    {
+      "name": "8771-history-20261117.zip.part03",
+      "size": 67108864,
+      "sha256": "e4c158b10965cb4bffce717f5aa01dc8c1bb569e4071565e79e4b4b048ff4d96",
+      "asset_id": 758572847,
+      "verification": "GitHub server-computed SHA-256"
+    },
+    {
+      "name": "8771-history-20261117.zip.part04",
+      "size": 67108864,
+      "sha256": "7e674ac81b6c213e18f8b0a8183e35084fd5c1d6a1c8738786e2f7bb55538eb0",
+      "asset_id": 758575636,
+      "verification": "GitHub server-computed SHA-256"
+    },
+    {
+      "name": "8771-history-20261117.zip.part05",
+      "size": 67108864,
+      "sha256": "469316e2a5bdb6a4cfafbd73d6b270f81a4b6c345d7170e533b8762c3b6d4ef9",
+      "asset_id": 758579120,
+      "verification": "GitHub server-computed SHA-256"
+    },
+    {
+      "name": "8771-history-20261117.zip.part06",
+      "size": 58326089,
+      "sha256": "aacf8931ca8a828d5ff92d47f61751e4d9fe99e20a6a8dac44eafb0c99f263ab",
+      "asset_id": 758607090,
+      "verification": "GitHub server-computed SHA-256"
+    }
+  ]
+}

@@ -23,7 +23,7 @@
 | `Dockerfile`、`compose.yaml` | 适配当前独立仓库目录的重建文件 |
 | `tests/` | 容器内既有测试、近期修复的相关回归测试和冒烟检查 |
 
-没有上传SSH密码、GitHub凭据、历史大镜像、运行日志或Python缓存。仓库不是完整Docker镜像归档；从源码重建时需要ROS基础镜像和软件包源。
+没有上传SSH密码或GitHub凭据。当前源码位于仓库根目录；历史大镜像、历史日志和缓存的完整原始文件保存在私有Release分卷中。从源码重建时需要ROS基础镜像和软件包源。
 
 ## 当前跟随逻辑
 
@@ -58,7 +58,7 @@ docker compose -f compose.yaml up -d --no-build
 
 以上是恢复部署操作，不是备份操作。本次Git备份没有在狗端执行这些命令。恢复前应停止同名旧服务并确认底盘静止；该配置保留自动跟随许可，部署后满足定位及就绪条件会自动开始跟随。
 
-源码重建会生成新的镜像ID，不保证与原镜像逐字节一致；原运行镜像ID和原Compose保留在部署清单中，狗端历史回退镜像仍保留。
+源码重建会生成新的镜像ID，不保证与原镜像逐字节一致；原运行镜像ID和原Compose保留在部署清单中，旧版完整镜像已归档至私有Release，可按history/README.md恢复。
 
 ## 2026-11-17 模式选择
 
@@ -73,8 +73,8 @@ python -m pytest -q tests/test_follow_mode.py tests/test_mode_web.py tests/test_
 node tests/check_mode_web.cjs
 ```
 
-已于2026年11月17日15:05（香港时间）部署到狗端，运行镜像`m20-uwb-humble:selectable-mode-20261117`。部署记录见`deployment/SELECTABLE_MODE_DEPLOYED.json`，备份保存在`/home/cat/uwb8771-releases/selectable-mode-20261117/backup`。两个容器正常、Web健康、重启次数为零；源码哈希与候选一致，原配置和持久停止状态保持。上线时默认选择辅助模式、等待手环，未主动发送实机运动或切换模式指令。原始清单哈希对应基线，新增修改应以Git提交及本次部署记录为准。
+已于2026年11月17日15:05（香港时间）部署到狗端，运行镜像`m20-uwb-humble:selectable-mode-20261117`。部署记录见`deployment/SELECTABLE_MODE_DEPLOYED.json`，部署时生成的备份原位于`/home/cat/uwb8771-releases/selectable-mode-20261117/backup`，现已完整归档至私有Release。两个容器正常、Web健康、重启次数为零；源码哈希与候选一致，原配置和持久停止状态保持。上线时默认选择辅助模式、等待手环，未主动发送实机运动或切换模式指令。原始清单哈希对应基线，新增修改应以Git提交及本次部署记录为准。
 
 ## 最终版与历史备份归档
 
-用户确认当前8771为最终版，Git标签`final-8771-20261117`。最终版源码在仓库根目录，实际狗端Compose和持久状态快照位于`deployment/compose.final.yaml`、`deployment/final-follow_mode.json`和`deployment/final-stop.json`。历史备份移交私有仓库，源码见`history/`，完整镜像包见私有Release `8771-history-archive-20261117`，恢复方式见`history/README.md`。只有完成远端校验后才清理狗端备份；以后不再在狗端新增备份。
+用户确认当前8771为最终版，Git标签`final-8771-20261117`。最终版源码在仓库根目录，实际狗端Compose和持久状态快照位于`deployment/compose.final.yaml`、`deployment/final-follow_mode.json`和`deployment/final-stop.json`。历史备份移交私有仓库，源码见`history/`，完整镜像包见私有Release `8771-history-archive-20261117`，恢复方式见`history/README.md`。2026年11月18日已确认Git提交及6个Release附件完整，附件SHA-256全部匹配；本地恢复并校验了全部2567个原始文件。随后从狗端删除30个历史目录、22个散落备份文件（目录内合计2567个原始文件、4039861201字节）及75个无容器使用的旧8771镜像标签。清理前再次逐文件核对归档哈希，清理后确认最终版两个容器未重启、运行文件未改变、8771状态新鲜。上传和清理凭据见deployment/HISTORY_RELEASE_VERIFIED.json及deployment/HISTORY_CLEANUP_20261118.json；以后不再在狗端新增备份。

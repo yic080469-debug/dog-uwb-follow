@@ -1,0 +1,865 @@
+{
+  "completed_utc": "2026-11-18T01:51:50.556064+00:00",
+  "release": "https://github.com/yic080469-debug/dog-uwb-follow/releases/tag/8771-history-archive-20261117",
+  "removed_directories": [
+    "/home/cat/uwb-align-fix-20261110-170845",
+    "/home/cat/uwb-api-20261110-185610",
+    "/home/cat/uwb-catchup-20261110-191311",
+    "/home/cat/uwb-continuous-axes-20261109-151704",
+    "/home/cat/uwb-dual-range-20261110-072203",
+    "/home/cat/uwb-elevation60-20261109",
+    "/home/cat/uwb-fast-side-20261110-172643",
+    "/home/cat/uwb-flicker-fix-20261109",
+    "/home/cat/uwb-follow60-20261109",
+    "/home/cat/uwb-full-turn-20261110-163815",
+    "/home/cat/uwb-local-speed-20261110-173824",
+    "/home/cat/uwb-min60-20261110-183715",
+    "/home/cat/uwb-near-turn-20261109-145042",
+    "/home/cat/uwb-no-hold-distance-20261109-151119",
+    "/home/cat/uwb-proximity-20261109-152500",
+    "/home/cat/uwb-rear-turn-20261110-073332",
+    "/home/cat/uwb-rear90-20261110-184735",
+    "/home/cat/uwb-side-align-20261110-175143",
+    "/home/cat/uwb-side-search-20261110-165413",
+    "/home/cat/uwb-speed-feedback-20261109-150205",
+    "/home/cat/uwb-start45-20261110-192341",
+    "/home/cat/uwb-start60-20261110-184104",
+    "/home/cat/uwb-steering-test-20261109",
+    "/home/cat/uwb-straight-test-20261109",
+    "/home/cat/uwb-turn-opt-20261110-155907",
+    "/home/cat/uwb-turn15-20261110-192930",
+    "/home/cat/uwb-web-session-20261110",
+    "/home/cat/uwb-yaw50-20261109",
+    "/home/cat/uwb8771-releases",
+    "/home/cat/uwb8771-work-20261116"
+  ],
+  "removed_files": [
+    "/home/cat/b-reference-update.tar.gz",
+    "/home/cat/elevation60.tar.gz",
+    "/home/cat/flicker-fix.tar.gz",
+    "/home/cat/follow-v2-20261109.tar.gz",
+    "/home/cat/follow-v2-update.tar.gz",
+    "/home/cat/follow-web.tar.gz",
+    "/home/cat/follow60.tar.gz",
+    "/home/cat/steering-test-source.tar.gz",
+    "/home/cat/straight-test-source.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-b-reference-20261109-170815.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-elevation60-20261109-200152.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-flicker-20261109-195658.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-follow60-20261109-203938.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-near-turn-145042.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-speed-feedback-150205.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-steering-log-20261109-185439.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-straight-test-20261109-184130.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/before-yaw50-20261109-204605.tar.gz",
+    "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow/compose.ros.yaml.bak-autostart-20261112-104554",
+    "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow/rollback_8771.py",
+    "/home/cat/uwb-follow-v2-20261109/robot/uwb_follow/rollback_continuity.py",
+    "/home/cat/yaw50.tar.gz"
+  ],
+  "historical_files_removed": 2567,
+  "file_bytes_removed": 4039861201,
+  "old_image_tags": [
+    {
+      "tag": "m20-uwb-humble:b-reference-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:b-reference-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-straight-20261109-184130",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-straight-20261109-184130\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-bearing70-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-bearing70-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:yaw50",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:yaw50\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-wide-angle-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-wide-angle-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:api-20261110-185610",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:api-20261110-185610\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-catchup-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-catchup-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-full-turn",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-full-turn\n"
+    },
+    {
+      "tag": "m20-uwb-humble:turn-opt-155909",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:turn-opt-155909\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-turn15-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-turn15-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:start45-20261110-192341",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:start45-20261110-192341\n"
+    },
+    {
+      "tag": "m20-uwb-humble:min60-20261110-183715",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:min60-20261110-183715\nDeleted: sha256:3fb6e0299efdb59377dbebf46bda4c76fc38ab4d030b5eb97b96f87fed85cb21\nDeleted: sha256:05a7a9d33a9b22c5376779b89bcc848d2db0ef871afba44c03ebe093b27d8700\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-follow60",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-follow60\n"
+    },
+    {
+      "tag": "m20-uwb-humble:elevation60",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:elevation60\n"
+    },
+    {
+      "tag": "m20-uwb-humble:near-turn-145042",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:near-turn-145042\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-speed-feedback-150205",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-speed-feedback-150205\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-continuous-axes-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-continuous-axes-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:speed-feedback-150205",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:speed-feedback-150205\n"
+    },
+    {
+      "tag": "m20-uwb-humble:follow-chain-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:follow-chain-20261115\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rollback-before-rotation-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rollback-before-rotation-20261115\nDeleted: sha256:4fd2029d9453a79c51663e7aeff56995fdbe7f3ad6465cf940d6fb11e0a1db7b\nDeleted: sha256:e9201c5a39eb5c345a53f25f4b4da8cc946653f8ed54fcf2cdd516e73bc7da90\nDeleted: sha256:b235f19496447c4da77f8c04e64c16b0b5ec0ff2a91b2346793b4c7681715d92\nDeleted: sha256:5c37c55c5fdcac2b2b277040761470eaa6745b84538b769119b2bc859d3a31e0\nDeleted: sha256:9a0442e6a5f101fed7b8b00bd0da77aa51be4a96ee7ad7437cc01b7d140ae401\nDeleted: sha256:26786eb8153e3a3e0fa0318f1c321c3851e4d8a886d322884ef6d610dddf1eaf\nDeleted: sha256:877b61d89a4acd15b2816aa7704ad3fd50688dfd951f36e3225080573f847aea\nDeleted: sha256:0976b657bdcf9fae3a44097b0f323ef0fd70c805699f429315d93540da55f12b\nDeleted: sha256:f549b2c34a650b8c8dbd7543bc497f4c87f2ab045019bc64d31e8a019a2fa5ef\nDeleted: sha256:43bc228f8259ddd165b30fe89db97687d8de85ec4d5f9c89fc09e8d84a3298ed\nDeleted: sha256:15b94ac87ee24e2ac17bc068c16b7f78b6e4c37eae81e0c2c146d2ebd45c72bc\nDeleted: sha256:da6b55facee5bad96db6fa51ceb3231dc216f65b0ac60ce6bc00b14426c70c29\nDeleted: sha256:a7cea21066973f497c8e2b1d0bccd20cf1439f421676deb32c3b3edf3e19a179\n"
+    },
+    {
+      "tag": "m20-uwb-humble:0.1.0",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:0.1.0\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rollback-before-auto-20261112",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rollback-before-auto-20261112\n"
+    },
+    {
+      "tag": "m20-uwb-humble:turn15-20261110-192930",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:turn15-20261110-192930\n"
+    },
+    {
+      "tag": "m20-uwb-humble:turn-forward10-20261116",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:turn-forward10-20261116\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-turn-opt",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-turn-opt\n"
+    },
+    {
+      "tag": "m20-uwb-humble:web-session-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:web-session-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-near-turn-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-near-turn-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:wide-angle-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:wide-angle-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:continuous-axes-151704",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:continuous-axes-151704\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-proximity-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-proximity-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-start45-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-start45-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:catchup-20261110-191311",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:catchup-20261110-191311\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-web-session-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-web-session-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rear-turn-073332",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rear-turn-073332\n"
+    },
+    {
+      "tag": "m20-uwb-humble:align-fix-170847",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:align-fix-170847\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-fast-side-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-fast-side-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:full-turn-163817",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:full-turn-163817\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-side-search",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-side-search\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-continuous-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-continuous-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-dual-range-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-dual-range-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:proximity-152500",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:proximity-152500\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-side-align-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-side-align-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:local-speed-20261110-173824",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:local-speed-20261110-173824\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-local-speed-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-local-speed-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:fast-side-20261110-172643",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:fast-side-20261110-172643\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-steering-20261109-185439",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-steering-20261109-185439\n"
+    },
+    {
+      "tag": "m20-uwb-humble:straight-test-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:straight-test-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:auto-recovery-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:auto-recovery-20261115\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rollback-before-follow-chain-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rollback-before-follow-chain-20261115\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-b-reference-20261109-170815",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-b-reference-20261109-170815\nDeleted: sha256:9fbaf4a43c563d2d5c3a3ef194bebdaa62301f61dd0e3bfd38132bdd3d550e6f\nDeleted: sha256:694769850c7091ce5b03f4c0c5b83a6a55d5ec9dc588ee2a5f1cb30852731d41\nDeleted: sha256:1c91fd55c27ce5ac05b0a085d216d1aca226f32af78b589af04e33d9052c3177\nDeleted: sha256:a3aff2f179c2eb5ee18fd980cbcd498d1a23be1b9c5c7661980dbbcc743fda23\nDeleted: sha256:3eaa44ec351edbf510b7883cf09fe023a8236465d1467391907aa01a3c598998\nDeleted: sha256:24073b3da2bda4a94caecf7f61e8e14345520bce64954aa8584bd58e9b4fa92b\nDeleted: sha256:52dbf95675ca0dd5dc80a449c8b1bc0ee439555918f540fff67c6351514461da\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-range-recovery-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-range-recovery-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-align-fix",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-align-fix\n"
+    },
+    {
+      "tag": "m20-uwb-humble:side-search-165414",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:side-search-165414\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-rear90-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-rear90-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:start60-20261110-184104",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:start60-20261110-184104\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-yaw50",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-yaw50\n"
+    },
+    {
+      "tag": "m20-uwb-humble:follow60",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:follow60\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-api-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-api-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rear90-20261110-184735",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rear90-20261110-184735\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-elevation60",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-elevation60\n"
+    },
+    {
+      "tag": "m20-uwb-humble:flicker-fix",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:flicker-fix\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rotation-fix-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rotation-fix-20261115\nDeleted: sha256:dfbd72c223b78fe6188b175ecaffaaff01c9d611cdd9b4862ea88a3d47314ade\nDeleted: sha256:3e54702f8418b35c65ad02355a62c75bb8b33bf0d556d0d5944570984630cf2a\nDeleted: sha256:3052e5f8445488336ab293df507a71033b8a2c6c94043f534140fb0c73ed01f0\nDeleted: sha256:77b992a5f3174619b8811494ab78130dd37ff0f14fafbdf0d1693260a299b97d\nDeleted: sha256:4cc80dc3b97910cdb2617676950c5b8693bce040c4801dd366b6211bff5b91be\nDeleted: sha256:74ea5b5223b8611bc558301e2e3b4420ec92c0d1057fa110e79f5298a859f6ca\nDeleted: sha256:039da5d98b00022174ebc7a91566cd4a609c188a07113c35d84b0992f3eea492\nDeleted: sha256:3988d9f04b5ee10c42d847bef9175400cb9e88a1c352d1e63432421f7035c438\nDeleted: sha256:0b8ef9d35afa4242b682c42f7e3ffa8dbd679d29355fb415a5285d94aa77fa13\nDeleted: sha256:043b0253a77ac25504167e1dfd392bb4f6bdb461aed7beeeabe64ff2204af25c\nDeleted: sha256:89a5c53142f1a5cb1ed7a0f0a20caede3736429d21248353fe2b2a63e6491c65\nDeleted: sha256:1463b9100a34b9791afd4f6206a6b57b8f0b2938a8a386297952316e1ca6e858\nDeleted: sha256:9600b421508a4e879e71ab92405d39f836257b08d89acfd35fce78463d72759f\nDeleted: sha256:8b8ffb35e920a748333d7f2c531cad7bb2106093b33daecf38a5e740e75609fa\nDeleted: sha256:bda0a8f319769dbdfe793d3d4b6dfc1bf90c3db6e7199fa95f5564d444a60ff5\n"
+    },
+    {
+      "tag": "m20-uwb-humble:combined-axes-20261116",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:combined-axes-20261116\n"
+    },
+    {
+      "tag": "m20-uwb-humble:dual-range-072203",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:dual-range-072203\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-rear-turn-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-rear-turn-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:pre-target-wait-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:pre-target-wait-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:auto-20261112",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:auto-20261112\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rollback-before-continuity-20261112",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rollback-before-continuity-20261112\n"
+    },
+    {
+      "tag": "m20-uwb-humble:continuity-20261112",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:continuity-20261112\n"
+    },
+    {
+      "tag": "m20-uwb-humble:rollback-before-auto-recovery-20261115",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:rollback-before-auto-recovery-20261115\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-start60-20261110",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-start60-20261110\n"
+    },
+    {
+      "tag": "m20-uwb-humble:side-align-20261110-175143",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:side-align-20261110-175143\n"
+    },
+    {
+      "tag": "m20-uwb-humble:before-flicker-fix",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:before-flicker-fix\n"
+    },
+    {
+      "tag": "m20-uwb-humble:steering-log-20261109",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:steering-log-20261109\n"
+    },
+    {
+      "tag": "m20-uwb-humble:auto-recovery-fix-20261116",
+      "removed": true,
+      "detail": "Untagged: m20-uwb-humble:auto-recovery-fix-20261116\n"
+    }
+  ],
+  "image_inventory_before": [
+    {
+      "Id": "sha256:060ca8332006e901b33a5535e008eb087c396fe68b67f5c987c6b8dbf2be5b5f",
+      "Parent": "sha256:1cd5f92c8c7673bb920640affb43fe6e0148293ac4cf2bbd9d21247bc93105c0",
+      "RepoTags": [
+        "m20-uwb-humble:b-reference-20261109",
+        "m20-uwb-humble:before-straight-20261109-184130"
+      ],
+      "Created": "2026-11-09T09:08:20.385388265Z",
+      "Size": 763197892
+    },
+    {
+      "Id": "sha256:0f5a0f22d8ac7e87e1a906864cf2d1f08e70fee74f9787997398e0e308ef3649",
+      "Parent": "sha256:dafdfc597fd08694e087cf1f5f57e97e66b48ac45572da70e472af4b8c96eb22",
+      "RepoTags": [
+        "m20-uwb-humble:pre-bearing70-20261109",
+        "m20-uwb-humble:yaw50"
+      ],
+      "Created": "2026-11-09T12:44:37.984210502Z",
+      "Size": 764789637
+    },
+    {
+      "Id": "sha256:14e714eb3bc728b2dbd500562295c279e6d34e6bff79ba73ef9188c207557014",
+      "Parent": "sha256:f50fde015dd95542348712c99025eaa20bcb2c47e9cb13161fa3891d9541992c",
+      "RepoTags": [
+        "m20-uwb-humble:pre-wide-angle-20261109"
+      ],
+      "Created": "2026-11-09T13:49:46.547975847Z",
+      "Size": 765190219
+    },
+    {
+      "Id": "sha256:16f88561eb62e6493ea562b2e855f6657dbd9aff6e446dffe9a0a963c8d34900",
+      "Parent": "sha256:d1340fdb5adf690417d8e94c67e166bf27b8dcae50103b5d05606c83d5689f4b",
+      "RepoTags": [
+        "m20-uwb-humble:api-20261110-185610",
+        "m20-uwb-humble:before-catchup-20261110"
+      ],
+      "Created": "2026-11-10T10:56:11.399898863Z",
+      "Size": 767379869
+    },
+    {
+      "Id": "sha256:1fe9f18d6c1bc096e84910227aa3ad3231aaf030ccea857a3c9f125b98287a05",
+      "Parent": "sha256:54caa98257fd894acc3a6d91290c88ff0c66bbf1524f7986b4de522b2189e22c",
+      "RepoTags": [
+        "m20-uwb-humble:pre-full-turn",
+        "m20-uwb-humble:turn-opt-155909"
+      ],
+      "Created": "2026-11-10T08:02:04.930316889Z",
+      "Size": 766111185
+    },
+    {
+      "Id": "sha256:2695137e769d501a770fc18a36cd7387171e28695804f08fb5ad4ef78bd6ed36",
+      "Parent": "sha256:6730455ea37d8e38e63d2efc8acf85b01cfcab39ff48763020a9dc3555f6235c",
+      "RepoTags": [
+        "m20-uwb-humble:before-turn15-20261110",
+        "m20-uwb-humble:start45-20261110-192341"
+      ],
+      "Created": "2026-11-10T11:23:43.25647458Z",
+      "Size": 767692919
+    },
+    {
+      "Id": "sha256:3fb6e0299efdb59377dbebf46bda4c76fc38ab4d030b5eb97b96f87fed85cb21",
+      "Parent": "sha256:fbe9b354076d85969d15501573e7c9ea2ecd8ab7552e4d2ce1ee058fde2f20a5",
+      "RepoTags": [
+        "m20-uwb-humble:min60-20261110-183715"
+      ],
+      "Created": "2026-11-10T10:37:17.359658909Z",
+      "Size": 767081914
+    },
+    {
+      "Id": "sha256:47f2e205264b407b501999e3c894b6efd2bc30037d89491bd48da132345425fc",
+      "Parent": "sha256:0e09c536cbe72a711810507cb75ff809cd74873f1f1061400c83eceef7b50b50",
+      "RepoTags": [
+        "m20-uwb-humble:before-follow60",
+        "m20-uwb-humble:elevation60"
+      ],
+      "Created": "2026-11-09T12:01:07.125187584Z",
+      "Size": 764074439
+    },
+    {
+      "Id": "sha256:48cd039ff532071e8492cde28e4f76200415724e861de19dc2b69a6b33d4e340",
+      "Parent": "sha256:56ac0dfaaccc3711d90590528a0b3ee51e3f6a8f97fc2afe217b853335f66ce3",
+      "RepoTags": [
+        "m20-uwb-humble:near-turn-145042",
+        "m20-uwb-humble:pre-speed-feedback-150205"
+      ],
+      "Created": "2026-11-09T14:51:50.044496188Z",
+      "Size": 765400492
+    },
+    {
+      "Id": "sha256:4e799e35c53427a681561b8de69da28d988c6ad030a7e25336234f1acb61df74",
+      "Parent": "sha256:48cd039ff532071e8492cde28e4f76200415724e861de19dc2b69a6b33d4e340",
+      "RepoTags": [
+        "m20-uwb-humble:pre-continuous-axes-20261109",
+        "m20-uwb-humble:speed-feedback-150205"
+      ],
+      "Created": "2026-11-09T15:03:38.301498166Z",
+      "Size": 765507498
+    },
+    {
+      "Id": "sha256:4fd2029d9453a79c51663e7aeff56995fdbe7f3ad6465cf940d6fb11e0a1db7b",
+      "Parent": "sha256:e9201c5a39eb5c345a53f25f4b4da8cc946653f8ed54fcf2cdd516e73bc7da90",
+      "RepoTags": [
+        "m20-uwb-humble:follow-chain-20261115",
+        "m20-uwb-humble:rollback-before-rotation-20261115"
+      ],
+      "Created": "2026-11-15T08:50:00.787894398Z",
+      "Size": 768183715
+    },
+    {
+      "Id": "sha256:513c161ad71b133c339e6748a98daca4b12cee9bb8d7d85c9618465570eaa539",
+      "Parent": "sha256:2695137e769d501a770fc18a36cd7387171e28695804f08fb5ad4ef78bd6ed36",
+      "RepoTags": [
+        "m20-uwb-humble:0.1.0",
+        "m20-uwb-humble:rollback-before-auto-20261112",
+        "m20-uwb-humble:turn15-20261110-192930"
+      ],
+      "Created": "2026-11-10T11:29:32.1579637Z",
+      "Size": 767849801
+    },
+    {
+      "Id": "sha256:52b1c3af74f2bf6057a238e5314b4cf2de67627b6e541ae46a113fbd7fee36cb",
+      "Parent": "sha256:9062a6a2e7fd0124e3f6d712d4914029d23a9260d4c2e3a82a01f3199dbc592a",
+      "RepoTags": [
+        "m20-uwb-humble:turn-forward10-20261116"
+      ],
+      "Created": "2026-11-16T06:44:16.522565579Z",
+      "Size": 768267358
+    },
+    {
+      "Id": "sha256:54caa98257fd894acc3a6d91290c88ff0c66bbf1524f7986b4de522b2189e22c",
+      "Parent": "sha256:6f67a311e3c116b896102c8123a1384065237bd8fa4c878228f5740490a78994",
+      "RepoTags": [
+        "m20-uwb-humble:pre-turn-opt",
+        "m20-uwb-humble:web-session-20261110"
+      ],
+      "Created": "2026-11-10T07:45:53.460420821Z",
+      "Size": 765986095
+    },
+    {
+      "Id": "sha256:56ac0dfaaccc3711d90590528a0b3ee51e3f6a8f97fc2afe217b853335f66ce3",
+      "Parent": "sha256:14e714eb3bc728b2dbd500562295c279e6d34e6bff79ba73ef9188c207557014",
+      "RepoTags": [
+        "m20-uwb-humble:pre-near-turn-20261109",
+        "m20-uwb-humble:wide-angle-20261109"
+      ],
+      "Created": "2026-11-09T14:05:32.810023985Z",
+      "Size": 765293700
+    },
+    {
+      "Id": "sha256:5ce6a4c45e1697266b5a2fff1643c0001f5d6a4b90b7fbe16ca0311df80fd132",
+      "Parent": "sha256:4e799e35c53427a681561b8de69da28d988c6ad030a7e25336234f1acb61df74",
+      "RepoTags": [
+        "m20-uwb-humble:continuous-axes-151704",
+        "m20-uwb-humble:pre-proximity-20261109"
+      ],
+      "Created": "2026-11-09T15:19:08.27360076Z",
+      "Size": 765613342
+    },
+    {
+      "Id": "sha256:6730455ea37d8e38e63d2efc8acf85b01cfcab39ff48763020a9dc3555f6235c",
+      "Parent": "sha256:16f88561eb62e6493ea562b2e855f6657dbd9aff6e446dffe9a0a963c8d34900",
+      "RepoTags": [
+        "m20-uwb-humble:before-start45-20261110",
+        "m20-uwb-humble:catchup-20261110-191311"
+      ],
+      "Created": "2026-11-10T11:13:12.5254176Z",
+      "Size": 767536350
+    },
+    {
+      "Id": "sha256:6f67a311e3c116b896102c8123a1384065237bd8fa4c878228f5740490a78994",
+      "Parent": "sha256:f28d5e7928ad21b47b43b49c211a033c3e56b150f0594ae909a407b889fbe526",
+      "RepoTags": [
+        "m20-uwb-humble:pre-web-session-20261110",
+        "m20-uwb-humble:rear-turn-073332"
+      ],
+      "Created": "2026-11-10T07:38:04.716801902Z",
+      "Size": 765951122
+    },
+    {
+      "Id": "sha256:7c46d7d9e528544a2089b5daca8f3c2446fb97fb3b05d2683fd1898af960bb9f",
+      "Parent": "sha256:b5eb89eca69a162b6727294a57521a064c4b40722bc99f0d4fc6051e35d7e27b",
+      "RepoTags": [
+        "m20-uwb-humble:align-fix-170847",
+        "m20-uwb-humble:before-fast-side-20261110"
+      ],
+      "Created": "2026-11-10T09:11:18.376046074Z",
+      "Size": 766509988
+    },
+    {
+      "Id": "sha256:8ca96a43d4945993120fb2e62a1d76d15d029743580f1a90719b59b19bb14643",
+      "Parent": "sha256:08cffacda1ccda92a2bbce841c17cb6bff8c7ed72fa88145c669a080b9f24bfb",
+      "RepoTags": [
+        "m20-uwb-humble:full-turn-163817",
+        "m20-uwb-humble:pre-side-search"
+      ],
+      "Created": "2026-11-10T08:40:03.392155912Z",
+      "Size": 766238298
+    },
+    {
+      "Id": "sha256:8e216d64954016f495226b462daa96dbca23eaf9644be9aab0a7c5e36ab44174",
+      "Parent": "sha256:b3748e50de55b56e064ac2fd2ee0abe90eefbb4cb098c706a09545e750d68c92",
+      "RepoTags": [
+        "m20-uwb-humble:pre-continuous-20261109"
+      ],
+      "Created": "2026-11-09T13:10:31.369982624Z",
+      "Size": 764985849
+    },
+    {
+      "Id": "sha256:8ecb3e52192df849cfc4da8de6e7c9202a51ce251475035c0160722d9e3ea113",
+      "Parent": "sha256:5ce6a4c45e1697266b5a2fff1643c0001f5d6a4b90b7fbe16ca0311df80fd132",
+      "RepoTags": [
+        "m20-uwb-humble:pre-dual-range-20261110",
+        "m20-uwb-humble:proximity-152500"
+      ],
+      "Created": "2026-11-09T15:26:06.257139205Z",
+      "Size": 765719490
+    },
+    {
+      "Id": "sha256:8f3a783339c1fd0b45086d7ee73f8248e11e3f25a79721d7aae325b59a31eb7b",
+      "Parent": "sha256:9206fb43275bc0ff3dcd2fff2e607da6a488fac640b9479c05a7653df0d604d3",
+      "RepoTags": [
+        "m20-uwb-humble:before-side-align-20261110",
+        "m20-uwb-humble:local-speed-20261110-173824"
+      ],
+      "Created": "2026-11-10T09:41:19.619593519Z",
+      "Size": 766793956
+    },
+    {
+      "Id": "sha256:9206fb43275bc0ff3dcd2fff2e607da6a488fac640b9479c05a7653df0d604d3",
+      "Parent": "sha256:7c46d7d9e528544a2089b5daca8f3c2446fb97fb3b05d2683fd1898af960bb9f",
+      "RepoTags": [
+        "m20-uwb-humble:before-local-speed-20261110",
+        "m20-uwb-humble:fast-side-20261110-172643"
+      ],
+      "Created": "2026-11-10T09:26:44.247494922Z",
+      "Size": 766650562
+    },
+    {
+      "Id": "sha256:956b32b541fa5c39bcf5399d68b849e0a69a3ff1efc707d7242e44e6d40fe03d",
+      "Parent": "sha256:060ca8332006e901b33a5535e008eb087c396fe68b67f5c987c6b8dbf2be5b5f",
+      "RepoTags": [
+        "m20-uwb-humble:before-steering-20261109-185439",
+        "m20-uwb-humble:straight-test-20261109"
+      ],
+      "Created": "2026-11-09T10:41:30.638420332Z",
+      "Size": 763278280
+    },
+    {
+      "Id": "sha256:9d45baba3e5456011052a83fe11ff980e764c8cd5c01a8c204d85ff47a1d6168",
+      "Parent": "sha256:9e63debeb49034b49f219f67b4ebe5f525378eaea5a8cba8f1e0c787b00ee993",
+      "RepoTags": [
+        "m20-uwb-humble:auto-recovery-20261115",
+        "m20-uwb-humble:rollback-before-follow-chain-20261115"
+      ],
+      "Created": "2026-11-15T06:50:08.654763061Z",
+      "Size": 768140347
+    },
+    {
+      "Id": "sha256:9fbaf4a43c563d2d5c3a3ef194bebdaa62301f61dd0e3bfd38132bdd3d550e6f",
+      "Parent": "sha256:694769850c7091ce5b03f4c0c5b83a6a55d5ec9dc588ee2a5f1cb30852731d41",
+      "RepoTags": [
+        "m20-uwb-humble:before-b-reference-20261109-170815"
+      ],
+      "Created": "2026-11-09T08:25:26.196032746Z",
+      "Size": 763194821
+    },
+    {
+      "Id": "sha256:b3748e50de55b56e064ac2fd2ee0abe90eefbb4cb098c706a09545e750d68c92",
+      "Parent": "sha256:0f5a0f22d8ac7e87e1a906864cf2d1f08e70fee74f9787997398e0e308ef3649",
+      "RepoTags": [
+        "m20-uwb-humble:pre-range-recovery-20261109"
+      ],
+      "Created": "2026-11-09T12:59:26.215473055Z",
+      "Size": 764886079
+    },
+    {
+      "Id": "sha256:b5eb89eca69a162b6727294a57521a064c4b40722bc99f0d4fc6051e35d7e27b",
+      "Parent": "sha256:8ca96a43d4945993120fb2e62a1d76d15d029743580f1a90719b59b19bb14643",
+      "RepoTags": [
+        "m20-uwb-humble:pre-align-fix",
+        "m20-uwb-humble:side-search-165414"
+      ],
+      "Created": "2026-11-10T08:58:47.761821449Z",
+      "Size": 766373018
+    },
+    {
+      "Id": "sha256:b7378b4513dbd1751858288ba70fdf21166d463dd65007d2167dba14813df556",
+      "Parent": "sha256:5e8adbafafa5110f448820b63bde6bc79b0b7051efa89010aea1a939f3cc376e",
+      "RepoTags": [
+        "m20-uwb-humble:selectable-mode-20261117"
+      ],
+      "Created": "2026-11-17T07:04:35.495984Z",
+      "Size": 768402803
+    },
+    {
+      "Id": "sha256:b80acf5d4169a1d59fff900266ce757697e02c967e88a86c437d9a05b5aa2886",
+      "Parent": "sha256:fbe9b354076d85969d15501573e7c9ea2ecd8ab7552e4d2ce1ee058fde2f20a5",
+      "RepoTags": [
+        "m20-uwb-humble:before-rear90-20261110",
+        "m20-uwb-humble:start60-20261110-184104"
+      ],
+      "Created": "2026-11-10T10:42:25.718527651Z",
+      "Size": 767082252
+    },
+    {
+      "Id": "sha256:c40a54821e4bc790a88307c2f97eaa51d8c45e64ef9e852d66239c757d149886",
+      "Parent": "sha256:f115b1c3d0310cccd8d6815a7c63d7cbd21582a7a3c45595dad6ade91300c8a2",
+      "RepoTags": [
+        "m20-uwb-humble:before-yaw50",
+        "m20-uwb-humble:follow60"
+      ],
+      "Created": "2026-11-09T12:37:26.21214898Z",
+      "Size": 764429507
+    },
+    {
+      "Id": "sha256:d1340fdb5adf690417d8e94c67e166bf27b8dcae50103b5d05606c83d5689f4b",
+      "Parent": "sha256:b80acf5d4169a1d59fff900266ce757697e02c967e88a86c437d9a05b5aa2886",
+      "RepoTags": [
+        "m20-uwb-humble:before-api-20261110",
+        "m20-uwb-humble:rear90-20261110-184735"
+      ],
+      "Created": "2026-11-10T10:47:36.563263644Z",
+      "Size": 767226953
+    },
+    {
+      "Id": "sha256:d331889bf3688cac30e80c667728d4e554ccb866da63cfdf408ef317c4ed27c1",
+      "Parent": "sha256:9bd0bff7c3da9a0cdf343cf2e3adce7c61a73022bdd4357c51cb7bc4d211de1b",
+      "RepoTags": [
+        "m20-uwb-humble:before-elevation60",
+        "m20-uwb-humble:flicker-fix"
+      ],
+      "Created": "2026-11-09T11:55:55.288612452Z",
+      "Size": 763721793
+    },
+    {
+      "Id": "sha256:dfbd72c223b78fe6188b175ecaffaaff01c9d611cdd9b4862ea88a3d47314ade",
+      "Parent": "sha256:3e54702f8418b35c65ad02355a62c75bb8b33bf0d556d0d5944570984630cf2a",
+      "RepoTags": [
+        "m20-uwb-humble:rotation-fix-20261115"
+      ],
+      "Created": "2026-11-15T09:31:14.597681407Z",
+      "Size": 768197087
+    },
+    {
+      "Id": "sha256:eb7a789f44cbb8799e5cf20971411dd8e6bd1781aadfbe349a7e19691ce2be86",
+      "Parent": "sha256:e208e2ab80ac333279bf020e4a7c4232e62453fe1b8df93855081a5031799ae9",
+      "RepoTags": [
+        "m20-uwb-humble:combined-axes-20261116"
+      ],
+      "Created": "2026-11-16T06:30:11.176444537Z",
+      "Size": 768248165
+    },
+    {
+      "Id": "sha256:f28d5e7928ad21b47b43b49c211a033c3e56b150f0594ae909a407b889fbe526",
+      "Parent": "sha256:8ecb3e52192df849cfc4da8de6e7c9202a51ce251475035c0160722d9e3ea113",
+      "RepoTags": [
+        "m20-uwb-humble:dual-range-072203",
+        "m20-uwb-humble:pre-rear-turn-20261110"
+      ],
+      "Created": "2026-11-10T07:23:58.692642456Z",
+      "Size": 765830946
+    },
+    {
+      "Id": "sha256:f50fde015dd95542348712c99025eaa20bcb2c47e9cb13161fa3891d9541992c",
+      "Parent": "sha256:8e216d64954016f495226b462daa96dbca23eaf9644be9aab0a7c5e36ab44174",
+      "RepoTags": [
+        "m20-uwb-humble:pre-target-wait-20261109"
+      ],
+      "Created": "2026-11-09T13:29:46.4338446Z",
+      "Size": 765087281
+    },
+    {
+      "Id": "sha256:f54128573aa7d3d09218997399d017cb56309d9f4926b8718f24226296cb533f",
+      "Parent": "sha256:493a201643763f186097143744b4b6f62ac12b4a2b703d4bbcc124c43e720c17",
+      "RepoTags": [
+        "m20-uwb-humble:auto-20261112",
+        "m20-uwb-humble:rollback-before-continuity-20261112"
+      ],
+      "Created": "2026-11-12T03:53:09.971797293Z",
+      "Size": 767952920
+    },
+    {
+      "Id": "sha256:f906502636b041134226a3e271eda4eed3f7b54347c2116917e9fec67c3fe567",
+      "Parent": "sha256:63f462d79c918660eaa32b18b0b2cacf182885d8b2c2aa1d6ad3dbe620525579",
+      "RepoTags": [
+        "m20-uwb-humble:continuity-20261112",
+        "m20-uwb-humble:rollback-before-auto-recovery-20261115"
+      ],
+      "Created": "2026-11-12T07:17:57.295964346Z",
+      "Size": 768072452
+    },
+    {
+      "Id": "sha256:fbe9b354076d85969d15501573e7c9ea2ecd8ab7552e4d2ce1ee058fde2f20a5",
+      "Parent": "sha256:8f3a783339c1fd0b45086d7ee73f8248e11e3f25a79721d7aae325b59a31eb7b",
+      "RepoTags": [
+        "m20-uwb-humble:before-start60-20261110",
+        "m20-uwb-humble:side-align-20261110-175143"
+      ],
+      "Created": "2026-11-10T09:51:44.116792861Z",
+      "Size": 766937673
+    },
+    {
+      "Id": "sha256:fe10d71bee03640ea45ee173a357d4c2673418ab2f1e98e58556a8d749929194",
+      "Parent": "sha256:956b32b541fa5c39bcf5399d68b849e0a69a3ff1efc707d7242e44e6d40fe03d",
+      "RepoTags": [
+        "m20-uwb-humble:before-flicker-fix",
+        "m20-uwb-humble:steering-log-20261109"
+      ],
+      "Created": "2026-11-09T10:54:39.514060667Z",
+      "Size": 763370379
+    },
+    {
+      "Id": "sha256:fe2df060fc80a9b63eeaaf99b76b90ae591dcd0027bf444e518018a183c424e5",
+      "Parent": "sha256:8d96fd33e3c22d3f6c28d3d1d642ba05de6b7a6bba55f81f4e7e1bad8116aba2",
+      "RepoTags": [
+        "m20-uwb-humble:auto-recovery-fix-20261116"
+      ],
+      "Created": "2026-11-16T03:31:15.829890605Z",
+      "Size": 768228186
+    }
+  ],
+  "final_containers_unchanged": true,
+  "protected_live_files_verified": 91,
+  "status_fresh": true,
+  "final_image": "sha256:b7378b4513dbd1751858288ba70fdf21166d463dd65007d2167dba14813df556"
+}
