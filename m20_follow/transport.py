@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 
 from .adaptive_forward import MAX_FORWARD_FRACTION
+from .follow_mode import valid_profile, STAIR_MAX_FORWARD, STAIR_MAX_YAW
 from .straight_test import TEST_MAX_YAW_FRACTION, robot_blocker, velocity_feedback_valid
 
 SYNC = bytes.fromhex("eb91eb90")
@@ -93,20 +94,20 @@ class RobotState:
     stationary_since: float | None = None
     yaw: float | None = None
 
-    def ready(self, now: float, freshness: float = 0.8, *, native=False, follow_mode=2) -> bool:
-        return (self.connected and not self.error and self.mode == (follow_mode if native else 1) and self.motion == 17
-                and self.gait == (0x1001 if native else 0x3002) and self.hes == 0
+    def ready(self, now: float, freshness: float = 0.8, *, native=False, follow_mode=2, follow_gait=0x1001) -> bool:
+        return ((not native or valid_profile(follow_mode, follow_gait)) and self.connected and not self.error and self.mode == (follow_mode if native else 1) and self.motion == 17
+                and self.gait == (follow_gait if native else 0x3002) and self.hes == 0
                 and (not native or ((follow_mode == 0 or self.ooa in (1, 2, 3))
                                     and self.charge == 0 and self.sleep == 0))
                 and 0 <= now - self.basic_at <= freshness
                 and 0 <= now - self.motion_at <= freshness)
 
-    def assist_blocker(self, now, exclusive, *, require_stationary=True, follow_mode=2):
+    def assist_blocker(self, now, exclusive, *, require_stationary=True, follow_mode=2, follow_gait=0x1001):
         if not exclusive:
             return "exclusive_control_unconfirmed"
         if not self.connected or self.error or not (0 <= now-self.basic_at <= .8 and 0 <= now-self.motion_at <= .3):
             return "robot_status_stale"
-        if self.mode not in (0, 2) or self.gait != 0x1001:
+        if not valid_profile(follow_mode, follow_gait) or not valid_profile(self.mode, self.gait):
             return "unsupported_mode_or_gait"
         if self.motion != 17 or self.hes != 0 or self.charge != 0 or self.sleep != 0:
             return "robot_not_available"
@@ -127,7 +128,7 @@ def _finite(value):
     return float(value) if type(value) in (int, float) and math.isfinite(value) else None
 
 
-def update_state(old: RobotState, message: dict, now: float, *, native=False, follow_mode=2) -> RobotState:
+def update_state(old: RobotState, message: dict, now: float, *, native=False, follow_mode=2, follow_gait=0x1001) -> RobotState:
     items = message.get("Items")
     if not isinstance(items, dict):
         return old
@@ -152,7 +153,7 @@ def update_state(old: RobotState, message: dict, now: float, *, native=False, fo
         return old
     # Even a short mode loss between two ROS ticks invalidates an armed session.
     if (new.mode != (follow_mode if native else 1) or new.motion != 17
-            or new.gait != (0x1001 if native else 0x3002) or new.hes != 0
+            or new.gait != (follow_gait if native else 0x3002) or new.hes != 0
             or (native and ((follow_mode == 2 and new.ooa not in (1, 2, 3))
                             or new.charge != 0 or new.sleep != 0))):
         new = replace(new, fault_epoch=old.fault_epoch + 1)
@@ -172,6 +173,8 @@ class M20Session:
         self.settings = settings
         self.native = settings is not None and settings.native
         self.follow_mode = 2
+        self.follow_gait = 0x1001
+        self._assist_stage = None
         self.command_timeout, self.state_timeout = command_timeout, state_timeout
         self._state = RobotState()
         self._lock = threading.Lock()
@@ -210,7 +213,7 @@ class M20Session:
         The start must not clear an existing sender fault.
         """
         with self._lock:
-            if (not self.test_confirmed(now) or self.test_fault
+            if (self.assist_result in ("queued", "awaiting_feedback") or not self.test_confirmed(now) or self.test_fault
                     or self._test_unbounded or not math.isfinite(now)
                     or (until is not None and (not math.isfinite(until) or not 0 < until-now <= 60))):
                 return False
@@ -251,21 +254,25 @@ class M20Session:
             if command is None:
                 return 0.0, 0.0
             x, yaw, at, epoch, until, heartbeat_at = command
-            if (not self.test_confirmed(now) or self.test_fault
-                    or robot_blocker(self._state, now, self.follow_mode)
+            if (self.assist_result in ("queued", "awaiting_feedback") or not self.test_confirmed(now) or self.test_fault
+                    or robot_blocker(self._state, now, self.follow_mode, self.follow_gait)
                     or self._state.fault_epoch != epoch
                     or not 0 <= now-at <= self.command_timeout
                     or (until is not None and now >= until)):
                 self.test_fault = True
                 return 0.0, 0.0
+            if self.follow_gait == 0x1003:
+                return min(x, STAIR_MAX_FORWARD), max(-STAIR_MAX_YAW, min(STAIR_MAX_YAW, yaw))
             return x, yaw
 
-    def select_follow_mode(self, mode, now):
+    def select_follow_mode(self, mode, now, *, follow_gait=0x1001):
         """Invalidate old commands atomically; the next request waits for a stop."""
-        if type(mode) is not int or mode not in (0, 2):
+        if not valid_profile(mode, follow_gait):
             raise ValueError("invalid follow mode")
         with self._lock:
             self.follow_mode = mode
+            self.follow_gait = follow_gait
+            self._assist_stage = None
             self._test_command = None
             self._test_unbounded = False
             self._test_confirmed_until = -math.inf
@@ -281,14 +288,14 @@ class M20Session:
             if not self.native:
                 return False, "native_backend_required"
             reason = self._state.assist_blocker(now, self.settings.exclusive or self.test_confirmed(now),
-                                              require_stationary=require_stationary or not self.test_confirmed(now),
-                                              follow_mode=self.follow_mode)
+                                              require_stationary=require_stationary or not self.test_confirmed(now) or self.follow_gait == 0x1003 or self._state.gait == 0x1003,
+                                              follow_mode=self.follow_mode, follow_gait=self.follow_gait)
             if reason:
                 return False, reason
             if self.assist_result in ("queued", "awaiting_feedback"):
                 return False, "command_pending"
-            if self._state.ready(now, native=True, follow_mode=self.follow_mode):
-                return True, "native_avoidance_ready" if self.follow_mode == 2 else "normal_mode_ready"
+            if self._state.ready(now, native=True, follow_mode=self.follow_mode, follow_gait=self.follow_gait):
+                return True, self._ready_result()
             self._command = (0.0, 0.0, -math.inf, -1)
             self._assist_request = (now, self._state.fault_epoch)
             self._assist_require_stationary = require_stationary
@@ -298,8 +305,9 @@ class M20Session:
     def cancel_assist(self):
         with self._lock:
             self._assist_request = None
-            if self.assist_result == "queued":
+            if self.assist_result in ("queued", "awaiting_feedback"):
                 self.assist_result = "cancelled"
+            self._assist_stage = None
 
     def assist_status(self):
         with self._lock:
@@ -332,7 +340,7 @@ class M20Session:
             state = self._state
         if now is None:
             now = time.monotonic()
-        if (not self.enabled or not state.ready(now, self.state_timeout, native=self.native, follow_mode=self.follow_mode)
+        if (self.assist_result in ("queued", "awaiting_feedback") or not self.enabled or not state.ready(now, self.state_timeout, native=self.native, follow_mode=self.follow_mode, follow_gait=self.follow_gait)
                 or (self.native and (not self.settings.exclusive or not self.settings.stop_verified
                                      or not self.settings.axis_ready
                                      or not self.settings.native_avoidance_verified))
@@ -355,6 +363,10 @@ class M20Session:
         sock.sendall(encode(*key, items, self._sequence))
         self._sequence += 1
 
+    def _ready_result(self):
+        return ("native_avoidance_ready" if self.follow_mode == 2 else
+                "stairs_mode_ready" if self.follow_gait == 0x1003 else "normal_mode_ready")
+
     def _mode_tick(self, sock, now):
         # Single explicit request, rechecked on the socket thread. No automatic renewal.
         with self._lock:
@@ -364,18 +376,38 @@ class M20Session:
                 at, epoch = request
                 reason = self._state.assist_blocker(now, self.settings.exclusive or self.test_confirmed(now),
                                                   require_stationary=getattr(self, "_assist_require_stationary", False)
-                                                      or not self.test_confirmed(now), follow_mode=self.follow_mode)
+                                                      or not self.test_confirmed(now) or self.follow_gait == 0x1003 or self._state.gait == 0x1003, follow_mode=self.follow_mode, follow_gait=self.follow_gait)
                 if reason or not 0 <= now-at <= .5 or epoch != self._state.fault_epoch:
                     self.assist_result = reason or "mode_request_expired"
                 else:
-                    self._send(sock, MODE, {"Mode": self.follow_mode})
+                    # Mode changes may reset the gait: negotiate in separate stages.
+                    if self._state.mode != self.follow_mode:
+                        self._send(sock, MODE, {"Mode": self.follow_mode})
+                        self._assist_stage = "mode"
+                    else:
+                        if self._state.assist_blocker(now, True, follow_mode=self.follow_mode,
+                                                      follow_gait=self.follow_gait):
+                            self.assist_result = "robot_not_stationary"
+                            return
+                        self._send(sock, GAIT, {"GaitParam": self.follow_gait})
+                        self._assist_stage = "gait"
                     self.assist_sent_at = now
                     self.assist_result = "awaiting_feedback"
             if self.assist_result == "awaiting_feedback":
-                if self._state.basic_at > self.assist_sent_at and self._state.ready(now, native=True, follow_mode=self.follow_mode):
-                    self.assist_result = "native_avoidance_ready" if self.follow_mode == 2 else "normal_mode_ready"
-                elif now-self.assist_sent_at > 2:
+                if now-self.assist_sent_at > 2:
                     self.assist_result = "native_mode_feedback_timeout"
+                    return
+                fresh = self._state.basic_at > self.assist_sent_at
+                if fresh and self._state.ready(now, native=True, follow_mode=self.follow_mode,
+                                                follow_gait=self.follow_gait):
+                    self.assist_result = self._ready_result()
+                elif (fresh and self._assist_stage == "mode" and self._state.mode == self.follow_mode
+                      and self._state.gait != self.follow_gait
+                      and self._state.assist_blocker(now, True, follow_mode=self.follow_mode,
+                                                    follow_gait=self.follow_gait) is None):
+                    self._send(sock, GAIT, {"GaitParam": self.follow_gait})
+                    self._assist_stage = "gait"
+                    self.assist_sent_at = now
 
     def _run(self):
         sock = None
@@ -431,7 +463,7 @@ class M20Session:
                 for message in decoder.feed(chunk):
                     with self._lock:
                         self._state = update_state(self._state, message, received, native=self.native,
-                                                   follow_mode=self.follow_mode)
+                                                   follow_mode=self.follow_mode, follow_gait=self.follow_gait)
         except (OSError, ValueError) as exc:
             with self._lock:
                 self._state = replace(self._state, error=str(exc), fault_epoch=self._state.fault_epoch + 1)

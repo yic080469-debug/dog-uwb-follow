@@ -1,0 +1,58 @@
+{
+  "deployed_utc": "2026-11-18T03:48:39.903491+00:00",
+  "image": "sha256:c916203514393034a20884e9ab1d375b2137db605b3d483ce98f17b5f1192f4a",
+  "tag": "m20-uwb-humble:stairs-mode-20261118",
+  "previous_image": "sha256:9f3867fe6aba3665e20523b94b2666101d4bc3ac5dc64754b7381595eb2f0fa0",
+  "new_selection": "normal_stairs",
+  "stairs_target_mode": 0,
+  "stairs_target_gait": 4099,
+  "stairs_max_forward_fraction": 0.3,
+  "stairs_max_yaw_fraction": 0.2,
+  "stairs_max_bearing_deg": 20,
+  "stairs_search_and_turnaround": false,
+  "hardware_stair_switch_tested": false,
+  "maximum_distance_limit": null,
+  "minimum_anchor_range_m": 0.2,
+  "near_stop_m": 0.5,
+  "normal_assist_angle_guards_unchanged": true,
+  "freshness_jump_emergency_guards_unchanged": true,
+  "tests": "267 local and 267 candidate tests passed; UI and candidate smoke passed",
+  "source_sha256": {
+    "m20_follow/follow_mode.py": "61c43eb9ff7eb8ade0f36a1db90eec33b0e61a8b669186382bedc8c7ce036b35",
+    "m20_follow/transport.py": "e14a66852b3d704ff4792a15b029e5ee9eb9789801851f719d06ea43df315794",
+    "m20_follow/auto_follow.py": "19e978e8205b1ddeeab1e693788912b87ee9c6b682727852cc2897dc0a0c5409",
+    "m20_follow/straight_test.py": "7f7ff19d26863340b1ac80d993c78075744e3046f871ee81fda7757440c1f8de",
+    "m20_follow/ros_node.py": "579347758d037f34683ebf424346bbac35642e4e13fcdc71d5dbfb29eda8b2fa",
+    "m20_follow/web.py": "665c1aac2d1baee1218006e303f18ae3741d01fe206ca63c6046783adf74575c",
+    "m20_follow/web.html": "46373d28f9bb4006e18f412f66de021ed8efe2778bad158af018630674d081fa"
+  },
+  "config_sha256": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+  "preserved_state_sha256": {
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "follow_mode": {
+    "selected": "assist",
+    "requested_mode": 2,
+    "requested_gait": 4097,
+    "actual_gait": 0,
+    "actual_mode": 0,
+    "confirmed": false,
+    "obstacle_avoidance": "factory_assist"
+  },
+  "auto_follow": {
+    "enabled": true,
+    "exclusive_control": true,
+    "inhibited": false,
+    "phase": "waiting_tag",
+    "reason": "waiting_tag",
+    "mode_attempts": 0,
+    "acquire_seconds": 1.0,
+    "lost_seconds": 5.0
+  },
+  "test_active": false,
+  "robot_backup_files_created": false,
+  "physical_stair_walking_tested": false
+}

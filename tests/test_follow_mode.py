@@ -106,7 +106,7 @@ def callback_class():
     path = Path(__file__).parents[1]/'m20_follow/ros_node.py'
     tree = ast.parse(path.read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'FollowerNode')
-    names = {'select_follow_mode', 'select_assist_mode', 'select_normal_mode', 'automatic_tick'}
+    names = {'select_follow_mode', 'select_assist_mode', 'select_normal_mode', 'select_stairs_mode', 'automatic_tick'}
     cls.bases, cls.decorator_list = [], []
     cls.body = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in names]
     scope = {'time': SimpleNamespace(monotonic=lambda: 100.), 'SimpleNamespace': SimpleNamespace}
@@ -127,7 +127,7 @@ def test_controller_switch_stops_saves_and_preserves_explicit_stop(tmp_path, inh
     assert response.success and FollowMode(node.follow_mode.path).value == 0
     node.straight.stop.assert_called_once_with('follow_mode_changing')
     node.session.stop_test.assert_called_once()
-    node.session.select_follow_mode.assert_called_once_with(0, 100.)
+    node.session.select_follow_mode.assert_called_once_with(0, 100., follow_gait=0x1001)
     node.session.request_assist.assert_not_called()
     assert node.auto.inhibited == inhibited
     if inhibited: assert node.auto.reason == 'emergency_stop'
@@ -158,5 +158,6 @@ def test_automatic_mode_negotiation_uses_saved_normal_mode(tmp_path):
     now = 101.3
     state = replace(ready(now), mode=0, ooa=None)
     node.straight.direction_context['pair_at'] = now
+    node.session.assist_result = 'normal_mode_ready'
     node.automatic_tick(now, state)
     node.start_follow.assert_called_once()

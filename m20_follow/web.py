@@ -98,6 +98,7 @@ def follow_status(snapshot):
             "forward_speed": test.get("forward_speed"), "range_recovery": test.get("range_recovery"),
             "front_rear": test.get("front_rear"),
             "auto_follow": report.get("auto_follow"),
+            "follow_mode": report.get("follow_mode"),
             "tracking": report.get("tracking"),
             "robot": {"ready": report.get("robot_ready"), "mode": report.get("mode"),
                       "avoidance_backend": report.get("avoidance_backend"),
@@ -250,6 +251,7 @@ def make_handler(bridge, api_token=None):
                       "/api/auto/resume": "auto_resume",
                       "/api/follow/mode/assist": "select_assist_mode",
                       "/api/follow/mode/normal": "select_normal_mode",
+                      "/api/follow/mode/normal_stairs": "select_stairs_mode",
                       "/api/native/enable": "enable_native_avoidance",
                       "/api/test/prepare": "prepare_test", "/api/test/start": "start_test",
                       "/api/test/heartbeat": "heartbeat_test"}.get(self.path)
@@ -340,7 +342,7 @@ def main():
             self.trigger_clients = {name: self.create_client(Trigger, name)
                                     for name in ("arm", "disarm", "enable_native_avoidance",
                                                  "prepare_test", "start_test", "start_follow", "heartbeat_test", "auto_resume",
-                                                 "select_assist_mode", "select_normal_mode")}
+                                                 "select_assist_mode", "select_normal_mode", "select_stairs_mode")}
             self.create_subscription(String, "status", self.on_status, 1)
 
         def on_status(self, msg):

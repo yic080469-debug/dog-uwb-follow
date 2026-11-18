@@ -38,13 +38,27 @@ function fixture() {
  assert.ok(f.calls.at(-1).opts.headers['X-UWB-CSRF']);
  assert.equal(f.run('modeDirty'),false);
  assert.equal(f.run('selectedFollowMode'),'normal');
+ f.elements['follow-mode-select'].value='normal_stairs';
+ f.elements['follow-mode-select'].onchange();
+ await f.elements['follow-mode-save'].onclick();
+ assert.equal(f.calls.at(-1).url,'/api/follow/mode/normal_stairs');
+ assert.equal(f.run('selectedFollowMode'),'normal_stairs');
  f.elements['follow-mode-select'].value='assist';
  f.elements['follow-mode-select'].onchange();
  f.replies.push({success:false,message:'follow_mode_save_failed'});
  await f.elements['follow-mode-save'].onclick();
- assert.equal(f.run('selectedFollowMode'),'normal');
+ assert.equal(f.run('selectedFollowMode'),'normal_stairs');
  assert.equal(f.run('modeDirty'),true);
  f.run('fresh=false;controls()');
  assert.equal(f.elements['follow-mode-save'].disabled,true);
+ const g=fixture();
+ g.replies.push({fresh:true,status_age_s:0,status:{follow_mode:{
+   selected:'normal_stairs',actual_mode:0,actual_gait:4099,confirmed:true
+ }}});
+ await g.run('poll()');
+ assert.equal(g.elements['follow-mode-select'].value,'normal_stairs');
+ assert.ok(g.elements['follow-mode-status'].textContent.includes('常规模式（楼梯'));
+ assert.ok(g.elements['follow-mode-status'].textContent.includes('步态：楼梯'));
+ assert.ok(g.elements['follow-mode-status'].textContent.includes('模式与步态一致'));
  console.log('MODE_UI_OK selection, CSRF request, success/failure, offline');
 })().catch(error => {console.error(error); process.exitCode=1});

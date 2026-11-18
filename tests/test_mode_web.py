@@ -13,6 +13,8 @@ class ModeWebTest(WebTest):
         assert self.calls == ['select_normal_mode']
         assert self.post('follow/mode/assist')[0] == 200
         assert self.calls[-1] == 'select_assist_mode'
+        assert self.post('follow/mode/normal_stairs')[0] == 200
+        assert self.calls[-1] == 'select_stairs_mode'
         assert self.post('follow/mode/navigation')[0] == 404
 
     def test_mode_page_contains_saved_selection_controls(self):
@@ -20,6 +22,7 @@ class ModeWebTest(WebTest):
         assert code == 200
         assert b'id="follow-mode-select"' in page
         assert b'value="normal"' in page and b'value="assist"' in page
+        assert b'value="normal_stairs"' in page
 
     def test_mode_route_serializes_controller_calls(self):
         self.bridge.cache.update({'monotonic': time.monotonic()})

@@ -162,15 +162,15 @@ class AutoFollow:
         if mode not in (0, 2):
             self.phase, self.reason = "waiting_robot", "unsupported_mode_or_gait"
             return None
+        if assist_status in ("queued", "awaiting_feedback"):
+            self.phase, self.reason = "preparing", (
+                "waiting_auxiliary_feedback" if self.follow_mode == 2 else "waiting_normal_feedback")
+            return None
         if robot_ready:
             self.phase, self.reason = "starting", "starting_follow"
             return "start"
         if prepare_blocker:
             self.phase, self.reason = "waiting_robot", prepare_blocker
-            return None
-        if assist_status in ("queued", "awaiting_feedback"):
-            self.phase, self.reason = "preparing", (
-                "waiting_auxiliary_feedback" if self.follow_mode == 2 else "waiting_normal_feedback")
             return None
         if now < self.next_attempt:
             return None

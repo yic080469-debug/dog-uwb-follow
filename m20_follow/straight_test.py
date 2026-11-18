@@ -4,6 +4,7 @@ Bearing is front=0, left positive, right negative (confirmed on site).
 Raw axis commissioning remains separate from calibrated SI execution.
 """
 import math
+from .follow_mode import STAIR_MAX_FORWARD, STAIR_MAX_YAW, STAIR_MAX_BEARING
 from .approach_turn import ApproachTurn, YAW_RATIO
 from .rear_turn import RearTurn, REAR_FAST_FRACTION
 from .side_search import SideSearch
@@ -31,8 +32,8 @@ def velocity_feedback_valid(state):
                for v in (state.vx, state.vy, state.wz))
 
 
-def robot_blocker(state, now, follow_mode=2):
-    if not state.ready(now, native=True, follow_mode=follow_mode) or not 0 <= now-state.motion_at <= .3:
+def robot_blocker(state, now, follow_mode=2, follow_gait=0x1001):
+    if not state.ready(now, native=True, follow_mode=follow_mode, follow_gait=follow_gait) or not 0 <= now-state.motion_at <= .3:
         return "test_robot_not_ready"
     # Commissioning has no measured-speed magnitude or stationarity gate.
     if not velocity_feedback_valid(state):
@@ -42,13 +43,20 @@ def robot_blocker(state, now, follow_mode=2):
 
 class StraightTest:
     duration = TEST_DURATION_S
-    max_fraction = MAX_FORWARD_FRACTION
     stop_distance_m = .5
-    max_yaw_fraction = TEST_MAX_YAW_FRACTION
+
+    @property
+    def max_fraction(self):
+        return STAIR_MAX_FORWARD if self.follow_gait == 0x1003 else MAX_FORWARD_FRACTION
+
+    @property
+    def max_yaw_fraction(self):
+        return STAIR_MAX_YAW if self.follow_gait == 0x1003 else TEST_MAX_YAW_FRACTION
 
     def __init__(self, anchor_id, tag_id):
         self.anchor_id, self.tag_id = anchor_id, tag_id
         self.follow_mode = 2
+        self.follow_gait = 0x1001
         self.active = False
         self.confirmed_until = -math.inf
         self.until = -math.inf
@@ -214,7 +222,7 @@ class StraightTest:
             reasons.append("test_disabled")
         if not self.active and now >= self.confirmed_until:
             reasons.append("test_confirmation_required")
-        reason = robot_blocker(state, now, self.follow_mode)
+        reason = robot_blocker(state, now, self.follow_mode, self.follow_gait)
         if reason:
             reasons.append(reason)
         if target_reason and not (target_reason == "test_target_behind"
@@ -268,6 +276,14 @@ class StraightTest:
         self.target_wait_reason = None
 
     def step(self, now, state, target_reason, distance, allowed, sender_fault=False):
+        result = self._step(now, state, target_reason, distance, allowed, sender_fault)
+        if self.follow_gait == 0x1003:
+            self.fraction = min(self.fraction, STAIR_MAX_FORWARD)
+            self.yaw_fraction = max(-STAIR_MAX_YAW, min(STAIR_MAX_YAW, self.yaw_fraction))
+            return self.fraction
+        return result
+
+    def _step(self, now, state, target_reason, distance, allowed, sender_fault=False):
         if not self.active:
             return 0.0
         blockers = self.blockers(now, state,
@@ -277,6 +293,22 @@ class StraightTest:
         if reason:
             self.stop(reason)
             return 0.0
+        if self.follow_gait == 0x1003:
+            c = self.direction_context or {}
+            aligned = (type(self.bearing_deg) in (int, float) and math.isfinite(self.bearing_deg)
+                       and abs(self.bearing_deg) <= STAIR_MAX_BEARING)
+            paired = (type(c.get("pair_at")) in (int, float) and math.isfinite(c["pair_at"])
+                      and 0 <= now-c["pair_at"] <= .3
+                      and all(type(c.get(k)) in (int, float) and math.isfinite(c[k]) and c[k] > .5
+                              for k in ("A_distance_m", "B_distance_m")))
+            if target_reason is not None or c.get("phase") != "front" or c.get("degraded") or not paired or not aligned:
+                self.forward.reset()
+                self.turn.reset()
+                self.fraction = self.yaw_fraction = 0.
+                self.last_at = now
+                self.reason = "stairs_waiting_alignment" if target_reason is None and c.get("phase") == "front" else "stairs_waiting_target"
+                self.target_wait_reason = self.reason
+                return 0.
         if self.direction_context is not None:
             # Rear turns own the controller once started. A fresh rear detection
             # cancels side search and must pass the existing rear stability gate.

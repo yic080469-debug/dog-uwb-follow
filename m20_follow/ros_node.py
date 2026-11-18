@@ -55,6 +55,7 @@ class FollowerNode(Node):
         self.follow_mode = FollowMode(os.environ.get(
             "UWB_FOLLOW_MODE_STATE", str(self.auto.path.with_name("follow_mode.json"))))
         self.auto.follow_mode = self.straight.follow_mode = self.follow_mode.value
+        self.straight.follow_gait = self.follow_mode.gait
         # Verify persistence before allowing any automatically initiated motion.
         self.auto._save()
         self.auto_owned_mode = False
@@ -62,6 +63,7 @@ class FollowerNode(Node):
         self.runtime = ShadowRuntime(config, logger=configure_logger("uwb_follow", level=config.logging.level))
         self.session = M20Session(settings.host, settings.port, enabled=settings.enabled, settings=settings)
         self.session.follow_mode = self.follow_mode.value
+        self.session.follow_gait = self.follow_mode.gait
         self.gate = ExecutionGate(enabled=settings.enabled, exclusive=settings.exclusive,
                                   stop_verified=settings.stop_verified,
                                   max_vx=min(config.control.max_linear_mps, 0.25),
@@ -87,6 +89,7 @@ class FollowerNode(Node):
         self.create_service(Trigger, "auto_resume", self.auto_resume)
         self.create_service(Trigger, "select_assist_mode", self.select_assist_mode)
         self.create_service(Trigger, "select_normal_mode", self.select_normal_mode)
+        self.create_service(Trigger, "select_stairs_mode", self.select_stairs_mode)
         try:
             self.runtime.start()
             self.session.start()
@@ -189,7 +192,7 @@ class FollowerNode(Node):
             self.auto.phase, self.auto.reason = "disabled", "test_disabled"
             return
         if self.auto.enabled and not self.auto.inhibited and state.connected and 0 <= now-state.basic_at <= .8:
-            takeover = self.auto_owned_mode and state.mode != self.follow_mode.value
+            takeover = self.auto_owned_mode and (state.mode, state.gait) != (self.follow_mode.value, self.follow_mode.gait)
             if state.hes not in (None, 0):
                 try:
                     self.auto.inhibit("emergency_stop")
@@ -225,11 +228,14 @@ class FollowerNode(Node):
                          and 0 <= now-context["pair_at"] <= .3
                          and all(type(context.get(k)) in (int, float) and math.isfinite(context[k]) and .5 < context[k]
                                  for k in ("A_distance_m", "B_distance_m")))
+        if self.follow_mode.gait == 0x1003:
+            target_ok = (target_ok and phase == "front" and self.straight.bearing_deg is not None
+                         and abs(self.straight.bearing_deg) <= 20 and not context.get("degraded"))
         blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
-                                      follow_mode=self.follow_mode.value)
+                                      follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
         try:
             action = self.auto.step(now, target_ok=target_ok, pair_at=context.get("pair_at"),
-                active=self.straight.active, robot_ready=state.ready(now, native=True, follow_mode=self.follow_mode.value)
+                active=self.straight.active, robot_ready=state.ready(now, native=True, follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
                     and 0 <= now-state.motion_at <= .3 and blocker is None,
                 prepare_blocker=blocker, mode=state.mode, assist_status=self.session.assist_status())
             if action == "prepare":
@@ -261,6 +267,9 @@ class FollowerNode(Node):
     def select_normal_mode(self, request, response):
         return self.select_follow_mode("normal", response)
 
+    def select_stairs_mode(self, request, response):
+        return self.select_follow_mode("normal_stairs", response)
+
     def select_follow_mode(self, name, response):
         if not self.test_allowed():
             response.success, response.message = False, "test_disabled"
@@ -283,8 +292,9 @@ class FollowerNode(Node):
             self.auto.reason, self.auto.phase = "follow_mode_save_failed", "inhibited"
             response.success, response.message = False, "follow_mode_save_failed"
             return response
-        self.session.select_follow_mode(self.follow_mode.value, now)
+        self.session.select_follow_mode(self.follow_mode.value, now, follow_gait=self.follow_mode.gait)
         self.straight.follow_mode = self.auto.follow_mode = self.follow_mode.value
+        self.straight.follow_gait = self.follow_mode.gait
         # Selecting a mode must not undo an emergency or an explicit Stop.
         if not self.auto.inhibited:
             self.auto.release_for_manual(now)
@@ -340,10 +350,10 @@ class FollowerNode(Node):
                 "duration_s": self.straight.duration, "max_x": self.straight.max_fraction,
                 "max_yaw": self.straight.max_yaw_fraction, "complete_calibration": False,
                 "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                "max_bearing_deg": 20 if self.follow_mode.gait == 0x1003 else TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
                 "measured_speed_limits": None, "stationary_required": False,
-                "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
-                "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",
+                "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
+                "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "stairs_capped_30pct" if self.follow_mode.gait == 0x1003 else "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": min(MIN_MOVING_FORWARD_FRACTION, self.straight.max_fraction), "browser_required": False, "run_policy": "local_until_stop",
                 "turn_strategy": {"min_angle_rad": MIN_ANGLE_RAD, "max_angle_rad": MAX_ANGLE_RAD,
                                   "angle_gain": ANGLE_GAIN, "timing_max_rad_s": MAX_RAD_S,
                                   "wait_after_command_s": WAIT_AFTER_COMMAND_S, "stationary_s": None},
@@ -448,8 +458,8 @@ class FollowerNode(Node):
         if was_active and not self.straight.active:
             try:
                 manual_handover = (self.auto_owned_mode and state.mode in (0, 2)
-                    and state.mode != self.follow_mode.value and state.connected and not state.error
-                    and state.hes == 0 and state.motion == 17 and state.gait == 0x1001
+                    and (state.mode, state.gait) != (self.follow_mode.value, self.follow_mode.gait) and state.connected and not state.error
+                    and state.hes == 0 and state.motion == 17 and (state.mode, state.gait) in ((0, 0x1001), (0, 0x1003), (2, 0x1001))
                     and state.charge == 0 and state.sleep == 0
                     and 0 <= now-state.basic_at <= .8 and 0 <= now-state.motion_at <= .3)
                 self.auto_owned_mode = False
@@ -507,7 +517,7 @@ class FollowerNode(Node):
                 "reason": self.gate.reason, "target_valid": snapshot.target.valid,
                 "target_reason": snapshot.target.reason, "calibrated": self.config.calibration_ok,
                 "mode": state.mode, "motion": state.motion, "gait": state.gait,
-                "robot_ready": state.ready(now, native=self.settings.native, follow_mode=self.follow_mode.value), "monitor_ok": self.monitor_ok(now),
+                "robot_ready": state.ready(now, native=self.settings.native, follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait), "monitor_ok": self.monitor_ok(now),
                 "monitor_active": self.monitor_active,
                 "cloud_age_s": round(now-self.cloud_at, 3) if math.isfinite(self.cloud_at) else None,
                 "filtered_age_s": round(now-self.safe[2], 3) if self.safe else None,
@@ -515,7 +525,7 @@ class FollowerNode(Node):
                 "last_sent": self.session.last_sent, "monotonic": now,
                 "telemetry": telemetry,
                 "auto_follow": self.auto.status(),
-                "follow_mode": self.follow_mode.status(state.mode),
+                "follow_mode": self.follow_mode.status(state.mode, state.gait),
                 "tracking": self.continuity.detail,
                 "test": {"available": self.test_allowed(), "active": self.straight.active,
                     "reason": self.straight.reason,
@@ -541,10 +551,10 @@ class FollowerNode(Node):
                     "target_wait_reason": self.straight.target_wait_reason,
                     "target_wait_s": max(0, now-self.straight.target_wait_since) if self.straight.target_wait_since is not None else 0,
                     "yaw_policy": "approach_continuous_segments", "forward_turn_deadband_deg": FORWARD_TURN_DEADBAND_DEG, "target_loss_policy": "zero_and_wait",
-                    "max_bearing_deg": TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
+                    "max_bearing_deg": 20 if self.follow_mode.gait == 0x1003 else TEST_MAX_BEARING_DEG, "measured_angular_speed_limit_rps": None,
                     "measured_speed_limits": None, "stationary_required": False,
-                    "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
-                    "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": MIN_MOVING_FORWARD_FRACTION, "browser_required": False, "run_policy": "local_until_stop",
+                    "rear_fast_fraction": REAR_FAST_FRACTION, "rear_slow_fraction": REAR_SLOW_FRACTION, "rear_slow_at_deg": REAR_SLOW_AT_DEG, "side_search_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "last_direction_45deg_to_180deg_12s", "rear_alignment_policy": "median5_hold5_release10", "rear_policy": "disabled_on_stairs" if self.follow_mode.gait == 0x1003 else "heading_177_then_front_align", "front_rear_policy": "dual_range_required", "front_rear_margin_m": FRONT_REAR_MARGIN_M,
+                    "distance_policy": "stop_at_0_5m", "hold_distance_m": self.straight.stop_distance_m, "forward_policy": "stairs_capped_30pct" if self.follow_mode.gait == 0x1003 else "tag_speed_and_distance_catchup_45_to_90pct", "follow_distance_m": FOLLOW_DISTANCE_M, "catchup_enter_m": CATCHUP_ENTER_M, "min_moving_axis_fraction": min(MIN_MOVING_FORWARD_FRACTION, self.straight.max_fraction), "browser_required": False, "run_policy": "local_until_stop",
                     "scope": "B_front_forward_and_turn", "complete_calibration": False},
                 "avoidance_backend": self.settings.avoidance_backend,
                 "safety_ready": self.safety_ok(state, now),
