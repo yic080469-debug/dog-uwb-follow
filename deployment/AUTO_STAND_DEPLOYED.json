@@ -1,0 +1,71 @@
+{
+  "deployed_utc": "2026-11-19T03:12:28.806536+00:00",
+  "image": "sha256:54bc78d8c66070c0ae1c38659d66bd2cd3eaae12999cbc4f033568693c5f29ae",
+  "tag": "m20-uwb-humble:auto-stand-20261119",
+  "previous_control_image": "sha256:636ac464146beab85c90cd4d61926b3ee424f4d225fece59eda6b1025a4e48e4",
+  "previous_web_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "auto_stand": true,
+  "resting_motion_states": [
+    0,
+    4
+  ],
+  "stable_target_seconds": 1.0,
+  "stand_feedback_timeout_s": 15.0,
+  "posture_command": {
+    "type": 1048577,
+    "command": 2097154,
+    "items": {
+      "MotionParam": 1
+    }
+  },
+  "standing_requires_fresh_motion_17_before_follow": true,
+  "explicit_stop_and_emergency_preserved": true,
+  "source_sha256": {
+    "m20_follow/transport.py": "844ae82b8f6b6ff2d53b7cf9e17392cdfe21c130499aeb546947b2f6331e20fa",
+    "m20_follow/auto_follow.py": "5a7d03fb01037c3507bd03c29601ad86656c02f9dd6fb4c8a7ece18bd001ee4e",
+    "m20_follow/ros_node.py": "305dc7617bc105d9ac87b76fadf66af603c1164f04fa02b6c6a38e3bcc74e5fa",
+    "m20_follow/web.html": "556eea7c7b1f856f69284e659f79c3ecb97e3634e42fe9c4e2e1eb929bb2c5e8"
+  },
+  "persistent_sha256": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "baa439f4257652c9c095a2bbe33eb838c1854ca229423e0b0522583af6f08ce3",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "tests": "520 local and 520 isolated candidate tests; mode UI and candidate smoke passed",
+  "physical_stand_test_issued": false,
+  "physical_stand_verified": false,
+  "live_status": {
+    "follow_mode": {
+      "selected": "assist",
+      "requested_mode": 2,
+      "requested_gait": 4097,
+      "actual_gait": 0,
+      "actual_mode": 0,
+      "confirmed": false,
+      "obstacle_avoidance": "factory_assist"
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "waiting_tag",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0,
+      "auto_stand": true,
+      "stand_pending": false
+    },
+    "mode": 0,
+    "motion": 0,
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": 0.0,
+      "yaw_rad": 4.210931729176082e-05
+    }
+  },
+  "robot_backup_files_created": false
+}

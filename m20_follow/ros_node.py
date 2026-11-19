@@ -223,6 +223,9 @@ class FollowerNode(Node):
         blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
                                       follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
         try:
+            if self.auto.stand_step(now, state, self.session, target_ok=target_ok,
+                                    pair_at=context.get("pair_at"), active=self.straight.active):
+                return
             action = self.auto.step(now, target_ok=target_ok, pair_at=context.get("pair_at"),
                 active=self.straight.active, robot_ready=state.ready(now, native=True, follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
                     and 0 <= now-state.motion_at <= .3 and blocker is None,

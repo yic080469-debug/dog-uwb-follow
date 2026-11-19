@@ -25,6 +25,7 @@ VELOCITY = (0x00100001, 0x00110002)
 AXIS = (0x00100001, 0x00100002)
 MODE = (0x00100002, 0x00500002)
 GAIT = (0x00100001, 0x00300002)
+POSTURE = (0x00100001, 0x00200002)
 
 
 def encode(kind: int, command: int, items: dict, sequence: int = 0) -> bytes:
@@ -119,6 +120,22 @@ class RobotState:
             return "robot_not_stationary"
         return None
 
+    def stand_blocker(self, now, *, require_lying=True):
+        if not self.connected or self.error or not (0 <= now-self.basic_at <= .8 and 0 <= now-self.motion_at <= .3):
+            return "robot_status_stale"
+        if self.mode not in (0, 2) or self.gait not in (0, 0x1001, 0x1003):
+            return "unsupported_mode_or_gait"
+        if self.hes != 0 or self.charge != 0 or self.sleep != 0:
+            return "robot_not_available"
+        # This firmware reports resting/initial as 0; 4 is the documented lie state.
+        if not require_lying and self.motion not in (0, 4, 1, 17):
+            return "robot_not_available"
+        if require_lying and self.motion not in (0, 4):
+            return "stand_requires_lying"
+        if not velocity_feedback_valid(self) or (require_lying and any(abs(v) > .03 for v in (self.vx, self.vy, self.wz))):
+            return "robot_not_stationary"
+        return None
+
 
 def _integer(value):
     return value if type(value) is int else None
@@ -192,6 +209,8 @@ class M20Session:
         self._test_command = None
         self._test_zero_until = -math.inf
         self.test_fault = False
+        self._stand_request = None
+        self.stand_result = "not_requested"
 
     def confirm_test_control(self, now):
         with self._lock:
@@ -223,6 +242,7 @@ class M20Session:
             return True
 
     def stop_test(self, now):
+        self.cancel_stand()
         with self._lock:
             if self._test_command is not None:
                 self._test_zero_until = now + .8
@@ -267,6 +287,7 @@ class M20Session:
         """Invalidate old commands atomically; the next request waits for a stop."""
         if not valid_profile(mode, follow_gait):
             raise ValueError("invalid follow mode")
+        self.cancel_stand()
         with self._lock:
             self.follow_mode = mode
             self.follow_gait = follow_gait
@@ -301,6 +322,7 @@ class M20Session:
             return True, "native_mode_requested"
 
     def cancel_assist(self):
+        self.cancel_stand()
         with self._lock:
             self._assist_request = None
             if self.assist_result in ("queued", "awaiting_feedback"):
@@ -310,6 +332,49 @@ class M20Session:
     def assist_status(self):
         with self._lock:
             return self.assist_result
+
+    def request_stand(self, now):
+        with self._lock:
+            if not self.native or not self.settings.straight_test_enabled:
+                return False, "test_disabled"
+            if not self.settings.exclusive or not self.test_confirmed(now):
+                return False, "exclusive_control_unconfirmed"
+            reason = self._state.stand_blocker(now)
+            if reason:
+                return False, reason
+            if self._stand_request is not None or self.stand_result == "sent":
+                return False, "stand_already_requested"
+            if self._test_command is not None or self._assist_request is not None or self.assist_result in ("queued", "awaiting_feedback"):
+                return False, "command_pending"
+            self._command = (0., 0., -math.inf, -1)
+            self._stand_request = now
+            self.stand_result = "queued"
+            return True, "stand_requested"
+
+    def cancel_stand(self):
+        with self._lock:
+            self._stand_request = None
+            if self.stand_result in ("queued", "sent"):
+                self.stand_result = "cancelled"
+
+    def stand_status(self):
+        with self._lock:
+            return self.stand_result
+
+    def _stand_tick(self, sock, now):
+        with self._lock:
+            at = self._stand_request
+            if at is None:
+                return
+            self._stand_request = None
+            reason = self._state.stand_blocker(now)
+            if (reason or not 0 <= now-at <= .2 or not self.test_confirmed(now)
+                    or not self.settings.exclusive or self.test_fault):
+                self.stand_result = reason or "stand_request_expired"
+                return
+            # One request, no retries; all subsequent gait/axis commands retain RL gates.
+            self._send(sock, POSTURE, {"MotionParam": 1})
+            self.stand_result = "sent"
 
     def wire_command(self, vx, wz):
         if not self.native:
@@ -366,6 +431,7 @@ class M20Session:
                 "stairs_mode_ready" if self.follow_gait == 0x1003 else "normal_mode_ready")
 
     def _mode_tick(self, sock, now):
+        self._stand_tick(sock, now)
         # Single explicit request, rechecked on the socket thread. No automatic renewal.
         with self._lock:
             request = self._assist_request

@@ -41,6 +41,7 @@ class AutoFollow:
         self.await_reacquire = False
         self.phase = "waiting_tag"
         self.follow_mode = 2
+        self.stand_first = self.stand_previous = self.stand_started = None
         try:
             data = json.loads(self.path.read_text())
             if type(data.get("inhibited")) is not bool:
@@ -62,6 +63,7 @@ class AutoFollow:
         self._save(False, "waiting_tag")
         self.inhibited, self.reason, self.phase = False, "waiting_tag", "waiting_tag"
         self.first = self.previous = self.last_good = None
+        self.stand_first = self.stand_previous = self.stand_started = None
         self.attempts, self.next_attempt = 0, 0.
         self.cooldown_until, self.await_reacquire = 0., False
 
@@ -110,7 +112,62 @@ class AutoFollow:
         return {"enabled": self.enabled, "exclusive_control": self.exclusive,
                 "inhibited": self.inhibited, "phase": self.phase, "reason": self.reason,
                 "mode_attempts": self.attempts, "acquire_seconds": self.acquire_s,
-                "lost_seconds": self.lost_s}
+                "lost_seconds": self.lost_s, "auto_stand": True,
+                "stand_pending": self.stand_started is not None}
+
+    def stand_step(self, now, state, session, *, target_ok, pair_at, active):
+        """Stable bound dual-station target may request one stand from rest."""
+        permitted = (self.enabled and self.exclusive and not self.inhibited
+                     and not active and now >= self.cooldown_until and not self.await_reacquire)
+        fresh = (target_ok and type(pair_at) in (int, float) and math.isfinite(pair_at)
+                 and 0 <= now-pair_at <= .3)
+        if not permitted:
+            self.stand_first = self.stand_previous = self.stand_started = None
+            session.cancel_stand()
+            return False
+        if self.stand_started is not None:
+            # Never issue a second stand when feedback is delayed, target vanishes,
+            # or another controller changes the posture during the transaction.
+            failure = ("stand_target_lost" if not fresh else
+                       state.stand_blocker(now, require_lying=False))
+            result = session.stand_status()
+            if not failure and result not in ("queued", "sent"):
+                failure = "stand_request_failed"
+            if not failure and now-self.stand_started >= 15.:
+                failure = "stand_feedback_timeout"
+            if failure:
+                session.cancel_stand()
+                self.stand_started = self.stand_first = self.stand_previous = None
+                self.inhibit(failure)
+                return True
+            self.phase, self.reason = "standing", "waiting_stand_feedback"
+            if state.motion == 17 and state.motion_at > self.stand_started:
+                session.cancel_stand()
+                self.stand_started = self.stand_first = self.stand_previous = None
+                self.first = self.previous = None  # Reacquire after the posture changes.
+                self.phase, self.reason = "acquiring", "stand_complete"
+            return True
+        if state.motion not in (0, 4):
+            self.stand_first = self.stand_previous = None
+            return False
+        if not fresh or state.stand_blocker(now):
+            self.stand_first = self.stand_previous = None
+            return False
+        if self.stand_previous is None or pair_at < self.stand_previous or pair_at-self.stand_previous > .3:
+            self.stand_first = pair_at
+        self.stand_previous = pair_at
+        self.phase, self.reason = "acquiring", "acquiring_tag_for_stand"
+        if pair_at-self.stand_first < self.acquire_s:
+            return True
+        session.confirm_test_control(now)
+        ok, reason = session.request_stand(now)
+        if ok:
+            self.stand_started = now
+            self.phase, self.reason = "standing", "stand_requested"
+        else:
+            self.stand_first = self.stand_previous = None
+            self.phase, self.reason = "waiting_robot", reason
+        return True
 
     def step(self, now, *, target_ok, pair_at, active, robot_ready,
              prepare_blocker, mode, assist_status):
