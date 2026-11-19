@@ -107,7 +107,7 @@ def test_socket_thread_rechecks_and_cancel_wins(tmp_path,fault):
     finally:wire.close();peer.close()
 
 
-@pytest.mark.parametrize('fault',['timeout','target_loss','damping'])
+@pytest.mark.parametrize('fault',['timeout','damping'])
 def test_failed_stand_latches_and_does_not_retry(tmp_path,fault):
     auto,session=make_session(tmp_path);acquire(auto,session)
     session._stand_request=None;session.stand_result='sent'
@@ -119,6 +119,40 @@ def test_failed_stand_latches_and_does_not_retry(tmp_path,fault):
     for i in range(15):sample(auto,session,117.+i*.1)
     assert session._stand_request is None
     assert AutoFollow({'enabled':True,'exclusive_control':True},auto.path).inhibited
+
+
+def test_stand_waits_through_bracelet_gap_and_finishes_without_target(tmp_path):
+    auto,session=make_session(tmp_path);acquire(auto,session)
+    session._stand_request=None;session.stand_result='sent'
+    # The bracelet can be temporarily unobservable while the dog is rising.
+    sample(auto,session,101.1,target=False,state=resting(101.1))
+    assert auto.stand_started is not None
+    assert not auto.inhibited and auto.reason == 'waiting_stand_feedback'
+    sample(auto,session,101.2,target=False,
+           state=replace(resting(101.2),motion=17,gait=0x1001))
+    assert auto.stand_started is None
+    assert not auto.inhibited and auto.reason == 'stand_complete'
+    assert auto.first is None and auto.previous is None
+    assert session.permitted_test_axes(101.2) == (0.,0.)
+
+
+def test_unsent_stand_is_cancelled_on_target_loss_without_latching(tmp_path):
+    auto,session=make_session(tmp_path);acquire(auto,session)
+    sample(auto,session,101.1,target=False)
+    assert session.stand_status() == 'cancelled'
+    assert auto.stand_started is None and not auto.inhibited
+    for i in range(5):sample(auto,session,101.2+i*.1)
+    assert session.stand_status() == 'cancelled'
+
+
+def test_sent_stand_target_loss_still_times_out_without_retry(tmp_path):
+    auto,session=make_session(tmp_path);acquire(auto,session)
+    session._stand_request=None;session.stand_result='sent'
+    sample(auto,session,115.9,target=False)
+    assert not auto.inhibited and auto.stand_started is not None
+    sample(auto,session,116.,target=False)
+    assert auto.inhibited and auto.reason == 'stand_feedback_timeout'
+    assert session.stand_status() == 'cancelled'
 
 
 @pytest.mark.parametrize('name,mode,gait',[('assist',2,4097),('normal',0,4097),('normal_stairs',0,4099)])

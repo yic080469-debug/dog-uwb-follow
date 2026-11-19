@@ -193,3 +193,14 @@ node tests/check_mode_web.cjs
 修复：起立请求/发送线程只依赖已有test_confirmed许可，不再重复要求legacy execution.exclusive；保留自动跟随exclusive_control、测试确认、底盘状态和急停/停止检查。站立采集忽略≤1ms同帧时间抖动，不推进计时；真实回退和大于0.3秒间隔仍重置。PC用实际execution和auto_follow配置复现，旧代码返回exclusive_control_unconfirmed，修复后返回stand_requested；生产节拍重复帧1秒后排队。
 
 当前镜像`m20-uwb-humble:stand-permission-20261119`，ID `sha256:80b9113828ea825aeedf270016b5a9be86a69ac90f0f0c5e421cae1f098deefd`，回执`deployment/STAND_PERMISSION_DEPLOYED.json`。本地及狗端隔离候选各通过554项相关测试，候选冒烟和网页检查通过；候选使用实际execution/auto_follow只读配置挂载。配置、模式、停止锁未改，服务重启0、网页健康。当前页面状态仍等待手环身份，未主动下发实机站立动作；请按页面原因和stand_request判断现场结果。
+
+
+## 2026-11-19 第三次实测：起立过程丢帧锁停
+
+用户确认曾成功起立，随后复测停止。日志（香港时间）14:27:41起立请求sent，14:27:44收到Motion=17；14:28:05再次sent，14:28:09因双站数据不同步进入stand_target_lost持久锁定，14:28:13底盘仍反馈Motion=17，但程序已取消事务而保持禁止恢复。这证明不能把取消事务等同于已撤销物理起立。
+
+修改为：未发送的请求遇到目标失效可原子撤销并重新等待；请求已发送后，手环暂失继续等待底盘反馈，完成后重新获取行走定位。仍只发送一次，底盘异常或15秒反馈超时继续锁定；明确停止/急停保持。网页说明同步修改。本地和狗端无网络、无串口候选各556项相关测试通过（一个既有布局用例排除），候选冒烟与开关/模式JS检查通过。
+
+当前控制和网页均为m20-uwb-humble:stand-reacquire-20261119，镜像sha256:e394520a867c7aa121d5299dc7fa36406e1b2655db4cd482f228e4662b6802e5；回执deployment/STAND_REACQUIRE_DEPLOYED.json。配置/模式/停止锁原样保留，未主动发起实机动作，补丁实机复测仍待现场确认。
+
+另有两项阻断尚未修改：14:29:35重新允许后，趴卧AngularZ一直为0.037573859，超过0.03静止阈值，连续131个快照报robot_not_stationary；Yaw同期几乎不变，疑似趴卧残留反馈，但尚不能直接放宽运动门槛。14:31:50后实际Mode=1，自动起立仅支持0/2，所以报unsupported_mode_or_gait；手动起立在14:31:54有Motion=17反馈。native_mode_feedback_timeout在更早已出现并长期保留，不能当作上述故障的直接因果。上线核验仍Mode=1、Motion=0、自动许可开启且未锁定，须先恢复支持的底盘模式及新鲜手环数据才具备自动起立条件。

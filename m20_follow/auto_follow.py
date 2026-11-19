@@ -175,10 +175,16 @@ class AutoFollow:
             session.cancel_stand()
             return False
         if self.stand_started is not None:
-            # Never issue a second stand when feedback is delayed, target vanishes,
-            # or another controller changes the posture during the transaction.
-            failure = ("stand_target_lost" if not fresh else
-                       state.stand_blocker(now, require_lying=False))
+            if not fresh and session.stand_status() == "queued" and session.cancel_queued_stand():
+                self.stand_started = self.stand_first = self.stand_previous = None
+                self.phase, self.reason = "waiting_tag", target_reason or "stand_waiting_dual_tag"
+                return True
+            # The tag can disappear briefly while the dog rises: its body and
+            # bracelet angle change, and the two-anchor pair may be unavailable
+            # during that transition.  Keep the one-shot request alive while
+            # waiting for posture feedback; only robot safety faults, a failed
+            # request, or the transaction timeout should inhibit auto-follow.
+            failure = state.stand_blocker(now, require_lying=False)
             result = session.stand_status()
             if not failure and result not in ("queued", "sent"):
                 failure = "stand_request_failed"
