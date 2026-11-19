@@ -1,0 +1,101 @@
+{
+  "deployed_utc": "2026-11-19T07:27:36.470221+00:00",
+  "image": "sha256:80e355d4db17906a65ecb990948d01975edda1d30685636654cb5bab778d5b77",
+  "tag": "m20-uwb-humble:fast-follow-start-20261119",
+  "previous_control_image": "sha256:4c100ad5fafc4b6f7f5fd4456de1b648bcee400b5f13f4dab4ebbf34e8425875",
+  "previous_web_image": "sha256:4c100ad5fafc4b6f7f5fd4456de1b648bcee400b5f13f4dab4ebbf34e8425875",
+  "build_base_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "auto_stand": true,
+  "stand_transition_optimization": "prepare_mode_in_parallel_with_walking_acquisition_after_own_completed_stand",
+  "early_mode_prepare_window_s": 10.0,
+  "stationary_confirm_s": 0.6,
+  "new_post_stand_bound_pair_required": true,
+  "walking_acquire_seconds": 1.0,
+  "post_stand_acquire_seconds": 0.2,
+  "post_stand_min_pairs": 3,
+  "post_stand_fast_window_s": 30.0,
+  "front_target_settling_s": 0.6,
+  "rounded_pair_timestamps_tolerated_ms": 1.0,
+  "stand_recognition": "fresh_bound_dual_raw_ranges_without_walking_geometry",
+  "raw_min_distance_m": 0.5,
+  "walking_guards_preserved": true,
+  "resting_motion_states": [
+    0,
+    4
+  ],
+  "stable_target_seconds": 1.0,
+  "stand_feedback_timeout_s": 15.0,
+  "posture_command": {
+    "type": 1048577,
+    "command": 2097154,
+    "items": {
+      "MotionParam": 1
+    }
+  },
+  "standing_requires_fresh_motion_17_before_follow": true,
+  "explicit_stop_and_emergency_preserved": true,
+  "source_sha256": {
+    "m20_follow/transport.py": "9585a811aafdda720cf3d396c9a7fddad3e8433e4c36471bb1e82a60ebcabed7",
+    "m20_follow/auto_follow.py": "4f955e8f5996e956f81f5fbee366a479df582e29e31d6d3e6641e08d3da32c81",
+    "m20_follow/ros_node.py": "f065217b56d08f6e9c1ecec26633ccb68a547c941231b1322497023f0ccf474c",
+    "m20_follow/web.html": "c8d3362a428a8c60bb6c7fbb31c93af6bf79f44d21722856da6b3a36d63d71a6",
+    "m20_follow/web.py": "dc9183d49c3efeeb74055c7d1ba0265f39d7cd2ae17e471a31ab8a855f0f282b"
+  },
+  "persistent_sha256_before": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "9c127909bb588b4dcacdda5d27070e748a1248dae01b294b4c2125814a104ba1"
+  },
+  "persistent_sha256_after": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "9c127909bb588b4dcacdda5d27070e748a1248dae01b294b4c2125814a104ba1"
+  },
+  "auto_stand_persisted_in": "auto_state/stop.json",
+  "previous_stop_permission_preserved": true,
+  "tests": "585 related tests local and isolated candidate; 1 existing layout test deselected; mode/switch JS and candidate smoke passed",
+  "physical_stand_test_issued": false,
+  "physical_stand_verified": false,
+  "live_status": {
+    "follow_mode": {
+      "selected": "normal_stairs",
+      "requested_mode": 0,
+      "requested_gait": 4099,
+      "actual_gait": 0,
+      "actual_mode": 0,
+      "confirmed": false,
+      "obstacle_avoidance": "none"
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "stand_tag_identity_unconfirmed",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0,
+      "auto_stand": true,
+      "stand_pending": false,
+      "stand_target": {
+        "ready": false,
+        "reason": "stand_tag_identity_unconfirmed",
+        "pair_at": null
+      },
+      "stand_request": "not_requested"
+    },
+    "mode": 0,
+    "motion": 0,
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.015759367495775223,
+      "yaw_rad": -1.2781217098236084
+    }
+  },
+  "robot_backup_files_created": false
+}

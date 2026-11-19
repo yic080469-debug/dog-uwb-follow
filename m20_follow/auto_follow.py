@@ -69,6 +69,7 @@ class AutoFollow:
         self.inhibited = False
         self.reason = "waiting_tag"
         self.first = self.previous = self.last_good = None
+        self.acquire_samples = 0
         self.attempts = 0
         self.next_attempt = 0.
         self.cooldown_until = 0.
@@ -292,11 +293,26 @@ class AutoFollow:
             and now-stand_pair <= .3)
         if not fresh:
             self.first = self.previous = None
+            self.acquire_samples = 0
         else:
-            if self.previous is None or pair_at < self.previous or pair_at-self.previous > .3:
+            # Rounded telemetry can reconstruct the same pair slightly earlier.
+            # Only new pairs count; jitter must not reset or advance acquisition.
+            if self.previous is None or pair_at < self.previous-.001 or pair_at-self.previous > .3:
                 self.first = pair_at
-            self.previous = pair_at
-        acquired = fresh and pair_at-self.first >= self.acquire_s
+                self.previous = pair_at
+                self.acquire_samples = 1
+            elif pair_at > self.previous+.001:
+                self.previous = pair_at
+                self.acquire_samples += 1
+        # Walking target validation has already enforced its own settling and
+        # geometry checks. After our stand, avoid another full second of serial
+        # waiting, but still require three advancing valid dual-station pairs.
+        post_stand = (self.stand_completed_at is not None
+                      and 0 <= now-self.stand_completed_at <= 30.
+                      and self.first is not None and self.first > self.stand_completed_at)
+        required_s = min(self.acquire_s, .2) if post_stand else self.acquire_s
+        acquired = (fresh and self.previous-self.first+1e-9 >= required_s
+                    and (not post_stand or self.acquire_samples >= 3))
         if not acquired and not prepare_after_stand:
             self.phase, self.reason = ("acquiring", "acquiring_tag") if fresh else ("waiting_tag", "waiting_tag")
             return None
