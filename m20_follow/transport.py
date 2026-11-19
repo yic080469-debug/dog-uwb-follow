@@ -351,6 +351,15 @@ class M20Session:
             self.stand_result = "queued"
             return True, "stand_requested"
 
+    def cancel_queued_stand(self):
+        with self._lock:
+            if self.stand_result == "sent":
+                return False
+            self._stand_request = None
+            if self.stand_result == "queued":
+                self.stand_result = "cancelled"
+            return True
+
     def cancel_stand(self):
         with self._lock:
             self._stand_request = None

@@ -106,7 +106,8 @@ def callback_class():
     path = Path(__file__).parents[1]/'m20_follow/ros_node.py'
     tree = ast.parse(path.read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'FollowerNode')
-    names = {'select_follow_mode', 'select_assist_mode', 'select_normal_mode', 'select_stairs_mode', 'automatic_tick'}
+    names = {'select_follow_mode', 'select_assist_mode', 'select_normal_mode', 'select_stairs_mode', 'automatic_tick',
+             'set_auto_stand', 'enable_auto_stand', 'disable_auto_stand'}
     cls.bases, cls.decorator_list = [], []
     cls.body = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name in names]
     scope = {'time': SimpleNamespace(monotonic=lambda: 100.), 'SimpleNamespace': SimpleNamespace,

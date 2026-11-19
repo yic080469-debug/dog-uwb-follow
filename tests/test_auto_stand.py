@@ -145,3 +145,73 @@ def test_real_callback_stands_before_mode_gait_and_follow(tmp_path,name,mode,gai
         node.automatic_tick(now,node.session.state())
         if node.start_follow.called:break
     node.start_follow.assert_called_once()
+
+
+@pytest.mark.parametrize('enabled', [True, False])
+def test_switch_persists_across_restart_resume_and_stop(tmp_path, enabled):
+    auto, session = make_session(tmp_path)
+    auto.inhibit('emergency_stop')
+    auto.set_auto_stand(enabled)
+    loaded = AutoFollow({'enabled': True, 'exclusive_control': True}, auto.path)
+    assert loaded.auto_stand is enabled and loaded.inhibited
+    assert loaded.reason == 'emergency_stop'
+    loaded.resume()
+    loaded.inhibit('operator_disarmed')
+    assert AutoFollow({'enabled': True, 'exclusive_control': True}, auto.path).auto_stand is enabled
+
+
+def test_disabled_switch_blocks_posture_but_keeps_normal_follow_policy(tmp_path):
+    auto, session = make_session(tmp_path)
+    auto.set_auto_stand(False)
+    for i in range(15):
+        assert not sample(auto, session, 100.+i*.1)
+    assert session.stand_status() == 'not_requested'
+    for i in range(15):
+        now = 102.+i*.1
+        action = auto.step(now, target_ok=True, pair_at=now, active=False,
+                           robot_ready=True, prepare_blocker=None, mode=2, assist_status='not_requested')
+    assert action == 'start'
+
+
+@pytest.mark.parametrize('sent', [False, True])
+def test_switch_callback_cancels_only_unsent_request_and_keeps_stop_lock(tmp_path, sent):
+    node = callback_class()()
+    node.auto, node.session = make_session(tmp_path)
+    acquire(node.auto, node.session)
+    if sent:
+        node.session._stand_request = None
+        node.session.stand_result = 'sent'
+    response = node.disable_auto_stand(None, SimpleNamespace())
+    assert response.success and not node.auto.auto_stand
+    assert (node.auto.stand_started is not None) is sent
+    assert node.session.stand_status() == ('sent' if sent else 'cancelled')
+    if sent:
+        sample(node.auto, node.session, 101.1, state=replace(resting(101.1), motion=1))
+        assert node.auto.phase == 'standing'
+        sample(node.auto, node.session, 101.2, state=replace(resting(101.2), motion=17))
+        assert node.auto.stand_started is None
+    else:
+        for i in range(15):sample(node.auto, node.session, 102.+i*.1)
+        assert node.session._stand_request is None
+    node.auto.inhibit('operator_disarmed')
+    assert node.enable_auto_stand(None, SimpleNamespace()).success
+    assert node.auto.auto_stand and node.auto.inhibited and node.auto.reason == 'operator_disarmed'
+
+
+def test_switch_save_failure_keeps_current_permission_and_request(tmp_path):
+    from unittest.mock import patch
+    node = callback_class()()
+    node.auto, node.session = make_session(tmp_path)
+    acquire(node.auto, node.session)
+    with patch('m20_follow.auto_follow.os.replace', side_effect=OSError):
+        response = node.disable_auto_stand(None, SimpleNamespace())
+    assert not response.success and response.message == 'auto_stand_save_failed'
+    assert node.auto.auto_stand and node.session.stand_status() == 'queued'
+
+
+def test_corrupt_switch_setting_fails_closed(tmp_path):
+    import json
+    path = tmp_path/'stop.json'
+    path.write_text(json.dumps({'inhibited':False, 'auto_stand':'false'}))
+    auto = AutoFollow({'enabled':True, 'exclusive_control':True}, path)
+    assert auto.inhibited and not auto.auto_stand

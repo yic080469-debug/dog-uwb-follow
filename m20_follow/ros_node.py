@@ -89,6 +89,8 @@ class FollowerNode(Node):
         self.create_service(Trigger, "start_follow", self.start_follow)
         self.create_service(Trigger, "heartbeat_test", self.heartbeat_test)
         self.create_service(Trigger, "auto_resume", self.auto_resume)
+        self.create_service(Trigger, "enable_auto_stand", self.enable_auto_stand)
+        self.create_service(Trigger, "disable_auto_stand", self.disable_auto_stand)
         self.create_service(Trigger, "select_assist_mode", self.select_assist_mode)
         self.create_service(Trigger, "select_normal_mode", self.select_normal_mode)
         self.create_service(Trigger, "select_stairs_mode", self.select_stairs_mode)
@@ -187,6 +189,26 @@ class FollowerNode(Node):
                 response.success, response.message = True, "auto_waiting_tag"
             except OSError:
                 response.success, response.message = False, "auto_state_unwritable"
+        return response
+
+    def enable_auto_stand(self, request, response):
+        return self.set_auto_stand(True, response)
+
+    def disable_auto_stand(self, request, response):
+        return self.set_auto_stand(False, response)
+
+    def set_auto_stand(self, enabled, response):
+        try:
+            self.auto.set_auto_stand(enabled)
+        except OSError:
+            response.success, response.message = False, "auto_stand_save_failed"
+            return response
+        if not enabled and self.session.cancel_queued_stand():
+            self.auto.stand_started = None
+        # A sent posture cannot be recalled. Keep its feedback gate until done;
+        # this setting never resumes a stopped follower or commands a lie-down.
+        response.success, response.message = True, (
+            "auto_stand_enabled" if enabled else "auto_stand_disabled")
         return response
 
     def automatic_tick(self, now, state):

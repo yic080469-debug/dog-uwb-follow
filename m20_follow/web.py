@@ -249,6 +249,8 @@ def make_handler(bridge, api_token=None):
                 return self.api_post()
             action = {"/api/arm": "arm", "/api/disarm": "disarm",
                       "/api/auto/resume": "auto_resume",
+                      "/api/auto/stand/on": "enable_auto_stand",
+                      "/api/auto/stand/off": "disable_auto_stand",
                       "/api/follow/mode/assist": "select_assist_mode",
                       "/api/follow/mode/normal": "select_normal_mode",
                       "/api/follow/mode/normal_stairs": "select_stairs_mode",
@@ -342,7 +344,8 @@ def main():
             self.trigger_clients = {name: self.create_client(Trigger, name)
                                     for name in ("arm", "disarm", "enable_native_avoidance",
                                                  "prepare_test", "start_test", "start_follow", "heartbeat_test", "auto_resume",
-                                                 "select_assist_mode", "select_normal_mode", "select_stairs_mode")}
+                                                 "select_assist_mode", "select_normal_mode", "select_stairs_mode",
+                                                 "enable_auto_stand", "disable_auto_stand")}
             self.create_subscription(String, "status", self.on_status, 1)
 
         def on_status(self, msg):

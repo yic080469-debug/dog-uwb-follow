@@ -31,6 +31,7 @@ class AutoFollow:
             if type(v) not in (int, float) or not math.isfinite(v) or not lo <= v <= hi:
                 raise ValueError("invalid auto-follow timing")
         self.path = Path(state_path)
+        self.auto_stand = True
         self.inhibited = False
         self.reason = "waiting_tag"
         self.first = self.previous = self.last_good = None
@@ -46,12 +47,16 @@ class AutoFollow:
             data = json.loads(self.path.read_text())
             if type(data.get("inhibited")) is not bool:
                 raise ValueError("invalid stop state")
+            self.auto_stand = data.get("auto_stand", True)
+            if type(self.auto_stand) is not bool:
+                raise ValueError("invalid auto-stand setting")
             self.inhibited = data["inhibited"]
             if self.inhibited:
                 self.reason = data.get("reason", "operator_disarmed")
         except FileNotFoundError:
             pass
         except Exception:
+            self.auto_stand = False
             self.inhibited, self.reason = True, "auto_state_unreadable"
 
     def inhibit(self, reason):
@@ -98,12 +103,20 @@ class AutoFollow:
         self.cooldown_until = now + 1.5
         self.await_reacquire = False
 
-    def _save(self, inhibited=None, reason=None):
+    def set_auto_stand(self, enabled):
+        if type(enabled) is not bool:
+            raise ValueError("auto-stand setting must be boolean")
+        self._save(auto_stand=enabled)
+        self.auto_stand = enabled
+        self.stand_first = self.stand_previous = None
+
+    def _save(self, inhibited=None, reason=None, auto_stand=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temp = self.path.with_suffix(".tmp")
         with temp.open("w") as f:
             json.dump({"inhibited": self.inhibited if inhibited is None else inhibited,
-                       "reason": self.reason if reason is None else reason}, f)
+                       "reason": self.reason if reason is None else reason,
+                       "auto_stand": self.auto_stand if auto_stand is None else auto_stand}, f)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp, self.path)
@@ -112,12 +125,13 @@ class AutoFollow:
         return {"enabled": self.enabled, "exclusive_control": self.exclusive,
                 "inhibited": self.inhibited, "phase": self.phase, "reason": self.reason,
                 "mode_attempts": self.attempts, "acquire_seconds": self.acquire_s,
-                "lost_seconds": self.lost_s, "auto_stand": True,
+                "lost_seconds": self.lost_s, "auto_stand": self.auto_stand,
                 "stand_pending": self.stand_started is not None}
 
     def stand_step(self, now, state, session, *, target_ok, pair_at, active):
         """Stable bound dual-station target may request one stand from rest."""
-        permitted = (self.enabled and self.exclusive and not self.inhibited
+        permitted = ((self.auto_stand or self.stand_started is not None)
+                     and self.enabled and self.exclusive and not self.inhibited
                      and not active and now >= self.cooldown_until and not self.await_reacquire)
         fresh = (target_ok and type(pair_at) in (int, float) and math.isfinite(pair_at)
                  and 0 <= now-pair_at <= .3)
