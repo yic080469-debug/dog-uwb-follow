@@ -34,7 +34,7 @@ from .front_rear import FrontRearGuard, FRONT_REAR_MARGIN_M
 from .test_log import TestLog
 from .adaptive_forward import FOLLOW_DISTANCE_M, CATCHUP_ENTER_M, MIN_MOVING_FORWARD_FRACTION
 from .rear_turn import REAR_FAST_FRACTION, REAR_SLOW_FRACTION, REAR_SLOW_AT_DEG
-from .auto_follow import AutoFollow
+from .auto_follow import AutoFollow, stand_target
 from .tracking_continuity import TrackingContinuity
 from .follow_mode import FollowMode
 from .range_filter import FollowRangeFilter
@@ -245,8 +245,10 @@ class FollowerNode(Node):
         blocker = state.assist_blocker(now, self.auto.exclusive, require_stationary=True,
                                       follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
         try:
-            if self.auto.stand_step(now, state, self.session, target_ok=target_ok,
-                                    pair_at=context.get("pair_at"), active=self.straight.active):
+            stand = self.auto.stand_input
+            if self.auto.stand_step(now, state, self.session, target_ok=stand["ready"],
+                                    pair_at=stand["pair_at"], active=self.straight.active,
+                                    target_reason=stand["reason"]):
                 return
             action = self.auto.step(now, target_ok=target_ok, pair_at=context.get("pair_at"),
                 active=self.straight.active, robot_ready=state.ready(now, native=True, follow_mode=self.follow_mode.value, follow_gait=self.follow_mode.gait)
@@ -427,6 +429,8 @@ class FollowerNode(Node):
         snapshot = self.runtime.tick()
         now = snapshot.now
         telemetry = self.runtime.payload(snapshot)
+        self.auto.stand_input = stand_target(telemetry["anchors"], now,
+            {a.name: a.anchor_id for a in self.config.anchors}, self.config.target.tag_id)
         target_anchors = self.range_filter.apply(now, telemetry["anchors"])
         self.test_target_reason, self.test_distance = self.straight.target(target_anchors.get("B"), now)
         b_target_reason = self.test_target_reason
@@ -538,7 +542,7 @@ class FollowerNode(Node):
                 "candidate": [msg.linear.x, msg.angular.z], "requested": [vx, wz],
                 "last_sent": self.session.last_sent, "monotonic": now,
                 "telemetry": telemetry,
-                "auto_follow": self.auto.status(),
+                "auto_follow": {**self.auto.status(), "stand_request": self.session.stand_status()},
                 "follow_mode": self.follow_mode.status(state.mode, state.gait),
                 "tracking": self.continuity.detail,
                 "test": {"available": self.test_allowed(), "active": self.straight.active,

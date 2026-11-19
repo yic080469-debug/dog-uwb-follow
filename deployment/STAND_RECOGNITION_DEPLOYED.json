@@ -1,0 +1,91 @@
+{
+  "deployed_utc": "2026-11-19T04:47:34.223203+00:00",
+  "image": "sha256:354c8b63de0102355411ac418712d8b7a31345a394ce328bf2c1c2af6158efeb",
+  "tag": "m20-uwb-humble:stand-recognition-20261119",
+  "previous_control_image": "sha256:ae141615fbe9f2fa8fcb15bcf9711a9d8eac119934b25ac2d7d453faba5cd3ea",
+  "previous_web_image": "sha256:ae141615fbe9f2fa8fcb15bcf9711a9d8eac119934b25ac2d7d453faba5cd3ea",
+  "build_base_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "auto_stand": true,
+  "stand_recognition": "fresh_bound_dual_raw_ranges_without_walking_geometry",
+  "raw_min_distance_m": 0.5,
+  "walking_guards_preserved": true,
+  "resting_motion_states": [
+    0,
+    4
+  ],
+  "stable_target_seconds": 1.0,
+  "stand_feedback_timeout_s": 15.0,
+  "posture_command": {
+    "type": 1048577,
+    "command": 2097154,
+    "items": {
+      "MotionParam": 1
+    }
+  },
+  "standing_requires_fresh_motion_17_before_follow": true,
+  "explicit_stop_and_emergency_preserved": true,
+  "source_sha256": {
+    "m20_follow/transport.py": "37018b938aca9d47054dda2ad4f238ff80ff21fa1c9a7e2819b16d8545a32d5e",
+    "m20_follow/auto_follow.py": "fd231b93ac3460f6cbba99c92edbbfbec7a0e1f2747599e6b5bcba98b0239f1c",
+    "m20_follow/ros_node.py": "f065217b56d08f6e9c1ecec26633ccb68a547c941231b1322497023f0ccf474c",
+    "m20_follow/web.html": "e43f9c79bb569407d2a451c3127763b0ae6203e24f9f42f3f60fdc74cee9915a",
+    "m20_follow/web.py": "dc9183d49c3efeeb74055c7d1ba0265f39d7cd2ae17e471a31ab8a855f0f282b"
+  },
+  "persistent_sha256_before": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "persistent_sha256_after": {
+    "config.json": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "auto_stand_persisted_in": "auto_state/stop.json",
+  "previous_stop_permission_preserved": true,
+  "tests": "551 local and 551 isolated candidate tests; mode UI and candidate smoke passed",
+  "physical_stand_test_issued": false,
+  "physical_stand_verified": false,
+  "live_status": {
+    "follow_mode": {
+      "selected": "assist",
+      "requested_mode": 2,
+      "requested_gait": 4097,
+      "actual_gait": 0,
+      "actual_mode": 0,
+      "confirmed": false,
+      "obstacle_avoidance": "factory_assist"
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "stand_tag_identity_unconfirmed",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0,
+      "auto_stand": true,
+      "stand_pending": false,
+      "stand_target": {
+        "ready": false,
+        "reason": "stand_tag_identity_unconfirmed",
+        "pair_at": null
+      },
+      "stand_request": "not_requested"
+    },
+    "mode": 0,
+    "motion": 0,
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": 0.0,
+      "yaw_rad": 0.0011587183689698577
+    }
+  },
+  "robot_backup_files_created": false
+}

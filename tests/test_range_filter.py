@@ -10,6 +10,7 @@ from unittest.mock import Mock
 import pytest
 
 from m20_follow.range_filter import FollowRangeFilter
+from m20_follow.auto_follow import AutoFollow, stand_target
 from m20_follow.straight_test import StraightTest
 from m20_follow.tracking_continuity import TrackingContinuity
 from test_far_follow_continuity import frame, guard
@@ -110,7 +111,7 @@ def test_periodic_single_front_range_spikes_do_not_stop_far_follow(profile, dist
     assert b_reason is not None or dr is not None
 
 
-def test_node_uses_conditioned_data_for_target_direction_continuity_and_log():
+def test_node_uses_conditioned_data_for_target_direction_continuity_and_log(tmp_path):
     # Execute the real tick up to state/telemetry wiring without importing ROS.
     p = Path(__file__).parents[1]/'m20_follow/ros_node.py'
     cls = next(n for n in ast.parse(p.read_text(encoding='utf-8')).body if isinstance(n, ast.ClassDef))
@@ -118,10 +119,14 @@ def test_node_uses_conditioned_data_for_target_direction_continuity_and_log():
     cutoff = next(i for i, n in enumerate(tick.body) if isinstance(n, ast.Assign)
                   and isinstance(n.targets[0], ast.Attribute) and n.targets[0].attr == 'proposal')
     tick.body = tick.body[:cutoff]
-    scope = {}
+    scope = {"stand_target": stand_target}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[tick], type_ignores=[])), str(p), 'exec'), scope)
     node = SimpleNamespace(runtime=Mock(), straight=Mock(), front_rear=Mock(), session=Mock(), continuity=Mock())
-    raw = {'A': frame(100., 4.5), 'B': frame(100., 4.)}
+    node.auto = AutoFollow({'enabled':True,'exclusive_control':True}, tmp_path/'stop.json')
+    node.config = SimpleNamespace(anchors=[SimpleNamespace(name=n,anchor_id=5435) for n in ('A','B')],
+                                  target=SimpleNamespace(tag_id=5435))
+    raw = {'A': {**frame(100., 4.5), 'distance_m':4.5},
+           'B': {**frame(100., 4.), 'distance_m':4.33}}
     conditioned = {**raw, 'B': frame(100., 3.)}
     node.runtime.tick.return_value = SimpleNamespace(now=100.)
     node.runtime.payload.return_value = {'anchors': raw}
@@ -136,3 +141,5 @@ def test_node_uses_conditioned_data_for_target_direction_continuity_and_log():
     node.straight.target.assert_called_once_with(conditioned['B'], 100.)
     node.front_rear.update.assert_called_once_with(conditioned['B'], conditioned['A'], 100.)
     assert node.continuity.apply.call_args.args[-1] is conditioned
+    assert node.auto.stand_input['ready']
+    assert node.auto.stand_input['raw_distance_m']['B'] == raw['B']['distance_m']

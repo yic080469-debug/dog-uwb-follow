@@ -9,6 +9,39 @@ import os
 from pathlib import Path
 
 
+def stand_target(anchors, now, anchor_ids, tag_id):
+    """Recognize the bound bracelet without requiring walking geometry.
+
+    Rising sends no walking axes. Keep a raw 0.5 m proximity guard, identity,
+    dual-station freshness and pairing; standing wrist angles and the body's
+    distance offset must not decide whether a lying dog recognizes its tag.
+    """
+    result = {"ready": False, "reason": "stand_waiting_dual_tag", "pair_at": None}
+    ages, distances = [], {}
+    for name in ("A", "B"):
+        a = anchors.get(name) or {}
+        expected = anchor_ids.get(name)
+        if (expected is None or tag_id is None or a.get("configured_anchor_id") != expected
+                or a.get("anchor_id") != expected or a.get("tag_id") != tag_id):
+            return {**result, "reason": "stand_tag_identity_unconfirmed"}
+        if (a.get("reader_alive") is not True or a.get("reader_error")
+                or a.get("reject_reason") or a.get("reacquire_remaining") != 0):
+            return {**result, "reason": "stand_tag_unavailable"}
+        age, raw_age = a.get("data_age_ms"), a.get("raw_age_ms")
+        if not all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 300
+                   for v in (age, raw_age)):
+            return {**result, "reason": "stand_tag_stale"}
+        d = a.get("distance_m")
+        if type(d) not in (int, float) or not math.isfinite(d) or d <= .5:
+            return {**result, "reason": "stand_tag_too_close"}
+        ages.append(age)
+        distances[name] = d
+    if max(ages)-min(ages) > 120:
+        return {**result, "reason": "stand_tag_desync"}
+    return {"ready": True, "reason": "stand_tag_recognized",
+            "pair_at": now-max(ages)/1000, "raw_distance_m": distances}
+
+
 class AutoFollow:
     # These are controller/search outcomes. They stop motion, then allow a
     # fresh target acquisition without requiring a browser command. Safety and
@@ -32,6 +65,7 @@ class AutoFollow:
                 raise ValueError("invalid auto-follow timing")
         self.path = Path(state_path)
         self.auto_stand = True
+        self.stand_input = {"ready": False, "pair_at": None, "reason": "stand_waiting_dual_tag"}
         self.inhibited = False
         self.reason = "waiting_tag"
         self.first = self.previous = self.last_good = None
@@ -126,9 +160,10 @@ class AutoFollow:
                 "inhibited": self.inhibited, "phase": self.phase, "reason": self.reason,
                 "mode_attempts": self.attempts, "acquire_seconds": self.acquire_s,
                 "lost_seconds": self.lost_s, "auto_stand": self.auto_stand,
-                "stand_pending": self.stand_started is not None}
+                "stand_pending": self.stand_started is not None,
+                "stand_target": self.stand_input}
 
-    def stand_step(self, now, state, session, *, target_ok, pair_at, active):
+    def stand_step(self, now, state, session, *, target_ok, pair_at, active, target_reason=None):
         """Stable bound dual-station target may request one stand from rest."""
         permitted = ((self.auto_stand or self.stand_started is not None)
                      and self.enabled and self.exclusive and not self.inhibited
@@ -164,9 +199,12 @@ class AutoFollow:
         if state.motion not in (0, 4):
             self.stand_first = self.stand_previous = None
             return False
-        if not fresh or state.stand_blocker(now):
+        blocker = state.stand_blocker(now)
+        if not fresh or blocker:
             self.stand_first = self.stand_previous = None
-            return False
+            self.phase = "waiting_robot" if blocker else "waiting_tag"
+            self.reason = blocker or target_reason or "stand_waiting_dual_tag"
+            return True
         if self.stand_previous is None or pair_at < self.stand_previous or pair_at-self.stand_previous > .3:
             self.stand_first = pair_at
         self.stand_previous = pair_at

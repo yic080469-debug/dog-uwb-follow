@@ -4,7 +4,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 import pytest
-from m20_follow.auto_follow import AutoFollow
+from m20_follow.auto_follow import AutoFollow, stand_target
 from m20_follow.transport import M20Session, POSTURE, Decoder
 from m20_follow.follow_mode import FollowMode
 from m20_follow.straight_test import StraightTest
@@ -131,6 +131,7 @@ def test_real_callback_stands_before_mode_gait_and_follow(tmp_path,name,mode,gai
     node.start_follow=Mock(return_value=SimpleNamespace(success=True))
     for i in range(12):
         now=100.+i*.1;node.session._state=resting(now)
+        node.auto.stand_input = {"ready":True,"pair_at":now,"reason":"stand_tag_recognized"}
         node.straight.direction_context={'phase':'front','pair_at':now,'A_distance_m':3.,
             'B_distance_m':2.,'B_azimuth_deg':0.,'B_elevation_deg':0.}
         node.automatic_tick(now,node.session.state())
@@ -141,6 +142,7 @@ def test_real_callback_stands_before_mode_gait_and_follow(tmp_path,name,mode,gai
     for i in range(15):
         now=101.2+i*.1
         node.session._state=replace(ready(now),mode=mode,gait=gait,stationary_since=100.)
+        node.auto.stand_input['pair_at']=now
         node.straight.direction_context['pair_at']=now
         node.automatic_tick(now,node.session.state())
         if node.start_follow.called:break
@@ -215,3 +217,80 @@ def test_corrupt_switch_setting_fails_closed(tmp_path):
     path.write_text(json.dumps({'inhibited':False, 'auto_stand':'false'}))
     auto = AutoFollow({'enabled':True, 'exclusive_control':True}, path)
     assert auto.inhibited and not auto.auto_stand
+
+
+def bracelet_frames(distance=.62, age=10., elevation=85):
+    return {name:{'configured_anchor_id':aid,'anchor_id':aid,'tag_id':5435,
+            'reader_alive':True,'reader_error':None,'reject_reason':None,
+            'reacquire_remaining':0,'data_age_ms':age,'raw_age_ms':age,
+            'distance_m':distance if name=='B' else 1.5,'sequence_id':1,
+            'azimuth_deg':0,'elevation_deg':elevation,
+            'reference_adjusted':{'distance_m':distance-.33 if name=='B' else 1.5,
+                'azimuth_deg':0,'elevation_deg':elevation,'range_valid':True}}
+            for name,aid in [('A',5436),('B',5435)]}
+
+
+@pytest.mark.parametrize('distance,elevation',[(.58,85),(.77,-80),(1.2,90)])
+@pytest.mark.parametrize('name,mode,gait',[('assist',2,4097),('normal',0,4097),('normal_stairs',0,4099)])
+def test_resting_bracelet_recognition_stands_even_when_walking_geometry_rejects(tmp_path,distance,elevation,name,mode,gait):
+    node=callback_class()();node.auto,node.session=make_session(tmp_path)
+    node.follow_mode=FollowMode(tmp_path/'mode.json');node.follow_mode.save(name)
+    node.auto.follow_mode=mode;node.session.follow_mode=mode;node.session.follow_gait=gait
+    node.auto_owned_mode=False;node.straight=StraightTest(5435,5435)
+    node.test_target_reason='test_target_outside_corridor';node.test_allowed=lambda:True
+    node.start_follow=Mock(return_value=SimpleNamespace(success=True))
+    for i in range(23):
+        now=100.+i*.05;node.session._state=resting(now)
+        frames=bracelet_frames(distance,elevation=elevation)
+        node.auto.stand_input=stand_target(frames,now,{'A':5436,'B':5435},5435)
+        node.straight.direction_context={'phase':'front','pair_at':now,
+            'A_distance_m':1.5,'B_distance_m':distance-.33,
+            'B_azimuth_deg':0.,'B_elevation_deg':elevation}
+        assert not node.straight.acquisition_ready(now,node.test_target_reason)
+        node.automatic_tick(now,node.session.state())
+    assert node.session.stand_status()=='queued'
+    wire,peer=socket.socketpair()
+    try:
+        node.session._stand_tick(wire,101.11)
+        packet=Decoder().feed(peer.recv(4096))[0]
+        assert (packet['Type'],packet['Command'])==POSTURE
+        assert packet['Items']=={'MotionParam':1}
+        for i in range(35):
+            now=101.2+i*.05
+            node.session._state=replace(ready(now),mode=mode,gait=gait)
+            node.auto.stand_input=stand_target(frames,now,{'A':5436,'B':5435},5435)
+            node.straight.direction_context['pair_at']=now
+            node.automatic_tick(now,node.session.state())
+        node.start_follow.assert_not_called()
+        assert node.session.assist_status()=='not_requested'
+        assert node.session.permitted_test_axes(now)==(0.,0.)
+    finally:wire.close();peer.close()
+
+
+@pytest.mark.parametrize('field,value,reason',[
+    ('tag_id',123,'stand_tag_identity_unconfirmed'),
+    ('anchor_id',999,'stand_tag_identity_unconfirmed'),
+    ('reader_alive',False,'stand_tag_unavailable'),
+    ('reader_error','offline','stand_tag_unavailable'),
+    ('reject_reason','stale','stand_tag_unavailable'),
+    ('reacquire_remaining',2,'stand_tag_unavailable'),
+    ('data_age_ms',301.,'stand_tag_stale'),
+    ('raw_age_ms',301.,'stand_tag_stale'),
+    ('data_age_ms',float('nan'),'stand_tag_stale'),
+    ('distance_m',float('nan'),'stand_tag_too_close'),
+    ('distance_m',.5,'stand_tag_too_close'),
+    ('distance_m',.2,'stand_tag_too_close'),
+    ('data_age_ms',150.,'stand_tag_desync')])
+def test_stand_recognition_still_rejects_wrong_stale_unavailable_near_tags(field,value,reason):
+    frames=bracelet_frames();frames['B'][field]=value
+    target=stand_target(frames,100.,{'A':5436,'B':5435},5435)
+    assert not target['ready'] and target['reason']==reason
+
+
+def test_stale_bracelet_pairs_do_not_accumulate_one_second(tmp_path):
+    auto,session=make_session(tmp_path)
+    for i in range(35):
+        now=100.+i*.05
+        target=stand_target(bracelet_frames(age=i*50.),now,{'A':5436,'B':5435},5435)
+        sample(auto,session,now,target=target['ready'],pair=target['pair_at'])
+    assert session.stand_status()=='not_requested'
