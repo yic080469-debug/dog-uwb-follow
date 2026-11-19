@@ -77,6 +77,7 @@ class AutoFollow:
         self.phase = "waiting_tag"
         self.follow_mode = 2
         self.stand_first = self.stand_previous = self.stand_started = None
+        self.stand_completed_at = None
         try:
             data = json.loads(self.path.read_text())
             if type(data.get("inhibited")) is not bool:
@@ -94,6 +95,7 @@ class AutoFollow:
             self.inhibited, self.reason = True, "auto_state_unreadable"
 
     def inhibit(self, reason):
+        self.stand_completed_at = None
         self.inhibited, self.reason, self.phase = True, reason, "inhibited"
         self._save()
 
@@ -103,6 +105,7 @@ class AutoFollow:
         self.inhibited, self.reason, self.phase = False, "waiting_tag", "waiting_tag"
         self.first = self.previous = self.last_good = None
         self.stand_first = self.stand_previous = self.stand_started = None
+        self.stand_completed_at = None
         self.attempts, self.next_attempt = 0, 0.
         self.cooldown_until, self.await_reacquire = 0., False
 
@@ -119,6 +122,7 @@ class AutoFollow:
         """
         if not self.is_recoverable_fault(reason):
             raise ValueError("fault is not recoverable")
+        self.stand_completed_at = None
         self.inhibited = False
         self.reason = reason
         self.phase = "recovering"
@@ -129,6 +133,7 @@ class AutoFollow:
 
     def release_for_manual(self, now):
         """Temporarily yield an auto-owned assist mode to the operator."""
+        self.stand_completed_at = None
         self.inhibited = False
         self.reason = "manual_handover"
         self.phase = "manual_handover"
@@ -200,6 +205,8 @@ class AutoFollow:
                 session.cancel_stand()
                 self.stand_started = self.stand_first = self.stand_previous = None
                 self.first = self.previous = None  # Reacquire after the posture changes.
+                self.stand_completed_at = now
+                self.attempts, self.next_attempt = 0, 0.
                 self.phase, self.reason = "acquiring", "stand_complete"
             return True
         if state.motion not in (0, 4):
@@ -226,6 +233,7 @@ class AutoFollow:
         session.confirm_test_control(now)
         ok, reason = session.request_stand(now)
         if ok:
+            self.stand_completed_at = None
             self.stand_started = now
             self.phase, self.reason = "standing", "stand_requested"
         else:
@@ -257,6 +265,7 @@ class AutoFollow:
                 self.phase, self.reason = "recovering", "waiting_reacquisition"
             return None
         if active:
+            self.stand_completed_at = None
             self.first = self.previous = None
             self.phase, self.reason = "following", "following"
             if target_ok:
@@ -269,17 +278,30 @@ class AutoFollow:
             return None
         fresh = (target_ok and type(pair_at) in (int, float) and math.isfinite(pair_at)
                  and 0 <= now-pair_at <= .3)
+        # After our own completed stand, prepare the selected chassis mode in
+        # parallel with walking-target acquisition. Require a new bound dual
+        # bracelet pair after the posture change, and keep this handoff bounded.
+        # This only permits mode preparation; the full walking acquisition and
+        # robot readiness checks below still gate starting the follower.
+        stand_pair = self.stand_input.get("pair_at")
+        prepare_after_stand = (self.stand_completed_at is not None
+            and 0 <= now-self.stand_completed_at <= 10.
+            and self.stand_input.get("ready") is True
+            and type(stand_pair) in (int, float) and math.isfinite(stand_pair)
+            and self.stand_completed_at < stand_pair <= now
+            and now-stand_pair <= .3)
         if not fresh:
             self.first = self.previous = None
-            self.phase, self.reason = "waiting_tag", "waiting_tag"
+        else:
+            if self.previous is None or pair_at < self.previous or pair_at-self.previous > .3:
+                self.first = pair_at
+            self.previous = pair_at
+        acquired = fresh and pair_at-self.first >= self.acquire_s
+        if not acquired and not prepare_after_stand:
+            self.phase, self.reason = ("acquiring", "acquiring_tag") if fresh else ("waiting_tag", "waiting_tag")
             return None
-        if self.previous is None or pair_at < self.previous or pair_at-self.previous > .3:
-            self.first = pair_at
-        self.previous = pair_at
-        if pair_at-self.first < self.acquire_s:
-            self.phase, self.reason = "acquiring", "acquiring_tag"
-            return None
-        self.last_good = now
+        if acquired:
+            self.last_good = now
         if mode not in (0, 2):
             self.phase, self.reason = "waiting_robot", "unsupported_mode_or_gait"
             return None
@@ -288,6 +310,10 @@ class AutoFollow:
                 "waiting_auxiliary_feedback" if self.follow_mode == 2 else "waiting_normal_feedback")
             return None
         if robot_ready:
+            if not acquired:
+                self.phase, self.reason = ("acquiring", "acquiring_tag") if fresh else ("waiting_tag", "waiting_tag")
+                return None
+            self.stand_completed_at = None
             self.phase, self.reason = "starting", "starting_follow"
             return "start"
         if prepare_blocker:
