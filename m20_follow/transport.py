@@ -337,7 +337,7 @@ class M20Session:
         with self._lock:
             if not self.native or not self.settings.straight_test_enabled:
                 return False, "test_disabled"
-            if not self.settings.exclusive or not self.test_confirmed(now):
+            if not self.test_confirmed(now):
                 return False, "exclusive_control_unconfirmed"
             reason = self._state.stand_blocker(now)
             if reason:
@@ -378,7 +378,7 @@ class M20Session:
             self._stand_request = None
             reason = self._state.stand_blocker(now)
             if (reason or not 0 <= now-at <= .2 or not self.test_confirmed(now)
-                    or not self.settings.exclusive or self.test_fault):
+                    or self.test_fault):
                 self.stand_result = reason or "stand_request_expired"
                 return
             # One request, no retries; all subsequent gait/axis commands retain RL gates.

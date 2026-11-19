@@ -184,3 +184,12 @@ node tests/check_mode_web.cjs
 网页增加起立专属等待说明；auto_follow状态增加stand_target及stand_request，以区分未识别、确认中、未请求、已发送及等待反馈。当前两个容器为m20-uwb-humble:stand-recognition-20261119，镜像ID sha256:354c8b63de0102355411ac418712d8b7a31345a394ce328bf2c1c2af6158efeb；最新回执deployment/STAND_RECOGNITION_DEPLOYED.json及compose.current.yaml。
 
 新增23项相关用例，551项相关测试本地及狗端无网络隔离候选容器通过（继续排除一个既有配置布局用例），网页JS及候选冒烟通过。三种模式均覆盖近距离/大俯仰可识别起立但不绕过行走条件；错身份、过期、失联、太近及不同步不触发。配置与持久状态未改变，临时目录已清理。上线时起立开关开启、Motion=0、等待双站身份识别、stand_request=not_requested；没有主动下发实机测试，实际起立效果待用户再次验证。
+
+
+## 2026-11-19 第二次实测修正：实际配置许可与时间抖动
+
+第二次实测日志显示已识别到双站手环并进入起立确认，但stand_request始终not_requested。原因是起立请求错误额外检查execution.json的exclusive；实机execution为enabled=false、exclusive=false，而auto_follow.json的exclusive_control=true才是自动跟随许可。原自动跟随会用test_confirmed覆盖该路径，起立遗漏了这个兼容逻辑。另发现同一定位帧由age_ms重构时间时有小于1ms回退，原逻辑会重置1秒计时。
+
+修复：起立请求/发送线程只依赖已有test_confirmed许可，不再重复要求legacy execution.exclusive；保留自动跟随exclusive_control、测试确认、底盘状态和急停/停止检查。站立采集忽略≤1ms同帧时间抖动，不推进计时；真实回退和大于0.3秒间隔仍重置。PC用实际execution和auto_follow配置复现，旧代码返回exclusive_control_unconfirmed，修复后返回stand_requested；生产节拍重复帧1秒后排队。
+
+当前镜像`m20-uwb-humble:stand-permission-20261119`，ID `sha256:80b9113828ea825aeedf270016b5a9be86a69ac90f0f0c5e421cae1f098deefd`，回执`deployment/STAND_PERMISSION_DEPLOYED.json`。本地及狗端隔离候选各通过554项相关测试，候选冒烟和网页检查通过；候选使用实际execution/auto_follow只读配置挂载。配置、模式、停止锁未改，服务重启0、网页健康。当前页面状态仍等待手环身份，未主动下发实机站立动作；请按页面原因和stand_request判断现场结果。

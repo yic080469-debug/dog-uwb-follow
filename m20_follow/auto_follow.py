@@ -205,9 +205,15 @@ class AutoFollow:
             self.phase = "waiting_robot" if blocker else "waiting_tag"
             self.reason = blocker or target_reason or "stand_waiting_dual_tag"
             return True
-        if self.stand_previous is None or pair_at < self.stand_previous or pair_at-self.stand_previous > .3:
+        # Ages are rounded to 0.1 ms in telemetry. Reconstructing the same
+        # frame's timestamp can wobble backwards; it must neither reset nor
+        # advance acquisition. A real backwards jump/gap starts a new epoch.
+        if self.stand_previous is None or pair_at < self.stand_previous-.001 or pair_at-self.stand_previous > .3:
             self.stand_first = pair_at
-        self.stand_previous = pair_at
+            self.stand_previous = pair_at
+        elif pair_at > self.stand_previous+.001:
+            self.stand_previous = pair_at
+        pair_at = self.stand_previous
         self.phase, self.reason = "acquiring", "acquiring_tag_for_stand"
         if pair_at-self.stand_first < self.acquire_s:
             return True

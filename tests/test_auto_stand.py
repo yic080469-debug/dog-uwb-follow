@@ -294,3 +294,53 @@ def test_stale_bracelet_pairs_do_not_accumulate_one_second(tmp_path):
         target=stand_target(bracelet_frames(age=i*50.),now,{'A':5436,'B':5435},5435)
         sample(auto,session,now,target=target['ready'],pair=target['pair_at'])
     assert session.stand_status()=='not_requested'
+
+
+def test_real_deployed_settings_allow_explicit_auto_permission_not_legacy_execution(tmp_path):
+    import json
+    from pathlib import Path
+    from m20_follow.settings import load_settings
+    repo=Path(__file__).parents[1]
+    deployed=load_settings(repo/'execution.json', repo/'default_ports.json')
+    assert deployed.exclusive is False and deployed.enabled is False
+    auto=AutoFollow(json.loads((repo/'auto_follow.json').read_text()),tmp_path/'stop.json')
+    session=M20Session('unused',1,settings=deployed)
+    session._state=resting()
+    assert session.request_stand(100.)==(False,'exclusive_control_unconfirmed')
+    # Actual telemetry rounds age_ms; the same frame's reconstructed stamp
+    # jitters backwards during the 50 ms control samples between 25 ms frames.
+    for i in range(42):
+        now=100.+i*.05
+        pair=100.+(i//2)*.1 + (0.00004 if i%2==0 else -0.00004)
+        sample(auto,session,now,pair=min(now,pair))
+        if session.stand_status()=='queued':break
+    assert session.stand_status()=='queued'
+    wire,peer=socket.socketpair()
+    try:
+        session._stand_tick(wire,now+.001)
+        packet=Decoder().feed(peer.recv(4096))[0]
+        assert (packet['Type'],packet['Command'])==POSTURE
+        assert packet['Items']=={'MotionParam':1}
+    finally:wire.close();peer.close()
+
+
+def test_same_frame_rounding_cannot_manufacture_confirmation(tmp_path):
+    auto,session=make_session(tmp_path)
+    for i in range(80):
+        now=100.+i*.003
+        sample(auto,session,now,pair=100.+(0.00004 if i%2 else 0.))
+    assert session.stand_status()=='not_requested'
+
+
+def test_socket_rejects_revoked_confirmation_with_legacy_permission_false(tmp_path):
+    auto,session=make_session(tmp_path)
+    session.settings=replace(session.settings,exclusive=False)
+    acquire(auto,session)
+    assert session.stand_status()=='queued'
+    session._test_confirmed_until=100.
+    wire,peer=socket.socketpair();peer.settimeout(.01)
+    try:
+        session._stand_tick(wire,101.01)
+        with pytest.raises(TimeoutError):peer.recv(4096)
+        assert session.stand_status()=='stand_request_expired'
+    finally:wire.close();peer.close()
