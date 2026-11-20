@@ -98,12 +98,18 @@ class FrontRearGuard:
         self.range_previous = current
         # Also check jumps while rear/ambiguous; front-only history resets there.
         jumped = jumped_anchors(previous, current)
-        if jumped:
+        rear_nlos = (jumped == ["A"]
+                     and previous is not None and previous[1]-previous[3] > FRONT_REAR_MARGIN_M
+                     and a[0] > .5 and b[0] > .5 and a[0]-b[0] > FRONT_REAR_MARGIN_M)
+        if jumped and not rear_nlos:
             self.previous = self.since = None
             self.samples = 0
             self.detail["phase"] = "range_jump"
             self.detail["jumped_anchors"] = jumped
             return "test_front_rear_range_jump"
+        if rear_nlos:
+            self.detail["rear_nlos_ignored"] = True
+            self.detail["rear_nlos_delta_m"] = abs(current[1]-previous[1])
         if reason is None:
             self.trusted_front = current
         elif reason in ("test_target_behind", "test_front_rear_ambiguous"):
@@ -127,10 +133,16 @@ class FrontRearGuard:
             current = (now-a[1]/1000, a[0], now-b[1]/1000, b[0])
             prev = self.previous
             jumped = jumped_anchors(prev, current)
-            if jumped:
+            rear_nlos = (jumped == ["A"]
+                         and prev is not None and prev[1]-prev[3] > FRONT_REAR_MARGIN_M
+                         and a[0] > .5 and b[0] > .5 and a[0]-b[0] > FRONT_REAR_MARGIN_M)
+            if jumped and not rear_nlos:
                 self.detail["phase"] = "range_jump"
                 self.detail["jumped_anchors"] = jumped
                 reason = "test_front_rear_range_jump"
+            elif rear_nlos:
+                self.detail["rear_nlos_ignored"] = True
+                self.detail["rear_nlos_delta_m"] = abs(current[1]-prev[1])
             delta = a[0]-b[0]
             if not reason and delta <= FRONT_REAR_MARGIN_M:
                 self.detail["phase"] = "rear" if delta < -FRONT_REAR_MARGIN_M else "ambiguous"
@@ -144,10 +156,14 @@ class FrontRearGuard:
                 self.previous = current
                 stable = sample_at-self.since
                 trusted = self.trusted_front
-                recent_front = trusted is not None and all(
-                    0 <= current[i]-trusted[i] <= FRONT_MEMORY_S and
-                    abs(current[i+1]-trusted[i+1]) <= .35+1.5*(current[i]-trusted[i])
-                    for i in (0, 2))
+                recent_b = (trusted is not None
+                            and 0 <= current[2]-trusted[2] <= FRONT_MEMORY_S
+                            and abs(current[3]-trusted[3]) <= .35+1.5*(current[2]-trusted[2]))
+                recent_a = (trusted is not None
+                            and 0 <= current[0]-trusted[0] <= FRONT_MEMORY_S
+                            and (abs(current[1]-trusted[1]) <= .35+1.5*(current[0]-trusted[0])
+                                 or (a[0] > .5 and delta > FRONT_REAR_MARGIN_M)))
+                recent_front = recent_b and recent_a
                 required = FRONT_RECOVERY_S if recent_front else FRONT_REAR_SETTLE_S
                 self.detail.update(phase="front", stable_s=max(0., stable), samples=self.samples,
                                    required_stable_s=required, recovery="recent_front" if recent_front else "full")

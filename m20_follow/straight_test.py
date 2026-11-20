@@ -87,6 +87,8 @@ class StraightTest:
         self.wait_started_at = None
         self.trusted_bearing = None
         self.align_before_forward = False
+        self.confirmed_fraction = 0.0
+        self.confirmed_fraction_at = None
 
     def confirm(self, now):
         self.stop("test_prepared")
@@ -292,6 +294,8 @@ class StraightTest:
         self.active = False
         self.fraction = 0.0
         self.yaw_fraction = 0.0
+        self.confirmed_fraction = 0.0
+        self.confirmed_fraction_at = None
         self.turn_first = False
         self.align_before_forward = False
         self.last_at = None
@@ -324,6 +328,8 @@ class StraightTest:
                 if handled:
                     self.forward.reset()
                     self.turn.reset()
+                    self.confirmed_fraction = 0.0
+                    self.confirmed_fraction_at = None
                     assist = turn_forward_fraction(
                         now, yaw, target_reason, self.direction_context, self.target_sample_at)
                     if self.align_before_forward:
@@ -346,6 +352,8 @@ class StraightTest:
             if handled:
                 self.forward.reset()
                 self.turn.reset()
+                self.confirmed_fraction = 0.0
+                self.confirmed_fraction_at = None
                 self.fraction, self.yaw_fraction = 0., yaw
                 self.last_at = now
                 self.reason = rear_reason
@@ -382,6 +390,8 @@ class StraightTest:
         if distance <= self.stop_distance_m:
             self.forward.reset()
             self.turn.reset()
+            self.confirmed_fraction = 0.0
+            self.confirmed_fraction_at = None
             self.fraction = self.yaw_fraction = 0.0
             self.last_at = now
             self.reason = "test_distance_stop"
@@ -404,8 +414,16 @@ class StraightTest:
         else:
             self.fraction = max(desired, self.fraction-.5*dt) if desired < self.fraction else min(desired, self.fraction+.2*dt)
         if (self.direction_context or {}).get("degraded"):
-            # Never accelerate from a previously confirmed command on one station.
-            self.fraction = min(self.fraction, .45, previous_output)
+            # Never accelerate beyond 45% or launch from rest on one station,
+            # but do not latch at zero after a brief single-tick wait when a
+            # confirmed dual-station forward command was active within 1s.
+            recent_confirmed = (self.confirmed_fraction
+                                if self.confirmed_fraction_at is not None
+                                and 0 <= now-self.confirmed_fraction_at <= 1.0 else 0.0)
+            self.fraction = min(self.fraction, .45, max(previous_output, recent_confirmed))
+        else:
+            self.confirmed_fraction = self.fraction
+            self.confirmed_fraction_at = now
         self.yaw_fraction = desired_yaw
         self.last_at = now
         self.reason = ("test_turn_segment" if turning else

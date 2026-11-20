@@ -104,10 +104,19 @@ class AdaptiveForward:
         # Catch-up is a forward action, not an alternative to side/rear alignment.
         catchup = (min(MAX_CATCHUP_SPEED_MPS, CATCHUP_GAIN_PER_S*gap)*projection
                    if self.catching_up and abs(bearing) <= 45 and abs(elevation) <= 45 else 0.)
-        if radial/projection < -.3:
-            # A beacon clearly coming back toward us does not need chasing.
-            catchup = beacon_speed = 0.
+        approaching = -radial/projection
+        if approaching > .3:
+            # A beacon clearly coming back toward us does not need forward
+            # speed tracking. At near/mid range cancel catch-up immediately;
+            # at far range (>2.2m), attenuate catch-up smoothly so UWB range
+            # jitter or multipath settling does not trigger false stops, while
+            # a truly rapid return still zeroes catch-up.
+            beacon_speed = 0.
             self.speed = 0.
+            if filtered_distance < 2.2:
+                catchup = 0.
+            else:
+                catchup = max(0., catchup - .5*approaching)
         target = min(1.5, beacon_speed+catchup)
         if target == 0.:
             self.integral = 0.

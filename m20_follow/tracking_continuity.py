@@ -68,7 +68,7 @@ class TrackingContinuity:
             rotated = abs((yaw-reference+math.pi) % (2*math.pi)-math.pi)
             rear_distance = context.get("A_distance_m")
             rear_clear = not finite(rear_distance) or rear_distance > .5
-            if 0 <= now-at <= 1. and rotated <= math.radians(15) and rear_clear:
+            if 0 <= now-at <= 1. and rotated <= math.radians(30) and rear_clear:
                 context = {**context, "phase": "front_single", "degraded": True,
                            "front_sample_at": b_at, "dual_confidence_age_s": now-at}
                 cause, degraded = None, True

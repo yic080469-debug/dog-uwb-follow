@@ -46,7 +46,7 @@
       "distance_offset_m": -0.33,
       "azimuth_offset_deg": 1.0,
       "azimuth_invert": false,
-      "elevation_offset_deg": -23.0,
+      "elevation_offset_deg": 0.0,
       "reliable_azimuth_deg": 60.0,
       "limit_azimuth_deg": 90.0,
       "min_range_m": 0.2,

@@ -1,0 +1,80 @@
+{
+  "deployed_utc": "2026-11-20T09:04:53.593464+00:00",
+  "image": "sha256:213bcf6a963a2cbdc8f5a5b6fc963e3a60da2c3eb12aee371c427cf38b443b7a",
+  "tag": "m20-uwb-humble:far-continuous-walk-20261120",
+  "previous_control_image": "sha256:80e355d4db17906a65ecb990948d01975edda1d30685636654cb5bab778d5b77",
+  "previous_web_image": "sha256:80e355d4db17906a65ecb990948d01975edda1d30685636654cb5bab778d5b77",
+  "build_base_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "changes": [
+    "FrontRearGuard: absorb rear-only (A) NLOS multipath jumps when previous and current pairs remain firmly front (A-B>0.2m, A>0.5m, B>0.5m) and B is continuous; allow fast recovery when B is continuous and A>B+0.2m",
+    "StraightTest & TrackingContinuity: remember recent confirmed dual-station forward command (<=1s) so a single-tick wait never deadlocks degraded continuity at zero while still blocking launch from rest and capping degraded output at 45%; widen degraded heading tolerance from 15deg to 30deg",
+    "FollowRangeFilter & config.json: extend 3-frame median filter to elevation_deg for isolated spike rejection; zero anchor B elevation_offset_deg (-23.0 -> 0.0) based on 1440-sample empirical median",
+    "AdaptiveForward: attenuate catch-up smoothly at far range (>=2.2m) on negative radial slope instead of hard-zeroing catch-up, while retaining immediate cancel at <2.2m or rapid return"
+  ],
+  "source_sha256": {
+    "m20_follow/transport.py": "9585a811aafdda720cf3d396c9a7fddad3e8433e4c36471bb1e82a60ebcabed7",
+    "m20_follow/auto_follow.py": "4f955e8f5996e956f81f5fbee366a479df582e29e31d6d3e6641e08d3da32c81",
+    "m20_follow/ros_node.py": "f065217b56d08f6e9c1ecec26633ccb68a547c941231b1322497023f0ccf474c",
+    "m20_follow/web.html": "c8d3362a428a8c60bb6c7fbb31c93af6bf79f44d21722856da6b3a36d63d71a6",
+    "m20_follow/web.py": "dc9183d49c3efeeb74055c7d1ba0265f39d7cd2ae17e471a31ab8a855f0f282b",
+    "m20_follow/front_rear.py": "2dda9f21f5aa68db0c9f407e4ba057d4a771526f39de4d2c1c03dbd343bfe223",
+    "m20_follow/tracking_continuity.py": "8933d1558147e06def0d67c9f8e76052a1fb89aea41d155b6509b4663b152612",
+    "m20_follow/straight_test.py": "e08feb85b9f3dadd89db106ddac134305cffdcccddfb5efa8181cd1d7dc54e9b",
+    "m20_follow/range_filter.py": "ea88799363b2a078d362e67ceb1250d05ab2adc6aa4a15245d1288308f389e41",
+    "m20_follow/adaptive_forward.py": "b7d59e8f3a1b80ace4eebc82e2ac414dcc244b15784f763f124ea1fde4e9ecaa"
+  },
+  "config_sha256_before": "042bacadcb0c37961f8db53f4ba6dc2bf04eb8ac1decbc987255bd58da404c40",
+  "config_sha256_after": "00314094ea4ce9b9ab59b050b6b8a458e36a49582cd1469bc2114bf4f7cfbb25",
+  "persistent_sha256_before": {
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "persistent_sha256_after": {
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "d82ec06d6cd699da171c3650bcc9be53d6705234d305e8ca69d93a934192c487"
+  },
+  "tests": "602 related tests local and isolated candidate; 1 existing layout test deselected; mode/switch JS and candidate smoke passed",
+  "physical_motion_test_issued": false,
+  "live_status": {
+    "follow_mode": {
+      "selected": "assist",
+      "requested_mode": 2,
+      "requested_gait": 4097,
+      "actual_gait": 0,
+      "actual_mode": 0,
+      "confirmed": false,
+      "obstacle_avoidance": "factory_assist"
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "stand_tag_identity_unconfirmed",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0,
+      "auto_stand": true,
+      "stand_pending": false,
+      "stand_target": {
+        "ready": false,
+        "reason": "stand_tag_identity_unconfirmed",
+        "pair_at": null
+      },
+      "stand_request": "not_requested"
+    },
+    "mode": 0,
+    "motion": 0,
+    "measured": {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": 0.0,
+      "yaw_rad": -0.0013016840675845742
+    }
+  },
+  "robot_backup_files_created": false
+}

@@ -48,7 +48,7 @@ def test_rear_only_range_spikes_do_not_turn_far_follow_into_short_bursts(profile
     g, continuity = guard(), TrackingContinuity()
     f.confirm(100.)
     outputs = []
-    bridges = 0
+    nlos_absorbed = 0
     for i in range(220):
         now = 100.+i*.05
         # A pair of rear-only spikes every .8s; B remains consistent and front.
@@ -56,11 +56,11 @@ def test_rear_only_range_spikes_do_not_turn_far_follow_into_short_bursts(profile
         if i == 20:
             assert f.start(now, replace(ready(now), mode=mode, gait=gait, yaw=0.), [])[0]
         x, reason, raw, c = pipeline(f, g, continuity, now, distance, a_distance)
-        if c.get('degraded'):
-            bridges += 1
-            assert reason is None and x <= .45
+        if c.get('rear_nlos_ignored'):
+            nlos_absorbed += 1
+            assert reason is None and x >= .45
         if i > 35: outputs.append(x)
-    assert bridges > 0
+    assert nlos_absorbed > 0
     assert min(outputs) > 0.
 
 

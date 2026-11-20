@@ -31,16 +31,24 @@ class FollowRangeFilter:
             self.history.pop(name, None)
             return data
         at, sequence = now-age/1000, a.get('sequence_id')
+        el = adjusted.get('elevation_deg')
+        el_val = el if finite(el) else None
         samples = self.history.get(name, [])
         if samples and (at < samples[-1][0]-.001 or at-samples[-1][0] > .15):
             samples = []
         if not samples or (sequence is not None and sequence != samples[-1][2]) or (
                 sequence is None and at > samples[-1][0]+.001):
-            samples.append((at, d, sequence))
+            samples.append((at, d, sequence, el_val))
         samples = [s for s in samples if -.001 <= at-s[0] <= .151][-3:]
         self.history[name] = samples
         distance = median(s[1] for s in samples) if len(samples) == 3 else d
-        return {**a, 'reference_adjusted': {**adjusted, 'distance_m': distance},
+        filtered_el = (median(s[3] for s in samples)
+                       if len(samples) == 3 and all(s[3] is not None for s in samples) else el)
+        new_adjusted = {**adjusted, 'distance_m': distance}
+        if filtered_el is not None:
+            new_adjusted['elevation_deg'] = filtered_el
+        return {**a, 'reference_adjusted': new_adjusted,
                 'range_filter': {'raw_distance_m': d, 'filtered_distance_m': distance,
+                                 'raw_elevation_deg': el, 'filtered_elevation_deg': filtered_el,
                                  'samples': len(samples), 'method': 'median3',
                                  'latest_sample_at': at}}
