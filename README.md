@@ -224,3 +224,26 @@ node tests/check_mode_web.cjs
 本程序自动起立完成后的30秒内、首次启动跟随时，AutoFollow额外的1秒确认缩短为至少3个推进的有效双站样本、跨度0.2秒；只计算站立完成后的行走合格样本，不用原始手环识别代替行走条件。成功启动即清除资格；明确停止、手动接管、故障恢复及服务重启也清除。超过30秒沿用普通1秒，普通获取不变。定位无效/过期、真实时间回退或间隔超过300ms重置确认；同帧时间重构≤1ms抖动既不推进也不清计时。前站0.6秒settling后才开始0.2秒确认，所以不能声称识别后0.2秒必然行走；此优化最多减少0.8秒额外等待，数据不合格仍需等待。
 
 新增9项测试，覆盖三帧/时间门槛、重复/抖动不凑样本、失效后重新确认、30秒过期、无自动起立仍需1秒、实际StraightTest.target先完成0.6秒settling才可启动。相关585项本地与狗端无网络/无串口候选通过（1既有布局测试排除），候选冒烟和JS检查通过。已部署m20-uwb-humble:fast-follow-start-20261119，两服务ID sha256:80e355d4db17906a65ecb990948d01975edda1d30685636654cb5bab778d5b77；回执deployment/FAST_FOLLOW_START_DEPLOYED.json。配置、停止许可、用户当前楼梯选择全部保留，健康及源码hash通过，无主动实机运动测试，实际缩短效果待用户复测。
+
+
+## 2026-11-20 远距离连续跟随四项优化
+
+基于2026-11-19部署后5份最新实机日志（含79.6秒长日志`test-20261119T083922192746Z-fd9b3daa.jsonl`），定位到远距离仍分段前进的四个串联主因并一并修复：
+
+1. **后站A正向多径跳变容错**（`m20_follow/front_rear.py`）：人在前方时后站A被机身遮挡常产生连续多帧NLOS正偏跳变。当前后两帧均明确在前方且远离近距（`A-B > 0.2m`、`A > 0.5m`、`B > 0.5m`）且仅A跳变、前站B连续未跳变时，不再判为`test_front_rear_range_jump`清空0.6秒结算，改为记录`rear_nlos_ignored=true`保持前方连续跟踪；`recent_front`在B连续且`A > B+0.2m`时亦允许0.2秒快速恢复。B跳变、双站跳变、A跌入模糊/后方、从后方/模糊跳入前方及近距均保留原拦截。
+2. **`degraded`锁零修复与转弯容差**（`m20_follow/straight_test.py`、`m20_follow/tracking_continuity.py`）：记录最近1秒内双站确认前方前进输出`confirmed_fraction`（在`stop()`、近距停及搜索/掉头时清零），避免因单帧等待归零后把后续单站续跟锁死在0；仍保持单站续跟上限≤45%、不从静止起步、最多1秒不可续期。降级续跟允许的航向变化容差由15°放宽至30°。
+3. **俯仰角标定修正与3帧中值容错**（`config.json`、`m20_follow/range_filter.py`）：统计5份日志全部1440个样本，B站原始俯仰中位数为0.0°（正前方远距560样本为+1.0°），原`elevation_offset_deg=-23.0`存在23°系统偏置，现修正为`0.0`；同时`FollowRangeFilter`扩展对`elevation_deg`做3帧中值过滤孤立毛刺（持续超±60°仍拒收，近距≤0.5米仍旁路）。
+4. **远距离负斜率误杀修复**（`m20_follow/adaptive_forward.py`）：`radial/projection < -0.3`时仍立即清零`beacon_speed`，近中距（`< 2.2m`）立即清零`catchup`；远距（`≥ 2.2m`）改为按接近速度平滑衰减`max(0, catchup - 0.5*approaching)`，减少远距测距抖动导致的误停车，真实高速回跑仍清零。
+
+离线同口径回放显示：`fd9b3daa`仅A跳变47→0（吸收79次后站多径）、`front_candidate`结算等待198→99、远距（>1.8m）误停30→0、前进样本167→215；楼梯日志`26402a61`俯仰越界6→0、远距误停5→0、最长连续前进段达9.4秒。新增`tests/test_far_continuous_walk.py`17项回归并更新`tests/test_far_follow_continuity.py`，602项本地与无网络候选容器测试通过（1既有布局用例排除），候选冒烟和JS检查通过。部署镜像`m20-uwb-humble:far-continuous-walk-20261120`（`sha256:213bcf6a963a2cbdc8f5a5b6fc963e3a60da2c3eb12aee371c427cf38b443b7a`），回执见`deployment/FAR_CONTINUOUS_WALK_DEPLOYED.json`。
+
+
+## 2026-11-20 统一近距保护闸门与0.8米动态制动
+
+修复此前近距日志诊断发现的极近距离（修正<0.2米导致`range_valid=False`）误触发侧向盲搜转动问题，并补充近距提前制动与防抽动迟滞。辅助、普通常规、常规（楼梯）三种模式共用同一套保护：
+
+1. **统一近距保护闸门**（`m20_follow/proximity.py`、`m20_follow/straight_test.py`、`m20_follow/ros_node.py`）：`ProximityGuard`直接读取未滤波且新鲜（≤300ms）、身份绑定、串口正常的A/B遥测，即使修正距离<0.2米使`range_valid=False`，只要原始距离>0且修正距离有限仍判定为极近，绝不当作目标丢失。闸门置于`StraightTest.step()`最前面（`SideSearch`与`RearTurn`之前），触发时同步归零前进与转向轴（`x=0, yaw=0`），中止一切侧向搜索、盲搜及后方掉头，返回`test_distance_stop`。
+2. **近距锁停迟滞与平滑恢复**：修正距离`≤ 0.5m`进入近距锁停；原地站定/微晃时保持锁停，直至`≥ 0.8m`立即解除。跟随激活期间进入`< 0.5m`不再清空`_target()`跟踪历史，且`AutoFollow`持续刷新有效目标计时（站定超5秒不会误退跟随）；人重新持续迈步离开（`≥ 0.6m`持续≥0.3秒、≥3帧递增新鲜样本且外移≥0.05米）即可在`0.6m+`提前平滑恢复跟走，无需等待0.6秒settling。
+3. **0.8米动态制动与1.1米接近限速**：按实测速度计算动态刹车线`min(0.85, 0.50 + 0.35 * max(0, vx))`（静止0.50m，`vx≈0.85 m/s`追近时于`0.80m`立即将前进轴归零，跳过0.5/s慢斜坡，并在减速停稳前锁住防回弹前冲）；`< 1.1m`限制前进轴不超过45%，`≥ 1.1m`远距离45%～90%连续跟随不受影响。状态与日志新增`proximity_guard`及`distance_brake`字段。
+
+新增`tests/test_proximity_guard.py`14项回归，616项相关测试在本地与狗端无网络/无串口候选容器均通过（1既有布局用例排除），候选冒烟与网页JS检查通过。当前两个服务镜像为`m20-uwb-humble:proximity-guard-20261120`，ID `sha256:0099605ee77137641234ca17bb7766328db8bcb0c0e27ec5143d67b252590e12`；最新回执`deployment/PROXIMITY_GUARD_DEPLOYED.json`及`deployment/compose.current.yaml`。全部5个持久配置文件原字节保留，两容器运行健康、重启0、11个累计变更源文件哈希核对通过，狗端无新增备份、临时目录已清理。未主动下发实机运动测试，实机远距连续行走及近距制动效果待现场验收。
