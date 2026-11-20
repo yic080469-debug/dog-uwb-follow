@@ -487,10 +487,18 @@ class FollowerNode(Node):
                     and state.hes == 0 and state.motion == 17 and (state.mode, state.gait) in ((0, 0x1001), (0, 0x1003), (2, 0x1001))
                     and state.charge == 0 and state.sleep == 0
                     and 0 <= now-state.basic_at <= .8 and 0 <= now-state.motion_at <= .3)
+                manual_lie_down = (self.auto_owned_mode and state.mode in (0, 2)
+                    and state.motion in (0, 4) and state.gait in (0, 0x1001, 0x1003)
+                    and state.connected and not state.error and state.hes == 0
+                    and state.charge == 0 and state.sleep == 0
+                    and 0 <= now-state.basic_at <= .8 and 0 <= now-state.motion_at <= .3)
                 self.auto_owned_mode = False
                 if manual_handover:
                     self.session.cancel_assist()
                     self.auto.release_for_manual(now)
+                elif manual_lie_down:
+                    self.session.cancel_assist()
+                    self.auto.release_for_manual_lie_down(now)
                 elif self.auto.enabled and self.auto.is_recoverable_fault(self.straight.reason):
                     self.auto.recover_after_fault(now, self.straight.reason)
                 else:

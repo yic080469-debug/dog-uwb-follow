@@ -143,6 +143,23 @@ class AutoFollow:
         self.cooldown_until = now + 1.5
         self.await_reacquire = False
 
+    def release_for_manual_lie_down(self, now):
+        """Temporarily yield when the operator commands lie-down during follow.
+
+        Never persists an operator lock, and requires the bracelet to leave or
+        turn off once before auto-stand/follow can trigger again so the dog
+        does not stand right back up while the bracelet is still present.
+        """
+        self.stand_completed_at = None
+        self.stand_first = self.stand_previous = self.stand_started = None
+        self.inhibited = False
+        self.reason = "manual_lie_down"
+        self.phase = "recovering"
+        self.first = self.previous = self.last_good = None
+        self.attempts, self.next_attempt = 0, 0.
+        self.cooldown_until = now + 1.5
+        self.await_reacquire = True
+
     def set_auto_stand(self, enabled):
         if type(enabled) is not bool:
             raise ValueError("auto-stand setting must be boolean")
@@ -255,8 +272,13 @@ class AutoFollow:
             return None
         if self.await_reacquire:
             # Do not restart on the same still-valid frame after a failed
-            # turn/search. A real gap starts a new acquisition epoch.
-            if not target_ok or type(pair_at) not in (int, float) or not math.isfinite(pair_at):
+            # turn/search or manual lie-down. A real gap (no walking target and
+            # no standing bracelet pair) starts a new acquisition epoch.
+            stand_pair = self.stand_input.get("pair_at")
+            stand_present = (self.stand_input.get("ready") is True
+                             and type(stand_pair) in (int, float) and math.isfinite(stand_pair)
+                             and 0 <= now-stand_pair <= .3)
+            if not stand_present and (not target_ok or type(pair_at) not in (int, float) or not math.isfinite(pair_at)):
                 if now >= self.cooldown_until:
                     self.await_reacquire = False
                     self.phase, self.reason = "waiting_tag", "waiting_tag"

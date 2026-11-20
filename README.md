@@ -247,3 +247,12 @@ node tests/check_mode_web.cjs
 3. **0.8米动态制动与1.1米接近限速**：按实测速度计算动态刹车线`min(0.85, 0.50 + 0.35 * max(0, vx))`（静止0.50m，`vx≈0.85 m/s`追近时于`0.80m`立即将前进轴归零，跳过0.5/s慢斜坡，并在减速停稳前锁住防回弹前冲）；`< 1.1m`限制前进轴不超过45%，`≥ 1.1m`远距离45%～90%连续跟随不受影响。状态与日志新增`proximity_guard`及`distance_brake`字段。
 
 新增`tests/test_proximity_guard.py`14项回归，616项相关测试在本地与狗端无网络/无串口候选容器均通过（1既有布局用例排除），候选冒烟与网页JS检查通过。当前两个服务镜像为`m20-uwb-humble:proximity-guard-20261120`，ID `sha256:0099605ee77137641234ca17bb7766328db8bcb0c0e27ec5143d67b252590e12`；最新回执`deployment/PROXIMITY_GUARD_DEPLOYED.json`及`deployment/compose.current.yaml`。全部5个持久配置文件原字节保留，两容器运行健康、重启0、11个累计变更源文件哈希核对通过，狗端无新增备份、临时目录已清理。未主动下发实机运动测试，实机远距连续行走及近距制动效果待现场验收。
+
+
+## 2026-11-20 跟随中手柄按趴下改为临时让权（不永久锁死）
+
+现场实测日志（`test-20261120T094653758692Z-9b789751.jsonl`）显示：跟随尚在激活状态时通过手柄下发趴下（`Motion: 17 → 4`），旧`manual_handover`仅识别保持站立（`Motion=17`）的模式/步态切换，导致趴下被判为`test_robot_state_lost`并写入`stop.json`永久锁定自动跟随。
+
+现改为：在无急停、无底盘报错、无充电/休眠、状态新鲜且处于支持的0/2模式下，跟随激活期间底盘切入正常趴下态（`Motion=4`或`0`、`Gait∈{0, 0x1001, 0x1003}`）时，按临时让权处理（`AutoFollow.release_for_manual_lie_down`），不写永久`inhibited`锁，进入1.5秒冷却并开启`await_reacquire`；`AutoFollow.step`同时检查站立手环识别与行走目标均经历一次断开/离开后才清零`await_reacquire`，防止刚按趴下1.5秒后手环仍在身边就立刻自动站起。急停、通信中断、阻尼/异常姿态（`Motion=2/3`）、充电/休眠及非支持模式仍保持永久锁定。网页同步补充`manual_lie_down`与`test_distance_brake`中文说明。
+
+新增`tests/test_manual_lie_down.py`12项回归，628项相关测试在本地与狗端无网络/无串口候选容器均通过（1既有布局用例排除），候选冒烟及网页JS检查通过。当前两个服务镜像为`m20-uwb-humble:manual-lie-handover-20261120`，ID `sha256:b0c3dc067594d71b4f91cdd147a4c63a49c5400fabb5fa25c494358bd3ba0390`；最新回执`deployment/MANUAL_LIE_HANDOVER_DEPLOYED.json`及`deployment/compose.current.yaml`。全部5个持久配置文件原字节保留，两容器运行健康、重启0、11个累计变更源文件哈希一致，狗端无新增备份、临时目录已清理。未主动下发实机动作测试，现场手柄趴下与手环重连恢复效果待实测验收。
