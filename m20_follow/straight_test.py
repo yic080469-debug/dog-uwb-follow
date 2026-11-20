@@ -9,6 +9,7 @@ from .rear_turn import RearTurn, REAR_FAST_FRACTION, finite
 from .side_search import SideSearch
 from .turn_forward import turn_forward_fraction, TURN_FORWARD_FRACTION
 from .adaptive_forward import AdaptiveForward, MAX_FORWARD_FRACTION, MIN_MOVING_FORWARD_FRACTION
+from .proximity import APPROACH_CAP_M, PROXIMITY_RELEASE_M, PROXIMITY_WALK_AWAY_M, brake_distance_m
 
 TEST_DURATION_S = None
 TEST_MAX_YAW_FRACTION = max(YAW_RATIO, REAR_FAST_FRACTION)
@@ -89,6 +90,9 @@ class StraightTest:
         self.align_before_forward = False
         self.confirmed_fraction = 0.0
         self.confirmed_fraction_at = None
+        self.proximity_context = None
+        self.braking = False
+        self.brake_detail = None
 
     def confirm(self, now):
         self.stop("test_prepared")
@@ -150,10 +154,27 @@ class StraightTest:
             self.stable_since = self.previous_sample = None
             self.range_since = self.range_candidate = None
             return "test_tag_unavailable", None
-        if not (.5 <= d and abs(az) <= TEST_MAX_BEARING_DEG and abs(el) <= 60):
+        if not (abs(az) <= TEST_MAX_BEARING_DEG and abs(el) <= 60 and d > 0):
             self.stable_since = self.previous_sample = None
             self.range_since = self.range_candidate = None
             return "test_target_outside_corridor", d
+        if d < .5:
+            if not self.active:
+                self.stable_since = self.previous_sample = None
+                self.range_since = self.range_candidate = None
+                return "test_target_outside_corridor", d
+            # While already following, keep tracking history across a proximity
+            # pause so stepping back out does not incur a fresh settling delay.
+            sample_at = now-age/1000
+            sequence = a.get("sequence_id")
+            if sequence is None or sequence != self.target_sequence or self.target_sample_at is None:
+                self.target_sample_at = sample_at
+                self.target_sequence = sequence
+            self.elevation_deg = el
+            self.bearing_deg = az
+            if self.previous_sample is None or sample_at > self.previous_sample[0]:
+                self.previous_sample = (sample_at, d)
+            return None, d
         sample_at = now-age/1000
         sequence = a.get("sequence_id")
         if sequence is None or sequence != self.target_sequence or self.target_sample_at is None:
@@ -296,6 +317,8 @@ class StraightTest:
         self.yaw_fraction = 0.0
         self.confirmed_fraction = 0.0
         self.confirmed_fraction_at = None
+        self.braking = False
+        self.brake_detail = None
         self.turn_first = False
         self.align_before_forward = False
         self.last_at = None
@@ -314,6 +337,33 @@ class StraightTest:
         if reason:
             self.stop(reason)
             return 0.0
+        # Unified proximity gate runs BEFORE side_search, rear_turn, and forward
+        # motion so ultra-close targets (even with range_valid=False) zero both
+        # translation and rotation and never trigger blind search.
+        proximity_active = bool((self.proximity_context or {}).get("active"))
+        if proximity_active or (type(distance) in (int, float) and math.isfinite(distance)
+                                and distance <= self.stop_distance_m):
+            self.forward.reset()
+            self.turn.reset()
+            if self.side_search.detail is not None:
+                self.last_side_search = {**self.side_search.detail, "stop_reason": "test_distance_stop"}
+            self.side_search.reset()
+            if self.rear_turn.detail is not None:
+                self.last_rear_turn = {**self.rear_turn.detail, "stop_reason": "test_distance_stop"}
+            self.rear_turn.reset()
+            self.confirmed_fraction = 0.0
+            self.confirmed_fraction_at = None
+            self.braking = False
+            self.brake_detail = {"active": False, "brake_distance_m": brake_distance_m(state.vx),
+                                 "distance_m": distance, "vx_mps": state.vx}
+            self.fraction = self.yaw_fraction = 0.0
+            self.turn_first = False
+            self.target_wait_since = None
+            self.target_wait_reason = None
+            self.wait_started_at = None
+            self.last_at = now
+            self.reason = "test_distance_stop"
+            return 0.0
         if self.direction_context is not None:
             # Rear turns own the controller once started. A fresh rear detection
             # cancels side search and must pass the existing rear stability gate.
@@ -330,6 +380,7 @@ class StraightTest:
                     self.turn.reset()
                     self.confirmed_fraction = 0.0
                     self.confirmed_fraction_at = None
+                    self.braking = False
                     assist = turn_forward_fraction(
                         now, yaw, target_reason, self.direction_context, self.target_sample_at)
                     if self.align_before_forward:
@@ -354,6 +405,7 @@ class StraightTest:
                 self.turn.reset()
                 self.confirmed_fraction = 0.0
                 self.confirmed_fraction_at = None
+                self.braking = False
                 self.fraction, self.yaw_fraction = 0., yaw
                 self.last_at = now
                 self.reason = rear_reason
@@ -374,6 +426,7 @@ class StraightTest:
             if now-self.wait_started_at > .25:
                 self.forward.reset()
             self.fraction = self.yaw_fraction = 0.0
+            self.braking = False
             self.turn.reset()
             self.turn_first = False
             self.last_at = now
@@ -399,11 +452,34 @@ class StraightTest:
         turning, desired_yaw = self.turn.step(now, angle, state)
         desired = self.forward.step(now, self.target_sample_at, distance, angle,
                                     self.elevation_deg, state)
+        brake_m = brake_distance_m(state.vx)
+        if distance <= brake_m and (self.fraction > 0. or state.vx > .15 or self.braking):
+            self.braking = True
+        elif self.braking:
+            radial = self.forward.detail.get("radial_speed_mps")
+            walking_away = (distance >= PROXIMITY_WALK_AWAY_M and state.vx <= .10
+                            and type(radial) in (int, float) and math.isfinite(radial)
+                            and radial >= .25)
+            if distance >= PROXIMITY_RELEASE_M or walking_away:
+                self.braking = False
+        self.brake_detail = {"active": self.braking, "brake_distance_m": brake_m,
+                             "distance_m": distance, "vx_mps": state.vx}
+        if self.braking:
+            self.forward.integral = 0.0
+            self.confirmed_fraction = 0.0
+            self.confirmed_fraction_at = None
+            self.fraction = 0.0
+            self.yaw_fraction = desired_yaw
+            self.last_at = now
+            self.reason = "test_turn_segment" if turning else "test_distance_brake"
+            return 0.0
         assist = turn_forward_fraction(
             now, desired_yaw, target_reason, self.direction_context, self.target_sample_at)
         if self.turn.detail is not None:
             self.turn.detail["forward_assist_fraction"] = assist
         desired = max(desired, assist)
+        if distance < APPROACH_CAP_M:
+            desired = min(desired, MIN_MOVING_FORWARD_FRACTION)
         previous_output = self.fraction
         dt = max(0.0, min(.1, now-self.last_at))
         if not assist and desired == 0. and self.fraction <= TURN_FORWARD_FRACTION:
@@ -413,6 +489,8 @@ class StraightTest:
             self.fraction = MIN_MOVING_FORWARD_FRACTION
         else:
             self.fraction = max(desired, self.fraction-.5*dt) if desired < self.fraction else min(desired, self.fraction+.2*dt)
+        if distance < APPROACH_CAP_M:
+            self.fraction = min(self.fraction, MIN_MOVING_FORWARD_FRACTION)
         if (self.direction_context or {}).get("degraded"):
             # Never accelerate beyond 45% or launch from rest on one station,
             # but do not latch at zero after a brief single-tick wait when a

@@ -1,0 +1,84 @@
+{
+  "deployed_utc": "2026-11-20T09:39:49.257107+00:00",
+  "image": "sha256:0099605ee77137641234ca17bb7766328db8bcb0c0e27ec5143d67b252590e12",
+  "tag": "m20-uwb-humble:proximity-guard-20261120",
+  "previous_control_image": "sha256:213bcf6a963a2cbdc8f5a5b6fc963e3a60da2c3eb12aee371c427cf38b443b7a",
+  "previous_web_image": "sha256:213bcf6a963a2cbdc8f5a5b6fc963e3a60da2c3eb12aee371c427cf38b443b7a",
+  "build_base_image": "sha256:37ecc00cdcf319ab31d69d5bc8735cf46121cc3058119563d00c076c046239b6",
+  "proximity_policy": {
+    "stop_distance_m": 0.5,
+    "walk_away_release_m": 0.6,
+    "immediate_release_m": 0.8,
+    "brake_distance_formula": "min(0.85, 0.50 + 0.35 * max(0, vx))",
+    "approach_cap_m": 1.1,
+    "ultra_close_range_valid_false_blocked": true,
+    "runs_before_side_search_and_rear_turn": true
+  },
+  "source_sha256": {
+    "m20_follow/transport.py": "9585a811aafdda720cf3d396c9a7fddad3e8433e4c36471bb1e82a60ebcabed7",
+    "m20_follow/auto_follow.py": "4f955e8f5996e956f81f5fbee366a479df582e29e31d6d3e6641e08d3da32c81",
+    "m20_follow/ros_node.py": "3c97a3095b14b8009b4840ee31de7ba30f7f0fba90dc2dfbc99bd3c7cd1d81c9",
+    "m20_follow/web.html": "c8d3362a428a8c60bb6c7fbb31c93af6bf79f44d21722856da6b3a36d63d71a6",
+    "m20_follow/web.py": "dc9183d49c3efeeb74055c7d1ba0265f39d7cd2ae17e471a31ab8a855f0f282b",
+    "m20_follow/front_rear.py": "2dda9f21f5aa68db0c9f407e4ba057d4a771526f39de4d2c1c03dbd343bfe223",
+    "m20_follow/tracking_continuity.py": "8933d1558147e06def0d67c9f8e76052a1fb89aea41d155b6509b4663b152612",
+    "m20_follow/straight_test.py": "b8760d373294728333c91585e0a130cf45383646c1981503034a84f74d680835",
+    "m20_follow/range_filter.py": "ea88799363b2a078d362e67ceb1250d05ab2adc6aa4a15245d1288308f389e41",
+    "m20_follow/adaptive_forward.py": "b7d59e8f3a1b80ace4eebc82e2ac414dcc244b15784f763f124ea1fde4e9ecaa",
+    "m20_follow/proximity.py": "20344f14b07c65b7fcf14e654f23d5ecb4ddc69b9e69dd8a956f4a08023f82ee"
+  },
+  "persistent_sha256_before": {
+    "config.json": "00314094ea4ce9b9ab59b050b6b8a458e36a49582cd1469bc2114bf4f7cfbb25",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "9c127909bb588b4dcacdda5d27070e748a1248dae01b294b4c2125814a104ba1"
+  },
+  "persistent_sha256_after": {
+    "config.json": "00314094ea4ce9b9ab59b050b6b8a458e36a49582cd1469bc2114bf4f7cfbb25",
+    "execution.json": "1be370f38767134b89b12f7f09aed15b856c5c42ef47a549447a3dadd34cb677",
+    "auto_follow.json": "e2a125dadf7165d49dbd84c62de8c5662bbf550fb7685d2426ab39a602c4e901",
+    "auto_state/stop.json": "54376d2865d76d26ac8036538d2303e3823de89f03878fccde05ecc49f744ff6",
+    "auto_state/follow_mode.json": "9c127909bb588b4dcacdda5d27070e748a1248dae01b294b4c2125814a104ba1"
+  },
+  "tests": "616 related tests local and isolated candidate; 1 existing layout test deselected; mode/switch JS and candidate smoke passed",
+  "physical_motion_test_issued": false,
+  "live_status": {
+    "follow_mode": {
+      "selected": "normal_stairs",
+      "requested_mode": 0,
+      "requested_gait": 4099,
+      "actual_gait": 4097,
+      "actual_mode": 0,
+      "confirmed": false,
+      "obstacle_avoidance": "none"
+    },
+    "auto_follow": {
+      "enabled": true,
+      "exclusive_control": true,
+      "inhibited": false,
+      "phase": "waiting_tag",
+      "reason": "waiting_tag",
+      "mode_attempts": 0,
+      "acquire_seconds": 1.0,
+      "lost_seconds": 5.0,
+      "auto_stand": true,
+      "stand_pending": false,
+      "stand_target": {
+        "ready": false,
+        "reason": "stand_tag_identity_unconfirmed",
+        "pair_at": null
+      },
+      "stand_request": "not_requested"
+    },
+    "mode": 0,
+    "motion": 17,
+    "measured": {
+      "vx": 0.0028323717415332794,
+      "vy": 0.0021322499960660934,
+      "wz": -0.00220206705853343,
+      "yaw_rad": 1.6756525039672852
+    }
+  },
+  "robot_backup_files_created": false
+}

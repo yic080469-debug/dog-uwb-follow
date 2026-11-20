@@ -38,6 +38,7 @@ from .auto_follow import AutoFollow, stand_target
 from .tracking_continuity import TrackingContinuity
 from .follow_mode import FollowMode
 from .range_filter import FollowRangeFilter
+from .proximity import ProximityGuard
 
 
 class FollowerNode(Node):
@@ -48,6 +49,7 @@ class FollowerNode(Node):
         front = next(a for a in config.anchors if a.name == "B")
         rear = next(a for a in config.anchors if a.name == "A")
         self.range_filter = FollowRangeFilter({'A': rear.anchor_id, 'B': front.anchor_id}, config.target.tag_id)
+        self.proximity = ProximityGuard({'A': rear.anchor_id, 'B': front.anchor_id}, config.target.tag_id)
         self.front_rear = FrontRearGuard(front, rear, config.target.tag_id)
         self.continuity = TrackingContinuity()
         self.straight = StraightTest(front.anchor_id, config.target.tag_id)
@@ -237,7 +239,11 @@ class FollowerNode(Node):
                 return
         context = self.straight.direction_context or {}
         target_ok = self.straight.acquisition_ready(now, self.test_target_reason)
-        if self.straight.active and (self.straight.side_search.detail or self.straight.rear_turn.detail):
+        prox = getattr(self.straight, "proximity_context", None)
+        if self.straight.active and isinstance(prox, dict) and prox.get("near_now"):
+            # Do not time out following while the person is standing right in front.
+            target_ok = True
+        elif self.straight.active and (self.straight.side_search.detail or self.straight.rear_turn.detail):
             target_ok = (context.get("pair_at") is not None
                          and 0 <= now-context["pair_at"] <= .3
                          and all(type(context.get(k)) in (int, float) and math.isfinite(context[k]) and .5 < context[k]
@@ -471,6 +477,7 @@ class FollowerNode(Node):
         vx, wz = self.gate.decide(now, state, self.proposal, safe, self.safety_ok(state, now))
         self.session.set_velocity(vx, wz, now, state.fault_epoch)
         was_active = self.straight.active
+        self.straight.proximity_context = self.proximity.update(snapshot.now, telemetry["anchors"])
         fraction = self.straight.step(now, state, self.test_target_reason, self.test_distance,
                                      self.test_allowed(), self.session.test_fault)
         if was_active and not self.straight.active:
@@ -500,6 +507,8 @@ class FollowerNode(Node):
         if not self.test_log.sample({"active": self.straight.active, "reason": self.straight.reason,
                 "target_reason": self.test_target_reason, "distance_m": self.test_distance,
                 "tracking": self.continuity.detail,
+                "proximity_guard": self.proximity.detail,
+                "distance_brake": self.straight.brake_detail,
                 "side_search": self.straight.side_search.detail,
                 "side_search_eligibility": self.straight.side_search.eligibility,
                 "forward_speed": self.straight.forward.detail,
@@ -561,6 +570,8 @@ class FollowerNode(Node):
                     "distance_m": self.test_distance, "target_reason": self.test_target_reason,
                     "range_recovery": self.straight.range_detail,
                     "range_filter": {k: (v or {}).get('range_filter') for k, v in target_anchors.items()},
+                    "proximity_guard": self.proximity.detail,
+                    "distance_brake": self.straight.brake_detail,
                     "side_search": self.straight.side_search.detail,
                     "side_search_eligibility": self.straight.side_search.eligibility,
                     "forward_speed": self.straight.forward.detail,
