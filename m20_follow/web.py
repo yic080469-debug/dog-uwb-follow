@@ -18,6 +18,13 @@ from urllib.parse import urlsplit
 from .test_log import default_directory, list_logs, read_log
 
 
+API_MODE_ACTIONS = {
+    "/api/v1/follow/mode/assist": ("assist", "select_assist_mode"),
+    "/api/v1/follow/mode/normal": ("normal", "select_normal_mode"),
+    "/api/v1/follow/mode/normal_stairs": ("normal_stairs", "select_stairs_mode"),
+}
+
+
 class StatusCache:
     def __init__(self, clock=time.monotonic):
         self.clock = clock
@@ -168,10 +175,25 @@ def make_handler(bridge, api_token=None):
             if start and body.get("scene_ready") is not True:
                 raise ValueError("scene_ready_required")
 
+        def respond_api_result(self, result, extra_on_success):
+            message = result.get("message")
+            if message in ("response_timeout_check_status", "ros_service_error"):
+                return self.respond(504, {"success": False, "state": "unknown", "message": message,
+                                          "status_url": "/api/v1/follow/status"})
+            if message == "ros_service_unavailable":
+                return self.respond(503, {"success": False, "state": "unknown", "message": message})
+            code = 200 if result["success"] else 409
+            value = {**result, "status_url": "/api/v1/follow/status"}
+            if result["success"]:
+                value.update(extra_on_success)
+                value["acknowledgement"] = "controller"
+            return self.respond(code, value)
+
         def api_post(self):
             nonlocal lease, stop_generation
             self.close_connection = True
-            if self.path not in ("/api/v1/follow/start", "/api/v1/follow/stop"):
+            mode_entry = API_MODE_ACTIONS.get(self.path)
+            if self.path not in ("/api/v1/follow/start", "/api/v1/follow/stop") and mode_entry is None:
                 return self.respond(404, {"success": False, "message": "not_found"})
             if not self.api_authorized():
                 return
@@ -181,6 +203,22 @@ def make_handler(bridge, api_token=None):
             except (ValueError, UnicodeError, TimeoutError):
                 return self.respond(400, {"success": False, "message": "invalid_request",
                                          "required": {"scene_ready": True} if start else {}})
+            if mode_entry is not None:
+                mode_name, action = mode_entry
+                snapshot = bridge.cache.snapshot()
+                if not snapshot["fresh"]:
+                    return self.respond(409, {"success": False, "state": "unknown", "message": "status_stale"})
+                if not bridge.command_lock.acquire(blocking=False):
+                    return self.respond(409, {"success": False, "message": "command_pending"})
+                try:
+                    previous_mode = ((snapshot.get("status") or {}).get("follow_mode") or {}).get("selected")
+                    result = bridge.command(action)
+                finally:
+                    bridge.command_lock.release()
+                return self.respond_api_result(result, {
+                    "mode": mode_name,
+                    "already_selected": previous_mode == mode_name,
+                })
             if start and not bridge.cache.snapshot()["fresh"]:
                 return self.respond(409, {"success": False, "state": "unknown", "message": "status_stale"})
             if start and not bridge.command_lock.acquire(blocking=False):
@@ -204,18 +242,7 @@ def make_handler(bridge, api_token=None):
             finally:
                 if start:
                     bridge.command_lock.release()
-            message = result.get("message")
-            if message in ("response_timeout_check_status", "ros_service_error"):
-                return self.respond(504, {"success": False, "state": "unknown", "message": message,
-                                          "status_url": "/api/v1/follow/status"})
-            if message == "ros_service_unavailable":
-                return self.respond(503, {"success": False, "state": "unknown", "message": message})
-            code = 200 if result["success"] else 409
-            value = {**result, "status_url": "/api/v1/follow/status"}
-            if result["success"]:
-                value["state"] = "running" if start else "stopped"
-                value["acknowledgement"] = "controller"
-            return self.respond(code, value)
+            return self.respond_api_result(result, {"state": "running" if start else "stopped"})
 
         def do_GET(self):
             if self.path == "/api/v1/follow/status":
